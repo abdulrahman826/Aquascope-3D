@@ -1,7 +1,10 @@
 # AquaScope 3D
 
-Recorded-package incident player for AquaScope Core scenario packages: verify a package, explore the network in 3D,
-replay the evidence, lock a decision, then let a facilitator supply the reveal and produce a Trust Receipt.
+Judge workstation for AquaScope Core on EPANET Net1 (all values simulated). Built so far (phase 1): the Command Centre
+(3D twin of Core's reference network, inspector), navigation across the five judge experiences, the design system
+(`docs/DESIGN_SYSTEM.md`), and the Operator Exercise (`#/exercise`): verify a recorded package, investigate, lock a
+decision, then a facilitator supplies the reveal and the app produces a Trust Receipt. Fault Laboratory, Investigation,
+Interventions and Evidence Centre are planned in `docs/PRODUCT_SPEC_JUDGE.md` and say "not built yet" until they are.
 
 See `docs/BLUEPRINT.md` (development contract), `docs/PACKAGE_CONTRACT.md` and `docs/INTEGRATION_COMPATIBILITY.md`.
 

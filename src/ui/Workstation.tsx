@@ -95,6 +95,7 @@ export function Workstation({ incident, markers, revealed, side, sceneBanner }: 
       <aside className="side">
         {side}
         <Inspector
+          network={incident.network}
           incident={incident}
           selected={selected}
           onSelect={setSelected}

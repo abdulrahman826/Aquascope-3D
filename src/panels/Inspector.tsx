@@ -1,9 +1,11 @@
-import type { ComponentRef, OperatorIncident, Revealed } from "../domain/types";
+import type { ComponentRef, Network, OperatorIncident, Revealed } from "../domain/types";
 import { Prov } from "../ui/Prov";
 import { clock, fmt, pct, refLabel, yesNo } from "../ui/format";
 
 type Props = {
-  incident: OperatorIncident;
+  network: Network;
+  /** absent in the Command Centre before any scenario exists: reference data only */
+  incident?: OperatorIncident | undefined;
   selected: ComponentRef | null;
   onSelect: (r: ComponentRef | null) => void;
   timeIndex: number;
@@ -19,16 +21,16 @@ function Row({ k, v, vis }: { k: string; v: string; vis?: string }) {
   );
 }
 
-export function Inspector({ incident, selected, onSelect, timeIndex, revealed }: Props) {
-  const net = incident.network;
+export function Inspector({ network: net, incident, selected, onSelect, timeIndex, revealed }: Props) {
   const node = net.nodes.find((n) => n.ref === selected);
   const link = net.links.find((l) => l.ref === selected);
-  const t = incident.time_s[timeIndex]!;
-  const obsP = selected ? incident.observed.pressure.get(selected) : undefined;
-  const nomP = selected ? incident.nominal.pressure.get(selected) : undefined;
-  const obsF = selected ? incident.observed.flow.get(selected) : undefined;
-  const nomF = selected ? incident.nominal.flow.get(selected) : undefined;
-  const hyps = selected ? incident.diagnosis.hypotheses.filter((h) => h.locations.includes(selected)) : [];
+  const t = incident?.time_s[timeIndex] ?? 0;
+  const obsP = selected ? incident?.observed.pressure.get(selected) : undefined;
+  const nomP = selected ? incident?.nominal.pressure.get(selected) : undefined;
+  const obsF = selected ? incident?.observed.flow.get(selected) : undefined;
+  const nomF = selected ? incident?.nominal.flow.get(selected) : undefined;
+  const hyps =
+    selected && incident ? incident.diagnosis.hypotheses.filter((h) => h.locations.includes(selected)) : [];
   const hidden = selected && revealed ? revealed.hiddenPressure.get(selected) : undefined;
   const all = [...net.nodes, ...net.links];
 
@@ -125,7 +127,7 @@ export function Inspector({ incident, selected, onSelect, timeIndex, revealed }:
               v={`class probability ${pct(h.classProbability)}`}
             />
           ))}
-          <Prov p={incident.diagnosis.prov} />
+          <Prov p={incident!.diagnosis.prov} />
         </div>
       )}
       {hidden && (

@@ -10,7 +10,7 @@ export const revealFiles = () => readdirSync(REVEAL_DIR).map((f) => path.join(RE
 
 /** Fresh browser context → facilitator start screen → new session. */
 export async function startSession(page: Page) {
-  await page.goto("/");
+  await page.goto("/#/exercise");
   await expect(page.getByRole("main", { name: "Facilitator start" })).toBeVisible();
   await page.getByLabel("Confirmation phrase").fill(`RESET ${PKG_ID}`);
   await page.getByRole("button", { name: "Start new session" }).click();

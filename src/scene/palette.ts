@@ -11,8 +11,24 @@ export const COLORS = {
   observed: "#4fc3e8",
   model: "#e0a030",
   truth: "#e0567a",
+  ok: "#5bb37a",
+  fail: "#e05a4f",
   ground: "#1b232c",
 } as const;
+
+/** Component states (docs/DESIGN_SYSTEM.md). Colour carries meaning only: cyan = observed/measured, amber = model/AI,
+ * magenta = simulator truth (after reveal), green/red = verified resolved/unresolved by a Core simulation. */
+export const STATES = {
+  normal: { color: COLORS.pipe, mark: "solid", label: "Normal" },
+  suspected: { color: COLORS.model, mark: "outline", label: "Suspected by AquaScope" },
+  injected: { color: COLORS.truth, mark: "solid", label: "Injected fault (shown after reveal)" },
+  measuring: { color: COLORS.observed, mark: "pulse", label: "Simulated measurement" },
+  proposed: { color: COLORS.model, mark: "dashed", label: "Proposed intervention" },
+  applied: { color: COLORS.model, mark: "solid", label: "Applied intervention" },
+  resolved: { color: COLORS.ok, mark: "solid", label: "Resolved (Core simulation)" },
+  unresolved: { color: COLORS.fail, mark: "solid", label: "Unresolved (Core simulation)" },
+} as const;
+export type ComponentState = keyof typeof STATES;
 
 /** Diverging colour for a residual (observed − Core nominal model), in metres. Visual only. */
 export function residualColor(r: number | null, range = 6): string {

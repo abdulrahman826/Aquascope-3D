@@ -162,7 +162,7 @@ test.describe("with the local reveal files", () => {
   });
 
   test("keyboard-only journey to the receipt", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/#/exercise");
     await tabTo(page, page.getByLabel("Confirmation phrase"));
     await page.keyboard.type(`RESET ${PKG_ID}`);
     await page.keyboard.press("Enter");
@@ -192,7 +192,7 @@ test.describe("with the local reveal files", () => {
 test("invalid stored record → recovery screen; raw record downloadable; reset starts a new session", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/#/exercise");
   await page.evaluate(() => localStorage.setItem("aquascope3d.session.v1", '{"v":1,"choice":"everything"}'));
   await page.reload();
   await expect(page.getByRole("main", { name: "Session recovery" })).toContainText(

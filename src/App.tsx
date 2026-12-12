@@ -5,11 +5,15 @@ import { loadOperatorPackage } from "./contract/loadOperator";
 import type { Result, VerifiedOperator } from "./contract/verify";
 import { Player } from "./player/Player";
 import { Checks } from "./ui/Checks";
+import { CommandCentre } from "./command/CommandCentre";
+import { useRoute } from "./shell/route";
+import { Nav, NotBuilt, ScenarioBar } from "./shell/Shell";
 
-/** First slice: the single registered package. */
+/** The Operator Exercise package (also the source of Core's reference network for the Command Centre). */
 const PACKAGE_ID = [...EMBEDDED_REGISTRY.keys()][0]!;
 
 export function App() {
+  const route = useRoute();
   const [res, setRes] = useState<Result<VerifiedOperator> | null>(null);
   useEffect(() => {
     void loadOperatorPackage(PACKAGE_ID, EMBEDDED_REGISTRY).then(setRes);
@@ -18,20 +22,29 @@ export function App() {
     <div className="app">
       <header className="topbar">
         <span className="brand">
-          AquaScope 3D<small>incident investigation · simulated EPANET Net1</small>
+          AquaScope 3D<small>judge workstation · simulated EPANET Net1</small>
+        </span>
+        <Nav route={route} />
+        <span className={BUILD.dirty ? "build dirty" : "build"}>
+          build {shortCommit(BUILD.commit)}
+          {BUILD.dirty ? " · DIRTY BUILD" : ""}
+        </span>
+      </header>
+      <ScenarioBar route={route}>
+        <span className="sb-item">
+          <span className="k">Exercise</span> <b>{res?.ok ? res.value.incident.displayLabel : PACKAGE_ID}</b>
+        </span>
+        <span className="sb-item">
+          <span className="k">Mode</span> recorded package
+          {res?.ok && ` · Core ${shortCommit(res.value.incident.core.commit)}`}
         </span>
         {res && (
           <span className={`badge ${res.ok ? "ok" : "fail"}`}>
             {res.ok ? "package verified" : "package rejected"}
           </span>
         )}
-        <span className={BUILD.dirty ? "build dirty" : "build"}>
-          build {shortCommit(BUILD.commit)}
-          {BUILD.dirty ? " · DIRTY BUILD" : ""}
-        </span>
-      </header>
+      </ScenarioBar>
       {res === null && <p className="screen muted">Loading and verifying package {PACKAGE_ID}…</p>}
-      {res?.ok && <Player verified={res.value} operatorChecks={res.checks} />}
       {res && !res.ok && (
         <main className="screen" aria-label="Package rejected">
           <section className="panel">
@@ -42,6 +55,9 @@ export function App() {
           </section>
         </main>
       )}
+      {res?.ok && route === "command" && <CommandCentre network={res.value.incident.network} />}
+      {res?.ok && route === "exercise" && <Player verified={res.value} operatorChecks={res.checks} />}
+      {route !== "command" && route !== "exercise" && <NotBuilt route={route} />}
     </div>
   );
 }
