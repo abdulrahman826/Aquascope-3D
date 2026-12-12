@@ -37,12 +37,12 @@ npm run preview          # http://localhost:4173
    `packages/primary-leak/reveal/` (kept outside the build, git-ignored). They are verified against the commitment fixed
    before the decision (L5). Wrong or missing files are rejected; the decision stays locked and the facilitator can retry.
    Reveal files are never stored; after a reload they must be selected again.
-5. **Receipt.** In the simulator view, *Create Trust Receipt*, then *Download Trust Receipt*. The receipt is canonical
+5. **Receipt.** In the simulator view, _Create Trust Receipt_, then _Download Trust Receipt_. The receipt is canonical
    JSON; its SHA-256 is shown. A copy is kept in the local archive (convenience only, not evidence).
 6. **Reload.** A locked session restores as locked. A session record that is invalid or was edited opens the recovery
    screen; the raw record can be downloaded before the facilitator starts a new session.
 
-To end a session after the lock: *Facilitator: end this session and start a new one* (same `RESET` phrase).
+To end a session after the lock: _Facilitator: end this session and start a new one_ (same `RESET` phrase).
 
 ## Not covered by automated tests
 
