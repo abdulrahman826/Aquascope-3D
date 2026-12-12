@@ -25,11 +25,6 @@
       "additionalProperties": false
     }
   },
-  "required": [
-    "schema",
-    "schema_version",
-    "core_sha256",
-    "volatile"
-  ],
+  "required": ["schema", "schema_version", "core_sha256", "volatile"],
   "additionalProperties": false
 }

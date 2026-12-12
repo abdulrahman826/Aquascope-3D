@@ -15,11 +15,7 @@
             "type": "string"
           },
           "type": {
-            "enum": [
-              "junction",
-              "reservoir",
-              "tank"
-            ]
+            "enum": ["junction", "reservoir", "tank"]
           },
           "elevation_m": {
             "type": "number"
@@ -34,14 +30,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "id",
-          "type",
-          "elevation_m",
-          "x",
-          "y",
-          "pressure_sensor"
-        ]
+        "required": ["id", "type", "elevation_m", "x", "y", "pressure_sensor"]
       },
       "minItems": 1
     },
@@ -54,10 +43,7 @@
             "type": "string"
           },
           "type": {
-            "enum": [
-              "pipe",
-              "pump"
-            ]
+            "enum": ["pipe", "pump"]
           },
           "from": {
             "type": "string"
@@ -82,15 +68,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "id",
-          "type",
-          "from",
-          "to",
-          "length_m",
-          "diameter_mm",
-          "flow_sensor"
-        ]
+        "required": ["id", "type", "from", "to", "length_m", "diameter_mm", "flow_sensor"]
       },
       "minItems": 1
     },
@@ -110,10 +88,7 @@
           }
         }
       },
-      "required": [
-        "pressure",
-        "flow"
-      ]
+      "required": ["pressure", "flow"]
     },
     "units": {
       "type": "object",
@@ -128,18 +103,8 @@
           "const": "L/s"
         }
       },
-      "required": [
-        "length",
-        "pressure",
-        "flow"
-      ]
+      "required": ["length", "pressure", "flow"]
     }
   },
-  "required": [
-    "network_id",
-    "nodes",
-    "links",
-    "sensors",
-    "units"
-  ]
+  "required": ["network_id", "nodes", "links", "sensors", "units"]
 }

@@ -32,10 +32,7 @@
                 "maximum": 1
               }
             },
-            "required": [
-              "description",
-              "probability"
-            ]
+            "required": ["description", "probability"]
           }
         },
         "z_scores": {
@@ -107,7 +104,5 @@
       ]
     }
   },
-  "required": [
-    "measurement"
-  ]
+  "required": ["measurement"]
 }

@@ -13,12 +13,7 @@
           "type": "object",
           "properties": {
             "kind": {
-              "enum": [
-                "none",
-                "isolate_pipe",
-                "restore_valve",
-                "restore_pump"
-              ]
+              "enum": ["none", "isolate_pipe", "restore_valve", "restore_pump"]
             },
             "target": {
               "anyOf": [
@@ -31,10 +26,7 @@
               ]
             }
           },
-          "required": [
-            "kind",
-            "target"
-          ],
+          "required": ["kind", "target"],
           "additionalProperties": false
         },
         "actual_verdict": {
@@ -133,7 +125,5 @@
       ]
     }
   },
-  "required": [
-    "verification"
-  ]
+  "required": ["verification"]
 }

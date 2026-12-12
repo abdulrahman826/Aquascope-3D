@@ -27,10 +27,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "name",
-        "version"
-      ],
+      "required": ["name", "version"],
       "additionalProperties": false
     },
     "source": {
@@ -99,11 +96,7 @@
             "minimum": 0
           }
         },
-        "required": [
-          "file",
-          "sha256",
-          "bytes"
-        ],
+        "required": ["file", "sha256", "bytes"],
         "additionalProperties": false
       },
       "minItems": 1
@@ -119,10 +112,7 @@
           "pattern": "^[0-9a-f]{64}$"
         }
       },
-      "required": [
-        "alg",
-        "value"
-      ],
+      "required": ["alg", "value"],
       "additionalProperties": false
     }
   },

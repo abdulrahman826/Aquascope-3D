@@ -45,14 +45,7 @@
           "type": "object"
         }
       },
-      "required": [
-        "event_class",
-        "family",
-        "location",
-        "start_time",
-        "severity",
-        "physical_parameters"
-      ]
+      "required": ["event_class", "family", "location", "start_time", "severity", "physical_parameters"]
     },
     "hidden_state": {
       "type": "object",
@@ -74,15 +67,8 @@
           }
         }
       },
-      "required": [
-        "pressure"
-      ]
+      "required": ["pressure"]
     }
   },
-  "required": [
-    "scenario_id",
-    "scenario",
-    "ground_truth",
-    "hidden_state"
-  ]
+  "required": ["scenario_id", "scenario", "ground_truth", "hidden_state"]
 }

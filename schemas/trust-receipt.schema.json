@@ -27,10 +27,7 @@
           "type": "boolean"
         }
       },
-      "required": [
-        "commit",
-        "dirty"
-      ],
+      "required": ["commit", "dirty"],
       "additionalProperties": false
     },
     "app": {
@@ -43,10 +40,7 @@
           "type": "boolean"
         }
       },
-      "required": [
-        "commit",
-        "dirty"
-      ],
+      "required": ["commit", "dirty"],
       "additionalProperties": false
     },
     "operator_root": {
@@ -64,11 +58,7 @@
           "type": "string"
         },
         "choice": {
-          "enum": [
-            "act_now",
-            "investigate",
-            "abstain"
-          ]
+          "enum": ["act_now", "investigate", "abstain"]
         },
         "lockedAt": {
           "type": "string"
@@ -98,20 +88,12 @@
                 "maxLength": 500
               }
             },
-            "required": [
-              "type",
-              "at"
-            ],
+            "required": ["type", "at"],
             "additionalProperties": false
           }
         }
       },
-      "required": [
-        "sessionId",
-        "choice",
-        "lockedAt",
-        "events"
-      ],
+      "required": ["sessionId", "choice", "lockedAt", "events"],
       "additionalProperties": false
     },
     "verification": {
@@ -129,22 +111,13 @@
                 "type": "string"
               },
               "status": {
-                "enum": [
-                  "pass",
-                  "fail",
-                  "not_run"
-                ]
+                "enum": ["pass", "fail", "not_run"]
               },
               "detail": {
                 "type": "string"
               }
             },
-            "required": [
-              "id",
-              "label",
-              "status",
-              "detail"
-            ],
+            "required": ["id", "label", "status", "detail"],
             "additionalProperties": false
           }
         },
@@ -160,30 +133,18 @@
                 "type": "string"
               },
               "status": {
-                "enum": [
-                  "pass",
-                  "fail",
-                  "not_run"
-                ]
+                "enum": ["pass", "fail", "not_run"]
               },
               "detail": {
                 "type": "string"
               }
             },
-            "required": [
-              "id",
-              "label",
-              "status",
-              "detail"
-            ],
+            "required": ["id", "label", "status", "detail"],
             "additionalProperties": false
           }
         }
       },
-      "required": [
-        "operator",
-        "reveal"
-      ],
+      "required": ["operator", "reveal"],
       "additionalProperties": false
     },
     "outcomes": {
@@ -192,22 +153,13 @@
         "type": "object",
         "properties": {
           "choice": {
-            "enum": [
-              "act_now",
-              "investigate",
-              "abstain"
-            ]
+            "enum": ["act_now", "investigate", "abstain"]
           },
           "field": {
             "type": "string"
           },
           "value": {
-            "type": [
-              "number",
-              "boolean",
-              "string",
-              "null"
-            ]
+            "type": ["number", "boolean", "string", "null"]
           },
           "unit": {
             "anyOf": [
@@ -229,20 +181,11 @@
                 "type": "string"
               }
             },
-            "required": [
-              "section",
-              "pointer"
-            ],
+            "required": ["section", "pointer"],
             "additionalProperties": false
           }
         },
-        "required": [
-          "choice",
-          "field",
-          "value",
-          "unit",
-          "source"
-        ],
+        "required": ["choice", "field", "value", "unit", "source"],
         "additionalProperties": false
       }
     },

@@ -21,11 +21,7 @@
     "choice": {
       "anyOf": [
         {
-          "enum": [
-            "act_now",
-            "investigate",
-            "abstain"
-          ]
+          "enum": ["act_now", "investigate", "abstain"]
         },
         {
           "type": "null"
@@ -68,23 +64,12 @@
             "maxLength": 500
           }
         },
-        "required": [
-          "type",
-          "at"
-        ],
+        "required": ["type", "at"],
         "additionalProperties": false
       },
       "maxItems": 200
     }
   },
-  "required": [
-    "v",
-    "sessionId",
-    "packageId",
-    "operatorRoot",
-    "choice",
-    "lockedAt",
-    "events"
-  ],
+  "required": ["v", "sessionId", "packageId", "operatorRoot", "choice", "lockedAt", "events"],
   "additionalProperties": false
 }

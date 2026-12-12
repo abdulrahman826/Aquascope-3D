@@ -23,12 +23,6 @@
       "pattern": "^[0-9a-f]{64}$"
     }
   },
-  "required": [
-    "schema",
-    "schema_version",
-    "package_id",
-    "operator_root",
-    "reveal_commitment"
-  ],
+  "required": ["schema", "schema_version", "package_id", "operator_root", "reveal_commitment"],
   "additionalProperties": false
 }

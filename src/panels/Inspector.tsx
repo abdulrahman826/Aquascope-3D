@@ -1,0 +1,145 @@
+import type { ComponentRef, OperatorIncident, Revealed } from "../domain/types";
+import { Prov } from "../ui/Prov";
+import { clock, fmt, pct, refLabel, yesNo } from "../ui/format";
+
+type Props = {
+  incident: OperatorIncident;
+  selected: ComponentRef | null;
+  onSelect: (r: ComponentRef | null) => void;
+  timeIndex: number;
+  revealed: Revealed | null;
+};
+
+function Row({ k, v, vis }: { k: string; v: string; vis?: string }) {
+  return (
+    <div className="kv" data-visibility={vis ?? "reference"}>
+      <span className="k">{k}</span>
+      <span className="v">{v}</span>
+    </div>
+  );
+}
+
+export function Inspector({ incident, selected, onSelect, timeIndex, revealed }: Props) {
+  const net = incident.network;
+  const node = net.nodes.find((n) => n.ref === selected);
+  const link = net.links.find((l) => l.ref === selected);
+  const t = incident.time_s[timeIndex]!;
+  const obsP = selected ? incident.observed.pressure.get(selected) : undefined;
+  const nomP = selected ? incident.nominal.pressure.get(selected) : undefined;
+  const obsF = selected ? incident.observed.flow.get(selected) : undefined;
+  const nomF = selected ? incident.nominal.flow.get(selected) : undefined;
+  const hyps = selected ? incident.diagnosis.hypotheses.filter((h) => h.locations.includes(selected)) : [];
+  const hidden = selected && revealed ? revealed.hiddenPressure.get(selected) : undefined;
+  const all = [...net.nodes, ...net.links];
+
+  return (
+    <section className="panel inspector" aria-label="Component inspector">
+      <header className="panel-h">
+        <h2>Inspector</h2>
+        <label className="sr-label">
+          <span>Component</span>
+          <select
+            aria-label="Select component"
+            value={selected ?? ""}
+            onChange={(e) => onSelect(e.target.value === "" ? null : (e.target.value as ComponentRef))}
+          >
+            <option value="">— none —</option>
+            {all.map((c) => (
+              <option key={c.ref} value={c.ref}>
+                {c.type} {c.id} ({c.ref})
+              </option>
+            ))}
+          </select>
+        </label>
+      </header>
+      {!node && !link && <p className="muted">Select a component in the network or from the list.</p>}
+      {node && (
+        <div data-testid="inspector-body">
+          <h3>
+            {node.type} {node.id} <code className="ref">{node.ref}</code>
+          </h3>
+          <Row k="Type" v={node.type} />
+          <Row k="Elevation" v={fmt(node.elevation_m, "m", 2)} />
+          <Row k="Schematic position" v={`x ${node.x}, y ${node.y} (schematic units, not to scale)`} />
+          <Row k="Pressure sensor" v={yesNo(node.pressureSensor)} />
+          <Prov p={node.prov} />
+        </div>
+      )}
+      {link && (
+        <div data-testid="inspector-body">
+          <h3>
+            {link.type} {link.id} <code className="ref">{link.ref}</code>
+          </h3>
+          <Row k="Type" v={link.type} />
+          <Row k="From → to" v={`${refLabel(link.from)} → ${refLabel(link.to)}`} />
+          <Row k="Length" v={fmt(link.length_m, "m", 1)} />
+          <Row
+            k="Diameter"
+            v={link.diameter_mm === null ? "not provided (pump)" : fmt(link.diameter_mm, "mm", 0)}
+          />
+          <Row k="Flow meter" v={yesNo(link.flowSensor)} />
+          <Prov p={link.prov} />
+        </div>
+      )}
+      {(obsP || obsF) && (
+        <div className="block observed" data-visibility="observed">
+          <h4>Observed at {clock(t)}</h4>
+          {obsP && <Row vis="observed" k="Pressure (observed)" v={fmt(obsP.v[timeIndex], "m")} />}
+          {nomP && <Row vis="model_output" k="Core nominal model" v={fmt(nomP.v[timeIndex], "m")} />}
+          {obsP && nomP && (
+            <Row
+              vis="model_output"
+              k="Residual (observed − nominal)*"
+              v={
+                obsP.v[timeIndex] == null || nomP.v[timeIndex] == null
+                  ? "not provided"
+                  : fmt(obsP.v[timeIndex]! - nomP.v[timeIndex]!, "m")
+              }
+            />
+          )}
+          {obsF && <Row vis="observed" k="Flow (observed)" v={fmt(obsF.v[timeIndex], "L/s")} />}
+          {nomF && <Row vis="model_output" k="Core nominal model" v={fmt(nomF.v[timeIndex], "L/s")} />}
+          {obsF && nomF && (
+            <Row
+              vis="model_output"
+              k="Residual (observed − nominal)*"
+              v={
+                obsF.v[timeIndex] == null || nomF.v[timeIndex] == null
+                  ? "not provided"
+                  : fmt(obsF.v[timeIndex]! - nomF.v[timeIndex]!, "L/s")
+              }
+            />
+          )}
+          <Prov p={(obsP ?? obsF)!.prov} />
+          <p className="foot">* computed here from the two package values above; not a leak effect.</p>
+        </div>
+      )}
+      {hyps.length > 0 && (
+        <div className="block model" data-visibility="model_output">
+          <h4>AI hypotheses naming this component</h4>
+          {hyps.map((h) => (
+            <Row
+              key={h.eventClass}
+              vis="model_output"
+              k={h.label}
+              v={`class probability ${pct(h.classProbability)}`}
+            />
+          ))}
+          <Prov p={incident.diagnosis.prov} />
+        </div>
+      )}
+      {hidden && (
+        <div className="block truth" data-visibility="simulator_truth">
+          <h4>SIMULATOR VIEW · hidden clean pressure at {clock(t)}</h4>
+          <Row vis="simulator_truth" k="Pressure (simulator truth)" v={fmt(hidden.v[timeIndex], "m")} />
+          <Prov p={hidden.prov} />
+        </div>
+      )}
+      {revealed && node && node.type !== "junction" && (
+        <p className="muted" data-visibility="simulator_truth">
+          No hidden-state pressure for {node.type}s: Core provides junction pressures only.
+        </p>
+      )}
+    </section>
+  );
+}

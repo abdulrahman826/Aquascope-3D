@@ -24,13 +24,7 @@
       ]
     },
     "visibility": {
-      "enum": [
-        "reference",
-        "observed",
-        "model_output",
-        "simulator_truth",
-        "evaluation"
-      ]
+      "enum": ["reference", "observed", "model_output", "simulator_truth", "evaluation"]
     },
     "sources": {
       "type": "array",
@@ -38,20 +32,13 @@
         "type": "object",
         "properties": {
           "kind": {
-            "enum": [
-              "route",
-              "function",
-              "file"
-            ]
+            "enum": ["route", "function", "file"]
           },
           "name": {
             "type": "string"
           }
         },
-        "required": [
-          "kind",
-          "name"
-        ],
+        "required": ["kind", "name"],
         "additionalProperties": false
       },
       "minItems": 1

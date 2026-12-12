@@ -39,13 +39,8 @@
           }
         }
       },
-      "required": [
-        "pressure",
-        "flow"
-      ]
+      "required": ["pressure", "flow"]
     }
   },
-  "required": [
-    "nominal_model"
-  ]
+  "required": ["nominal_model"]
 }

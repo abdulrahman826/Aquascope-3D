@@ -19,12 +19,7 @@
               "type": "object",
               "properties": {
                 "kind": {
-                  "enum": [
-                    "none",
-                    "isolate_pipe",
-                    "restore_valve",
-                    "restore_pump"
-                  ]
+                  "enum": ["none", "isolate_pipe", "restore_valve", "restore_pump"]
                 },
                 "target": {
                   "anyOf": [
@@ -37,10 +32,7 @@
                   ]
                 }
               },
-              "required": [
-                "kind",
-                "target"
-              ],
+              "required": ["kind", "target"],
               "additionalProperties": false
             },
             "outcome": {
@@ -159,12 +151,7 @@
               ]
             }
           },
-          "required": [
-            "policy",
-            "intervention_from",
-            "intervention",
-            "outcome"
-          ],
+          "required": ["policy", "intervention_from", "intervention", "outcome"],
           "additionalProperties": false
         },
         "investigate": {
@@ -180,12 +167,7 @@
               "type": "object",
               "properties": {
                 "kind": {
-                  "enum": [
-                    "none",
-                    "isolate_pipe",
-                    "restore_valve",
-                    "restore_pump"
-                  ]
+                  "enum": ["none", "isolate_pipe", "restore_valve", "restore_pump"]
                 },
                 "target": {
                   "anyOf": [
@@ -198,10 +180,7 @@
                   ]
                 }
               },
-              "required": [
-                "kind",
-                "target"
-              ],
+              "required": ["kind", "target"],
               "additionalProperties": false
             },
             "outcome": {
@@ -320,12 +299,7 @@
               ]
             }
           },
-          "required": [
-            "policy",
-            "intervention_from",
-            "intervention",
-            "outcome"
-          ],
+          "required": ["policy", "intervention_from", "intervention", "outcome"],
           "additionalProperties": false
         },
         "abstain": {
@@ -341,12 +315,7 @@
               "type": "object",
               "properties": {
                 "kind": {
-                  "enum": [
-                    "none",
-                    "isolate_pipe",
-                    "restore_valve",
-                    "restore_pump"
-                  ]
+                  "enum": ["none", "isolate_pipe", "restore_valve", "restore_pump"]
                 },
                 "target": {
                   "anyOf": [
@@ -359,10 +328,7 @@
                   ]
                 }
               },
-              "required": [
-                "kind",
-                "target"
-              ],
+              "required": ["kind", "target"],
               "additionalProperties": false
             },
             "outcome": {
@@ -481,28 +447,16 @@
               ]
             }
           },
-          "required": [
-            "policy",
-            "intervention_from",
-            "intervention",
-            "outcome"
-          ],
+          "required": ["policy", "intervention_from", "intervention", "outcome"],
           "additionalProperties": false
         }
       },
-      "required": [
-        "act_now",
-        "investigate",
-        "abstain"
-      ],
+      "required": ["act_now", "investigate", "abstain"],
       "additionalProperties": false
     },
     "cross_check": {
       "type": "object"
     }
   },
-  "required": [
-    "outcomes",
-    "cross_check"
-  ]
+  "required": ["outcomes", "cross_check"]
 }

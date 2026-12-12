@@ -36,22 +36,12 @@
             "minimum": 0
           }
         },
-        "required": [
-          "file",
-          "sha256",
-          "bytes"
-        ],
+        "required": ["file", "sha256", "bytes"],
         "additionalProperties": false
       },
       "minItems": 1
     }
   },
-  "required": [
-    "schema",
-    "schema_version",
-    "package_id",
-    "nonce",
-    "sections"
-  ],
+  "required": ["schema", "schema_version", "package_id", "nonce", "sections"],
   "additionalProperties": false
 }
