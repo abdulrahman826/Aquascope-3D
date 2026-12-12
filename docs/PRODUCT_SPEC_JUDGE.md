@@ -64,8 +64,11 @@ P4 Interventions + flow playback · P5 Evidence Centre · P6 Blender assets and 
 
 ## 6. Decisions and constraints
 
-- Remediation `fresh_test_rows.csv` contains the Operator Exercise incident. The Evidence Centre publishes claim-6 rows
-  **without that scenario** and states it ("1 of 600 scenarios withheld because it is the operator exercise; published
-  rates include it; recomputation over the 599 shown is also displayed"). Alternative: retire the exercise incident.
+- Decided 2026-12-13: the Evidence Centre publishes all 600 claim-6 cases (`evidence/benchmark/remediation/`, Core's
+  committed bytes; 549 values recomputed independently, all match). The Operator Exercise keeps its workflow but uses a
+  new incident, `incident-b`: a demonstration scenario that is not a benchmark case (`docs/EXERCISE_REPLACEMENT.md`).
+  The old incident's package is kept in `retired/primary-leak/`, unregistered.
+- `evidence/benchmark/split.json` contains bare `NaN` (Python's JSON writer). The Evidence Centre parser must accept it
+  as missing, never as zero; the file itself stays byte-for-byte as generated.
 - Public site = library mode only. Live mode needs the Core copy running locally (documented one-command start).
 - Redeploying the public site needs explicit approval each time.

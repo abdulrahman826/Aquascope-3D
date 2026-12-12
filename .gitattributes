@@ -1,6 +1,7 @@
 # All text files are stored and checked out with LF, whatever core.autocrlf says on the machine.
 * text=auto eol=lf
-# Package files are hashed byte-for-byte; git must never rewrite line endings or encodings.
+# Package and evidence files are hashed byte-for-byte; git must never rewrite line endings or encodings.
 # This does not replace byte-level verification (the app hashes the bytes it receives).
 packages/** -text
 registry/** -text
+evidence/** -text

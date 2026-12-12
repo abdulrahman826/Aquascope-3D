@@ -104,8 +104,25 @@ def cross_check(outcomes: dict, rows: list) -> dict:
     return res
 
 
+DEMO_NOTE = ("demonstration scenario: not one of Core's evaluation cases (its scenario id and seed appear in no data file "
+             "of this Core commit), so there are no evaluation rows to cross-check against")
+
+
+def case_status(raw: dict, inputs: dict) -> str:
+    """'benchmark' (default; must have evaluation rows) or 'demonstration' (must be absent from all Core data)."""
+    purpose = inputs.get("purpose", "benchmark")
+    hits = raw["membership"]
+    if purpose == "demonstration":
+        if raw["evaluation_rows"] or hits["scenario_id"] or hits["seed"]:
+            raise Rejected(f"demonstration scenario overlaps Core data: rows={len(raw['evaluation_rows'])} {hits}")
+    elif purpose != "benchmark" or not raw["evaluation_rows"]:
+        raise Rejected(f"purpose {purpose!r}: a benchmark package needs evaluation rows")
+    return purpose
+
+
 def build(raw: dict, inputs: dict) -> dict[str, dict[str, bytes]]:
     commit, sid = inputs["core_commit"], raw["sid"]
+    demo = case_status(raw, inputs) == "demonstration"
     R = lambda n: {"kind": "route", "name": n}  # noqa: E731
     Fn = lambda n: {"kind": "function", "name": n}  # noqa: E731
     diag = copy.deepcopy(raw["diagnosis"])
@@ -144,10 +161,14 @@ def build(raw: dict, inputs: dict) -> dict[str, dict[str, bytes]]:
         "counterfactuals.json": envelope("counterfactuals", "simulator_truth",
                                          [Fn("aquascope.remediation.evaluate.TrueNetwork(spec).outcome(Intervention)")], commit,
                                          {"pressure": "m", "flow": "L/s"},
-                                         {"outcomes": raw["outcomes"], "cross_check": cross_check(raw["outcomes"], raw["evaluation_rows"])}),
+                                         {"outcomes": raw["outcomes"],
+                                          "cross_check": {"status": "not_applicable", "reason": DEMO_NOTE} if demo
+                                          else cross_check(raw["outcomes"], raw["evaluation_rows"])}),
         "evaluation.json": envelope("evaluation", "evaluation", [{"kind": "file", "name": raw["evaluation_csv"]}], commit,
                                     {"pressure": "m", "flow": "L/s"},
-                                    {"rows": raw["evaluation_rows"], "csv": raw["evaluation_csv"], "csv_sha256": raw["evaluation_csv_sha256"]}),
+                                    {"rows": raw["evaluation_rows"], "csv": raw["evaluation_csv"], "csv_sha256": raw["evaluation_csv_sha256"],
+                                     **({"case_status": "demonstration_not_evaluation", "note": DEMO_NOTE,
+                                         "membership_check": raw["membership"]} if demo else {})}),
     }
     op_b = {f: encode(v) for f, v in op.items()}
     rv_b = {f: encode(v) for f, v in rv.items()}
@@ -226,6 +247,7 @@ def cmd_init(a):
         sys.exit(f"{p} exists; refusing to overwrite (its nonce is part of the published commitment)")
     p.parent.mkdir(exist_ok=True)
     inputs = {"package_id": a.package_id, "display_label": a.label, "core_commit": a.core_commit, "spec": json.loads(a.spec),
+              **({"purpose": a.purpose} if a.purpose != "benchmark" else {}),
               "nonce": secrets.token_hex(32),
               "export_time_utc": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")}
     p.write_bytes(encode(inputs))
@@ -282,6 +304,7 @@ if __name__ == "__main__":
     sp = ap.add_subparsers(dest="cmd", required=True)
     i = sp.add_parser("init"); i.add_argument("--package-id", required=True); i.add_argument("--label", required=True)  # noqa: E702
     i.add_argument("--core-commit", required=True); i.add_argument("--spec", required=True)  # noqa: E702
+    i.add_argument("--purpose", choices=["benchmark", "demonstration"], default="benchmark")
     e = sp.add_parser("export"); e.add_argument("--inputs", required=True); e.add_argument("--core-repo", required=True)  # noqa: E702
     e.add_argument("--core-python", required=True); e.add_argument("--out", required=True); e.add_argument("--replace", action="store_true")  # noqa: E702
     v = sp.add_parser("verify"); v.add_argument("--package", required=True); v.add_argument("--registry", required=True)  # noqa: E702

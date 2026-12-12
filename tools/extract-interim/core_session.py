@@ -19,6 +19,19 @@ import pandas as pd  # noqa: E402
 cl = TestClient(api.app)
 
 
+def _snapshot():
+    snap = {}
+    for root, _, files in os.walk(os.path.join(copy, "data")):
+        for f in files:
+            if f.endswith((".csv", ".json")):
+                path = os.path.join(root, f)
+                snap[os.path.relpath(path, copy).replace("\\", "/")] = open(path, encoding="utf-8", errors="replace").read()
+    return snap
+
+
+DATA_BEFORE_RUN = _snapshot()
+
+
 def ok(r):
     assert r.status_code == 200, (r.request.url, r.status_code, r.text[:300])
     return r.json()
@@ -76,13 +89,31 @@ for root, _, files in os.walk(os.path.join(copy, "data")):
             rel = os.path.relpath(os.path.join(root, f), copy).replace("\\", "/")
             artifacts[rel] = art(rel)
 
+
+
+def membership(sid, seed):
+    """Every data file of this Core commit (as it was before this session ran anything) that mentions the scenario id, or this seed in a seed column/field."""
+    import csv, re
+    hits = {"scenario_id": [], "seed": [], "files_scanned": len(DATA_BEFORE_RUN)}
+    for rel, text in sorted(DATA_BEFORE_RUN.items()):
+        if sid in text:
+            hits["scenario_id"].append(rel)
+        if rel.endswith(".csv"):
+            rows = csv.DictReader(text.splitlines())
+            if any(r.get("seed") not in (None, "") and int(float(r["seed"])) == seed for r in rows):
+                hits["seed"].append(rel)
+        elif re.search(r'"seed"\s*:\s*%d\b' % seed, text):
+            hits["seed"].append(rel)
+    return hits
+
+
 openapi = cl.get("/openapi.json")
 out = {
     "sid": sid, "network": network, "run_summary": run, "telemetry": telemetry, "diagnosis": diagnosis,
     "investigation": investigation, "measurement": measurement, "confirmation": confirmation, "plan": plan,
     "verification": verification, "ground_truth": ground_truth, "hidden_state": hidden_state,
     "choices": {k: {"policy": v["policy"], "intervention_from": v["function"], "intervention": iv_dict(v["iv"])} for k, v in choices.items()},
-    "outcomes": outcomes, "evaluation_rows": rows, "evaluation_csv": "data/remediation/fresh_test_rows.csv", "evaluation_csv_sha256": csv_sha,
+    "outcomes": outcomes, "evaluation_rows": rows, "membership": membership(sid, spec.seed), "evaluation_csv": "data/remediation/fresh_test_rows.csv", "evaluation_csv_sha256": csv_sha,
     "source": {"api_version": api.app.version, "openapi_sha256": hashlib.sha256(openapi.content).hexdigest(),
                "artifact_sha256": dict(sorted(artifacts.items())),
                "runtime": {"python": sys.version.split()[0], **{p: md.version(p) for p in ("numpy", "scikit-learn", "epyt-flow", "fastapi", "pandas")}}},

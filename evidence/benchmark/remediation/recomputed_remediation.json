@@ -1,0 +1,3309 @@
+{
+ "inputs": [
+  "fresh_test_rows.csv",
+  "fresh_test_scenarios.csv",
+  "fresh_test_evaluation.json"
+ ],
+ "method": "plain Python re-implementation of the published aggregation; no Core code, no pandas",
+ "n_scenarios": 600,
+ "n_rows": 3894,
+ "metrics_compared": 549,
+ "mismatches": 0,
+ "verdict": "ALL MATCH",
+ "results": [
+  {
+   "metric": "hydraulic_fault_scenarios/all/engine_pipeline/n",
+   "published": 240,
+   "recomputed": 240,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/engine_pipeline/intervention_rate",
+   "published": 0.35,
+   "recomputed": 0.35,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/engine_pipeline/resolved_rate",
+   "published": 0.35,
+   "recomputed": 0.35,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/engine_pipeline/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/engine_pipeline/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/engine_pipeline/mean_regret_fraction",
+   "published": 0.65,
+   "recomputed": 0.65,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/engine_pipeline/n_regret",
+   "published": 240,
+   "recomputed": 240,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/engine_oracle_confirmation/n",
+   "published": 240,
+   "recomputed": 240,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/engine_oracle_confirmation/intervention_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/engine_oracle_confirmation/resolved_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/engine_oracle_confirmation/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/engine_oracle_confirmation/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/engine_oracle_confirmation/mean_regret_fraction",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/engine_oracle_confirmation/n_regret",
+   "published": 240,
+   "recomputed": 240,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/naive_top1/n",
+   "published": 240,
+   "recomputed": 240,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/naive_top1/intervention_rate",
+   "published": 0.9541666666666667,
+   "recomputed": 0.9541666666666667,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/naive_top1/resolved_rate",
+   "published": 0.6166666666666667,
+   "recomputed": 0.6166666666666667,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/naive_top1/ineffective_or_harmful_rate",
+   "published": 0.3375,
+   "recomputed": 0.3375,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/naive_top1/constraint_violation_rate_when_acting",
+   "published": 0.09606986899563319,
+   "recomputed": 0.09606986899563319,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/naive_top1/mean_regret_fraction",
+   "published": 0.33170311332936514,
+   "recomputed": 0.33170311332936514,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/naive_top1/n_regret",
+   "published": 230,
+   "recomputed": 230,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/random_feasible_mean/n",
+   "published": 240,
+   "recomputed": 240,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/random_feasible_mean/intervention_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/random_feasible_mean/resolved_rate",
+   "published": 0.08166666666666668,
+   "recomputed": 0.08166666666666668,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/random_feasible_mean/ineffective_or_harmful_rate",
+   "published": 0.9183333333333336,
+   "recomputed": 0.9183333333333333,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/random_feasible_mean/constraint_violation_rate_when_acting",
+   "published": 0.04374999999999998,
+   "recomputed": 0.04374999999999999,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/random_feasible_mean/mean_regret_fraction",
+   "published": 1.0350772891940037,
+   "recomputed": 1.0350772891940037,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/random_feasible_mean/n_regret",
+   "published": 240,
+   "recomputed": 240,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/do_nothing/n",
+   "published": 240,
+   "recomputed": 240,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/do_nothing/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/do_nothing/resolved_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/do_nothing/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/do_nothing/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/do_nothing/mean_regret_fraction",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/do_nothing/n_regret",
+   "published": 240,
+   "recomputed": 240,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/oracle/n",
+   "published": 240,
+   "recomputed": 240,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/oracle/intervention_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/oracle/resolved_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/oracle/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/oracle/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/oracle/mean_regret_fraction",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/all/oracle/n_regret",
+   "published": 240,
+   "recomputed": 240,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/engine_pipeline/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/engine_pipeline/intervention_rate",
+   "published": 0.23333333333333334,
+   "recomputed": 0.23333333333333334,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/engine_pipeline/resolved_rate",
+   "published": 0.23333333333333334,
+   "recomputed": 0.23333333333333334,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/engine_pipeline/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/engine_pipeline/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/engine_pipeline/mean_regret_fraction",
+   "published": 0.7666666666666667,
+   "recomputed": 0.7666666666666667,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/engine_pipeline/n_regret",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/engine_oracle_confirmation/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/engine_oracle_confirmation/intervention_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/engine_oracle_confirmation/resolved_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/engine_oracle_confirmation/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/engine_oracle_confirmation/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/engine_oracle_confirmation/mean_regret_fraction",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/engine_oracle_confirmation/n_regret",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/naive_top1/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/naive_top1/intervention_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/naive_top1/resolved_rate",
+   "published": 0.4,
+   "recomputed": 0.4,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/naive_top1/ineffective_or_harmful_rate",
+   "published": 0.6,
+   "recomputed": 0.6,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/naive_top1/constraint_violation_rate_when_acting",
+   "published": 0.23333333333333334,
+   "recomputed": 0.23333333333333334,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/naive_top1/mean_regret_fraction",
+   "published": 0.5048679452562291,
+   "recomputed": 0.5048679452562291,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/naive_top1/n_regret",
+   "published": 55,
+   "recomputed": 55,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/random_feasible_mean/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/random_feasible_mean/intervention_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/random_feasible_mean/resolved_rate",
+   "published": 0.09999999999999996,
+   "recomputed": 0.1,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/random_feasible_mean/ineffective_or_harmful_rate",
+   "published": 0.9,
+   "recomputed": 0.9,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/random_feasible_mean/constraint_violation_rate_when_acting",
+   "published": 0.061666666666666654,
+   "recomputed": 0.061666666666666654,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/random_feasible_mean/mean_regret_fraction",
+   "published": 0.8828922762760513,
+   "recomputed": 0.8828922762760513,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/random_feasible_mean/n_regret",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/do_nothing/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/do_nothing/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/do_nothing/resolved_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/do_nothing/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/do_nothing/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/do_nothing/mean_regret_fraction",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/do_nothing/n_regret",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/oracle/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/oracle/intervention_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/oracle/resolved_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/oracle/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/oracle/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/oracle/mean_regret_fraction",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/abrupt_leak/oracle/n_regret",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/engine_pipeline/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/engine_pipeline/intervention_rate",
+   "published": 0.2833333333333333,
+   "recomputed": 0.2833333333333333,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/engine_pipeline/resolved_rate",
+   "published": 0.2833333333333333,
+   "recomputed": 0.2833333333333333,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/engine_pipeline/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/engine_pipeline/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/engine_pipeline/mean_regret_fraction",
+   "published": 0.7166666666666667,
+   "recomputed": 0.7166666666666667,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/engine_pipeline/n_regret",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/engine_oracle_confirmation/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/engine_oracle_confirmation/intervention_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/engine_oracle_confirmation/resolved_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/engine_oracle_confirmation/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/engine_oracle_confirmation/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/engine_oracle_confirmation/mean_regret_fraction",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/engine_oracle_confirmation/n_regret",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/naive_top1/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/naive_top1/intervention_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/naive_top1/resolved_rate",
+   "published": 0.36666666666666664,
+   "recomputed": 0.36666666666666664,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/naive_top1/ineffective_or_harmful_rate",
+   "published": 0.6333333333333333,
+   "recomputed": 0.6333333333333333,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/naive_top1/constraint_violation_rate_when_acting",
+   "published": 0.13333333333333333,
+   "recomputed": 0.13333333333333333,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/naive_top1/mean_regret_fraction",
+   "published": 0.5549814377574797,
+   "recomputed": 0.5549814377574797,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/naive_top1/n_regret",
+   "published": 55,
+   "recomputed": 55,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/random_feasible_mean/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/random_feasible_mean/intervention_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/random_feasible_mean/resolved_rate",
+   "published": 0.09999999999999996,
+   "recomputed": 0.1,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/random_feasible_mean/ineffective_or_harmful_rate",
+   "published": 0.9,
+   "recomputed": 0.9,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/random_feasible_mean/constraint_violation_rate_when_acting",
+   "published": 0.06499999999999999,
+   "recomputed": 0.06499999999999999,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/random_feasible_mean/mean_regret_fraction",
+   "published": 0.8836692851400962,
+   "recomputed": 0.8836692851400963,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/random_feasible_mean/n_regret",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/do_nothing/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/do_nothing/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/do_nothing/resolved_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/do_nothing/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/do_nothing/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/do_nothing/mean_regret_fraction",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/do_nothing/n_regret",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/oracle/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/oracle/intervention_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/oracle/resolved_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/oracle/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/oracle/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/oracle/mean_regret_fraction",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/incipient_leak/oracle/n_regret",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/engine_pipeline/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/engine_pipeline/intervention_rate",
+   "published": 0.8,
+   "recomputed": 0.8,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/engine_pipeline/resolved_rate",
+   "published": 0.8,
+   "recomputed": 0.8,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/engine_pipeline/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/engine_pipeline/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/engine_pipeline/mean_regret_fraction",
+   "published": 0.2,
+   "recomputed": 0.2,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/engine_pipeline/n_regret",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/engine_oracle_confirmation/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/engine_oracle_confirmation/intervention_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/engine_oracle_confirmation/resolved_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/engine_oracle_confirmation/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/engine_oracle_confirmation/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/engine_oracle_confirmation/mean_regret_fraction",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/engine_oracle_confirmation/n_regret",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/naive_top1/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/naive_top1/intervention_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/naive_top1/resolved_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/naive_top1/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/naive_top1/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/naive_top1/mean_regret_fraction",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/naive_top1/n_regret",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/random_feasible_mean/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/random_feasible_mean/intervention_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/random_feasible_mean/resolved_rate",
+   "published": 0.026666666666666672,
+   "recomputed": 0.02666666666666667,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/random_feasible_mean/ineffective_or_harmful_rate",
+   "published": 0.9733333333333333,
+   "recomputed": 0.9733333333333333,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/random_feasible_mean/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/random_feasible_mean/mean_regret_fraction",
+   "published": 0.9733330905745682,
+   "recomputed": 0.973333090574568,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/random_feasible_mean/n_regret",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/do_nothing/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/do_nothing/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/do_nothing/resolved_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/do_nothing/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/do_nothing/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/do_nothing/mean_regret_fraction",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/do_nothing/n_regret",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/oracle/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/oracle/intervention_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/oracle/resolved_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/oracle/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/oracle/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/oracle/mean_regret_fraction",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/pump_disturbance/oracle/n_regret",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/engine_pipeline/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/engine_pipeline/intervention_rate",
+   "published": 0.08333333333333333,
+   "recomputed": 0.08333333333333333,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/engine_pipeline/resolved_rate",
+   "published": 0.08333333333333333,
+   "recomputed": 0.08333333333333333,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/engine_pipeline/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/engine_pipeline/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/engine_pipeline/mean_regret_fraction",
+   "published": 0.9166666666666666,
+   "recomputed": 0.9166666666666666,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/engine_pipeline/n_regret",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/engine_oracle_confirmation/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/engine_oracle_confirmation/intervention_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/engine_oracle_confirmation/resolved_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/engine_oracle_confirmation/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/engine_oracle_confirmation/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/engine_oracle_confirmation/mean_regret_fraction",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/engine_oracle_confirmation/n_regret",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/naive_top1/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/naive_top1/intervention_rate",
+   "published": 0.8166666666666667,
+   "recomputed": 0.8166666666666667,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/naive_top1/resolved_rate",
+   "published": 0.7,
+   "recomputed": 0.7,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/naive_top1/ineffective_or_harmful_rate",
+   "published": 0.11666666666666667,
+   "recomputed": 0.11666666666666667,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/naive_top1/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/naive_top1/mean_regret_fraction",
+   "published": 0.3,
+   "recomputed": 0.3,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/naive_top1/n_regret",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/random_feasible_mean/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/random_feasible_mean/intervention_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/random_feasible_mean/resolved_rate",
+   "published": 0.09999999999999996,
+   "recomputed": 0.1,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/random_feasible_mean/ineffective_or_harmful_rate",
+   "published": 0.9,
+   "recomputed": 0.9,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/random_feasible_mean/constraint_violation_rate_when_acting",
+   "published": 0.048333333333333325,
+   "recomputed": 0.048333333333333325,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/random_feasible_mean/mean_regret_fraction",
+   "published": 1.4004145047852983,
+   "recomputed": 1.4004145047852985,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/random_feasible_mean/n_regret",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/do_nothing/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/do_nothing/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/do_nothing/resolved_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/do_nothing/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/do_nothing/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/do_nothing/mean_regret_fraction",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/do_nothing/n_regret",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/oracle/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/oracle/intervention_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/oracle/resolved_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/oracle/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/oracle/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/oracle/mean_regret_fraction",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_class/valve_disturbance/oracle/n_regret",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/engine_pipeline/n",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/engine_pipeline/intervention_rate",
+   "published": 0.475,
+   "recomputed": 0.475,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/engine_pipeline/resolved_rate",
+   "published": 0.475,
+   "recomputed": 0.475,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/engine_pipeline/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/engine_pipeline/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/engine_pipeline/mean_regret_fraction",
+   "published": 0.525,
+   "recomputed": 0.525,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/engine_pipeline/n_regret",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/engine_oracle_confirmation/n",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/engine_oracle_confirmation/intervention_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/engine_oracle_confirmation/resolved_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/engine_oracle_confirmation/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/engine_oracle_confirmation/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/engine_oracle_confirmation/mean_regret_fraction",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/engine_oracle_confirmation/n_regret",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/naive_top1/n",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/naive_top1/intervention_rate",
+   "published": 0.9125,
+   "recomputed": 0.9125,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/naive_top1/resolved_rate",
+   "published": 0.6125,
+   "recomputed": 0.6125,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/naive_top1/ineffective_or_harmful_rate",
+   "published": 0.3,
+   "recomputed": 0.3,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/naive_top1/constraint_violation_rate_when_acting",
+   "published": 0.0547945205479452,
+   "recomputed": 0.0547945205479452,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/naive_top1/mean_regret_fraction",
+   "published": 0.3570168205114843,
+   "recomputed": 0.35701682051148437,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/naive_top1/n_regret",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/random_feasible_mean/n",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/random_feasible_mean/intervention_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/random_feasible_mean/resolved_rate",
+   "published": 0.08499999999999999,
+   "recomputed": 0.085,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/random_feasible_mean/ineffective_or_harmful_rate",
+   "published": 0.915,
+   "recomputed": 0.915,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/random_feasible_mean/constraint_violation_rate_when_acting",
+   "published": 0.04499999999999999,
+   "recomputed": 0.04499999999999999,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/random_feasible_mean/mean_regret_fraction",
+   "published": 1.0313277528449092,
+   "recomputed": 1.0313277528449092,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/random_feasible_mean/n_regret",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/do_nothing/n",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/do_nothing/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/do_nothing/resolved_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/do_nothing/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/do_nothing/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/do_nothing/mean_regret_fraction",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/do_nothing/n_regret",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/oracle/n",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/oracle/intervention_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/oracle/resolved_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/oracle/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/oracle/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/oracle/mean_regret_fraction",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.0/oracle/n_regret",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/engine_pipeline/n",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/engine_pipeline/intervention_rate",
+   "published": 0.425,
+   "recomputed": 0.425,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/engine_pipeline/resolved_rate",
+   "published": 0.425,
+   "recomputed": 0.425,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/engine_pipeline/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/engine_pipeline/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/engine_pipeline/mean_regret_fraction",
+   "published": 0.575,
+   "recomputed": 0.575,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/engine_pipeline/n_regret",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/engine_oracle_confirmation/n",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/engine_oracle_confirmation/intervention_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/engine_oracle_confirmation/resolved_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/engine_oracle_confirmation/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/engine_oracle_confirmation/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/engine_oracle_confirmation/mean_regret_fraction",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/engine_oracle_confirmation/n_regret",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/naive_top1/n",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/naive_top1/intervention_rate",
+   "published": 0.9625,
+   "recomputed": 0.9625,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/naive_top1/resolved_rate",
+   "published": 0.675,
+   "recomputed": 0.675,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/naive_top1/ineffective_or_harmful_rate",
+   "published": 0.2875,
+   "recomputed": 0.2875,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/naive_top1/constraint_violation_rate_when_acting",
+   "published": 0.06493506493506493,
+   "recomputed": 0.06493506493506493,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/naive_top1/mean_regret_fraction",
+   "published": 0.30034977650984906,
+   "recomputed": 0.300349776509849,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/naive_top1/n_regret",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/random_feasible_mean/n",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/random_feasible_mean/intervention_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/random_feasible_mean/resolved_rate",
+   "published": 0.07999999999999999,
+   "recomputed": 0.08,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/random_feasible_mean/ineffective_or_harmful_rate",
+   "published": 0.9200000000000002,
+   "recomputed": 0.9199999999999999,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/random_feasible_mean/constraint_violation_rate_when_acting",
+   "published": 0.04624999999999999,
+   "recomputed": 0.04624999999999999,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/random_feasible_mean/mean_regret_fraction",
+   "published": 1.0349593580351582,
+   "recomputed": 1.0349593580351582,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/random_feasible_mean/n_regret",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/do_nothing/n",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/do_nothing/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/do_nothing/resolved_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/do_nothing/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/do_nothing/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/do_nothing/mean_regret_fraction",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/do_nothing/n_regret",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/oracle/n",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/oracle/intervention_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/oracle/resolved_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/oracle/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/oracle/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/oracle/mean_regret_fraction",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.05/oracle/n_regret",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/engine_pipeline/n",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/engine_pipeline/intervention_rate",
+   "published": 0.15,
+   "recomputed": 0.15,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/engine_pipeline/resolved_rate",
+   "published": 0.15,
+   "recomputed": 0.15,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/engine_pipeline/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/engine_pipeline/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/engine_pipeline/mean_regret_fraction",
+   "published": 0.85,
+   "recomputed": 0.85,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/engine_pipeline/n_regret",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/engine_oracle_confirmation/n",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/engine_oracle_confirmation/intervention_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/engine_oracle_confirmation/resolved_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/engine_oracle_confirmation/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/engine_oracle_confirmation/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/engine_oracle_confirmation/mean_regret_fraction",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/engine_oracle_confirmation/n_regret",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/naive_top1/n",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/naive_top1/intervention_rate",
+   "published": 0.9875,
+   "recomputed": 0.9875,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/naive_top1/resolved_rate",
+   "published": 0.5625,
+   "recomputed": 0.5625,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/naive_top1/ineffective_or_harmful_rate",
+   "published": 0.425,
+   "recomputed": 0.425,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/naive_top1/constraint_violation_rate_when_acting",
+   "published": 0.16455696202531644,
+   "recomputed": 0.16455696202531644,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/naive_top1/mean_regret_fraction",
+   "published": 0.338605547200676,
+   "recomputed": 0.338605547200676,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/naive_top1/n_regret",
+   "published": 70,
+   "recomputed": 70,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/random_feasible_mean/n",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/random_feasible_mean/intervention_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/random_feasible_mean/resolved_rate",
+   "published": 0.07999999999999999,
+   "recomputed": 0.08,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/random_feasible_mean/ineffective_or_harmful_rate",
+   "published": 0.9200000000000002,
+   "recomputed": 0.9199999999999999,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/random_feasible_mean/constraint_violation_rate_when_acting",
+   "published": 0.039999999999999994,
+   "recomputed": 0.039999999999999994,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/random_feasible_mean/mean_regret_fraction",
+   "published": 1.0389447567019432,
+   "recomputed": 1.0389447567019432,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/random_feasible_mean/n_regret",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/do_nothing/n",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/do_nothing/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/do_nothing/resolved_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/do_nothing/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/do_nothing/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/do_nothing/mean_regret_fraction",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/do_nothing/n_regret",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/oracle/n",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/oracle/intervention_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/oracle/resolved_rate",
+   "published": 1.0,
+   "recomputed": 1.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/oracle/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/oracle/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/oracle/mean_regret_fraction",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "hydraulic_fault_scenarios/by_mismatch/0.15/oracle/n_regret",
+   "published": 80,
+   "recomputed": 80,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/all/engine_pipeline/n",
+   "published": 360,
+   "recomputed": 360,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/all/engine_pipeline/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/all/engine_pipeline/resolved_rate",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/all/engine_pipeline/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/all/engine_pipeline/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/all/engine_pipeline/mean_regret_fraction",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/all/engine_pipeline/n_regret",
+   "published": 0,
+   "recomputed": 0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/all/naive_top1/n",
+   "published": 360,
+   "recomputed": 360,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/all/naive_top1/intervention_rate",
+   "published": 0.005555555555555556,
+   "recomputed": 0.005555555555555556,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/all/naive_top1/resolved_rate",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/all/naive_top1/ineffective_or_harmful_rate",
+   "published": 0.005555555555555556,
+   "recomputed": 0.005555555555555556,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/all/naive_top1/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/all/naive_top1/mean_regret_fraction",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/all/naive_top1/n_regret",
+   "published": 0,
+   "recomputed": 0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/all/do_nothing/n",
+   "published": 360,
+   "recomputed": 360,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/all/do_nothing/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/all/do_nothing/resolved_rate",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/all/do_nothing/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/all/do_nothing/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/all/do_nothing/mean_regret_fraction",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/all/do_nothing/n_regret",
+   "published": 0,
+   "recomputed": 0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/all/oracle/n",
+   "published": 360,
+   "recomputed": 360,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/all/oracle/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/all/oracle/resolved_rate",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/all/oracle/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/all/oracle/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/all/oracle/mean_regret_fraction",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/all/oracle/n_regret",
+   "published": 0,
+   "recomputed": 0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/demand_anomaly/engine_pipeline/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/demand_anomaly/engine_pipeline/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/demand_anomaly/engine_pipeline/resolved_rate",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/demand_anomaly/engine_pipeline/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/demand_anomaly/engine_pipeline/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/demand_anomaly/engine_pipeline/mean_regret_fraction",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/demand_anomaly/engine_pipeline/n_regret",
+   "published": 0,
+   "recomputed": 0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/demand_anomaly/naive_top1/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/demand_anomaly/naive_top1/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/demand_anomaly/naive_top1/resolved_rate",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/demand_anomaly/naive_top1/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/demand_anomaly/naive_top1/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/demand_anomaly/naive_top1/mean_regret_fraction",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/demand_anomaly/naive_top1/n_regret",
+   "published": 0,
+   "recomputed": 0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/demand_anomaly/do_nothing/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/demand_anomaly/do_nothing/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/demand_anomaly/do_nothing/resolved_rate",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/demand_anomaly/do_nothing/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/demand_anomaly/do_nothing/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/demand_anomaly/do_nothing/mean_regret_fraction",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/demand_anomaly/do_nothing/n_regret",
+   "published": 0,
+   "recomputed": 0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/demand_anomaly/oracle/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/demand_anomaly/oracle/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/demand_anomaly/oracle/resolved_rate",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/demand_anomaly/oracle/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/demand_anomaly/oracle/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/demand_anomaly/oracle/mean_regret_fraction",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/demand_anomaly/oracle/n_regret",
+   "published": 0,
+   "recomputed": 0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/normal/engine_pipeline/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/normal/engine_pipeline/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/normal/engine_pipeline/resolved_rate",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/normal/engine_pipeline/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/normal/engine_pipeline/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/normal/engine_pipeline/mean_regret_fraction",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/normal/engine_pipeline/n_regret",
+   "published": 0,
+   "recomputed": 0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/normal/naive_top1/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/normal/naive_top1/intervention_rate",
+   "published": 0.016666666666666666,
+   "recomputed": 0.016666666666666666,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/normal/naive_top1/resolved_rate",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/normal/naive_top1/ineffective_or_harmful_rate",
+   "published": 0.016666666666666666,
+   "recomputed": 0.016666666666666666,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/normal/naive_top1/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/normal/naive_top1/mean_regret_fraction",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/normal/naive_top1/n_regret",
+   "published": 0,
+   "recomputed": 0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/normal/do_nothing/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/normal/do_nothing/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/normal/do_nothing/resolved_rate",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/normal/do_nothing/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/normal/do_nothing/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/normal/do_nothing/mean_regret_fraction",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/normal/do_nothing/n_regret",
+   "published": 0,
+   "recomputed": 0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/normal/oracle/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/normal/oracle/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/normal/oracle/resolved_rate",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/normal/oracle/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/normal/oracle/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/normal/oracle/mean_regret_fraction",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/normal/oracle/n_regret",
+   "published": 0,
+   "recomputed": 0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_bias/engine_pipeline/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_bias/engine_pipeline/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_bias/engine_pipeline/resolved_rate",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_bias/engine_pipeline/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_bias/engine_pipeline/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_bias/engine_pipeline/mean_regret_fraction",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_bias/engine_pipeline/n_regret",
+   "published": 0,
+   "recomputed": 0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_bias/naive_top1/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_bias/naive_top1/intervention_rate",
+   "published": 0.016666666666666666,
+   "recomputed": 0.016666666666666666,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_bias/naive_top1/resolved_rate",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_bias/naive_top1/ineffective_or_harmful_rate",
+   "published": 0.016666666666666666,
+   "recomputed": 0.016666666666666666,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_bias/naive_top1/constraint_violation_rate_when_acting",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_bias/naive_top1/mean_regret_fraction",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_bias/naive_top1/n_regret",
+   "published": 0,
+   "recomputed": 0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_bias/do_nothing/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_bias/do_nothing/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_bias/do_nothing/resolved_rate",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_bias/do_nothing/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_bias/do_nothing/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_bias/do_nothing/mean_regret_fraction",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_bias/do_nothing/n_regret",
+   "published": 0,
+   "recomputed": 0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_bias/oracle/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_bias/oracle/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_bias/oracle/resolved_rate",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_bias/oracle/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_bias/oracle/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_bias/oracle/mean_regret_fraction",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_bias/oracle/n_regret",
+   "published": 0,
+   "recomputed": 0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_drift/engine_pipeline/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_drift/engine_pipeline/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_drift/engine_pipeline/resolved_rate",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_drift/engine_pipeline/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_drift/engine_pipeline/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_drift/engine_pipeline/mean_regret_fraction",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_drift/engine_pipeline/n_regret",
+   "published": 0,
+   "recomputed": 0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_drift/naive_top1/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_drift/naive_top1/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_drift/naive_top1/resolved_rate",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_drift/naive_top1/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_drift/naive_top1/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_drift/naive_top1/mean_regret_fraction",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_drift/naive_top1/n_regret",
+   "published": 0,
+   "recomputed": 0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_drift/do_nothing/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_drift/do_nothing/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_drift/do_nothing/resolved_rate",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_drift/do_nothing/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_drift/do_nothing/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_drift/do_nothing/mean_regret_fraction",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_drift/do_nothing/n_regret",
+   "published": 0,
+   "recomputed": 0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_drift/oracle/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_drift/oracle/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_drift/oracle/resolved_rate",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_drift/oracle/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_drift/oracle/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_drift/oracle/mean_regret_fraction",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_drift/oracle/n_regret",
+   "published": 0,
+   "recomputed": 0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_noise/engine_pipeline/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_noise/engine_pipeline/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_noise/engine_pipeline/resolved_rate",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_noise/engine_pipeline/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_noise/engine_pipeline/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_noise/engine_pipeline/mean_regret_fraction",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_noise/engine_pipeline/n_regret",
+   "published": 0,
+   "recomputed": 0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_noise/naive_top1/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_noise/naive_top1/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_noise/naive_top1/resolved_rate",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_noise/naive_top1/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_noise/naive_top1/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_noise/naive_top1/mean_regret_fraction",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_noise/naive_top1/n_regret",
+   "published": 0,
+   "recomputed": 0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_noise/do_nothing/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_noise/do_nothing/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_noise/do_nothing/resolved_rate",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_noise/do_nothing/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_noise/do_nothing/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_noise/do_nothing/mean_regret_fraction",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_noise/do_nothing/n_regret",
+   "published": 0,
+   "recomputed": 0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_noise/oracle/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_noise/oracle/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_noise/oracle/resolved_rate",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_noise/oracle/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_noise/oracle/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_noise/oracle/mean_regret_fraction",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_noise/oracle/n_regret",
+   "published": 0,
+   "recomputed": 0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_stuck/engine_pipeline/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_stuck/engine_pipeline/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_stuck/engine_pipeline/resolved_rate",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_stuck/engine_pipeline/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_stuck/engine_pipeline/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_stuck/engine_pipeline/mean_regret_fraction",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_stuck/engine_pipeline/n_regret",
+   "published": 0,
+   "recomputed": 0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_stuck/naive_top1/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_stuck/naive_top1/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_stuck/naive_top1/resolved_rate",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_stuck/naive_top1/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_stuck/naive_top1/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_stuck/naive_top1/mean_regret_fraction",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_stuck/naive_top1/n_regret",
+   "published": 0,
+   "recomputed": 0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_stuck/do_nothing/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_stuck/do_nothing/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_stuck/do_nothing/resolved_rate",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_stuck/do_nothing/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_stuck/do_nothing/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_stuck/do_nothing/mean_regret_fraction",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_stuck/do_nothing/n_regret",
+   "published": 0,
+   "recomputed": 0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_stuck/oracle/n",
+   "published": 60,
+   "recomputed": 60,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_stuck/oracle/intervention_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_stuck/oracle/resolved_rate",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_stuck/oracle/ineffective_or_harmful_rate",
+   "published": 0.0,
+   "recomputed": 0.0,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_stuck/oracle/constraint_violation_rate_when_acting",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_stuck/oracle/mean_regret_fraction",
+   "published": null,
+   "recomputed": null,
+   "match": true
+  },
+  {
+   "metric": "non_hydraulic_scenarios/by_class/sensor_stuck/oracle/n_regret",
+   "published": 0,
+   "recomputed": 0,
+   "match": true
+  },
+  {
+   "metric": "engine/confirmation_status_counts/CONFIRMED_BY_INVESTIGATION",
+   "published": 264,
+   "recomputed": 264,
+   "match": true
+  },
+  {
+   "metric": "engine/confirmation_status_counts/CONFIDENT_BUT_UNVERIFIED",
+   "published": 237,
+   "recomputed": 237,
+   "match": true
+  },
+  {
+   "metric": "engine/confirmation_status_counts/INSUFFICIENT_EVIDENCE",
+   "published": 99,
+   "recomputed": 99,
+   "match": true
+  },
+  {
+   "metric": "engine/confirmation_path_counts/verification_confirmed",
+   "published": 179,
+   "recomputed": 179,
+   "match": true
+  },
+  {
+   "metric": "engine/confirmation_path_counts/verification_no_reliable_location",
+   "published": 171,
+   "recomputed": 171,
+   "match": true
+  },
+  {
+   "metric": "engine/confirmation_path_counts/investigation_confirmed",
+   "published": 85,
+   "recomputed": 85,
+   "match": true
+  },
+  {
+   "metric": "engine/confirmation_path_counts/investigation_not_confirmed",
+   "published": 75,
+   "recomputed": 75,
+   "match": true
+  },
+  {
+   "metric": "engine/confirmation_path_counts/no_reliable_measurement",
+   "published": 55,
+   "recomputed": 55,
+   "match": true
+  },
+  {
+   "metric": "engine/confirmation_path_counts/verification_not_confirmed",
+   "published": 19,
+   "recomputed": 19,
+   "match": true
+  },
+  {
+   "metric": "engine/confirmation_path_counts/no_competing_hypothesis",
+   "published": 16,
+   "recomputed": 16,
+   "match": true
+  },
+  {
+   "metric": "engine/pipeline_recommendation_counts_hydraulic_truth/investigate_first",
+   "published": 155,
+   "recomputed": 155,
+   "match": true
+  },
+  {
+   "metric": "engine/pipeline_recommendation_counts_hydraulic_truth/restore_pump",
+   "published": 48,
+   "recomputed": 48,
+   "match": true
+  },
+  {
+   "metric": "engine/pipeline_recommendation_counts_hydraulic_truth/isolate_pipe",
+   "published": 31,
+   "recomputed": 31,
+   "match": true
+  },
+  {
+   "metric": "engine/pipeline_recommendation_counts_hydraulic_truth/restore_valve",
+   "published": 5,
+   "recomputed": 5,
+   "match": true
+  },
+  {
+   "metric": "engine/pipeline_recommendation_counts_hydraulic_truth/none",
+   "published": 1,
+   "recomputed": 1,
+   "match": true
+  },
+  {
+   "metric": "engine/pipeline_recommendation_counts_non_hydraulic_truth/none",
+   "published": 324,
+   "recomputed": 324,
+   "match": true
+  },
+  {
+   "metric": "engine/pipeline_recommendation_counts_non_hydraulic_truth/investigate_first",
+   "published": 36,
+   "recomputed": 36,
+   "match": true
+  }
+ ]
+}

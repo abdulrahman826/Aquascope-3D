@@ -20,7 +20,7 @@ const expectFail = (r: Result<unknown>, id: string, re: RegExp) => {
   const after = r.checks.slice(r.checks.indexOf(f) + 1);
   expect(after.every((c) => c.status === "not_run")).toBe(true);
 };
-const verifyOp = (files = OP, reg = REGISTRY) => verifyOperatorFiles(files, reg, "primary-leak");
+const verifyOp = (files = OP, reg = REGISTRY) => verifyOperatorFiles(files, reg, "incident-b");
 
 describe("operator verification (L0–L4)", () => {
   it("accepts the real package with every check passing", async () => {
@@ -35,7 +35,7 @@ describe("operator verification (L0–L4)", () => {
       "op.registry",
       /not in the embedded registry/,
     );
-    const reg = parseRegistry(`primary-leak ${"0".repeat(64)} ${"0".repeat(64)}\n`);
+    const reg = parseRegistry(`incident-b ${"0".repeat(64)} ${"0".repeat(64)}\n`);
     expectFail(await verifyOp(OP, reg), "op.registry", /not the registered/);
   });
   it("L0: modified section bytes, modified manifest, oversized file", async () => {
@@ -154,7 +154,10 @@ describe("domain model", () => {
     const r = await verifyOp();
     if (!r.ok) throw new Error(r.error);
     const i = r.value.incident;
-    expect(i.diagnosis.hypotheses[0]!.classProbability).toBeCloseTo(0.794, 3);
+    expect(i.diagnosis.hypotheses[0]!.classProbability).toBeCloseTo(
+      parse(readDir(`${PKG}/operator`)["decisions.json"]!).data.diagnosis.hypotheses[0].probability,
+      3,
+    );
     expect(i.investigation.pair[0]!.pairProbability).not.toBe(i.diagnosis.hypotheses[0]!.classProbability);
     expect(i.confirmation.evidenceText.some((t) => t.startsWith("K-way posterior"))).toBe(true);
     expect(JSON.stringify(i.confirmation)).not.toMatch(/kway|k_way/i);
@@ -181,8 +184,13 @@ describe.runIf(HAS_REVEAL)("reveal verification (L5) — needs the local, git-ig
     const r = await verifyRevealFiles(await op(), files(RV));
     expect(r.ok, r.ok ? "" : r.error).toBe(true);
     if (!r.ok) return;
-    expect(r.value.truth.location).toBe("link:121");
-    expect(r.value.outcomes.act_now.intervention).toEqual({ kind: "isolate_pipe", target: "link:31" });
+    // expected truth and choices come from the package files themselves; the answer is never written in the repo
+    expect(r.value.truth.location).toBe(`link:${parse(RV["truth.json"]!).data.ground_truth.location}`);
+    const actNow = parse(readDir(`${PKG}/operator`)["decisions.json"]!).data.choices.act_now.intervention;
+    expect(r.value.outcomes.act_now.intervention).toEqual({
+      kind: actNow.kind,
+      target: `link:${actNow.target}`,
+    });
     const flow = r.value.outcomes.act_now.fields.find((f) => f.field === "actual_leak_flow_L_s")!;
     // expected value from the reveal file itself (never written in the repo); the commitment pins those bytes
     expect(flow.value).toBe(
@@ -213,7 +221,7 @@ describe.runIf(HAS_REVEAL)("reveal verification (L5) — needs the local, git-ig
       readDir(`${PKG}/operator`),
       (_s, core) => (core.display_label = "Another incident"),
     );
-    const r2 = await verifyOperatorFiles(p.files, p.registry, "primary-leak");
+    const r2 = await verifyOperatorFiles(p.files, p.registry, "incident-b");
     if (!r2.ok) throw new Error(r2.error);
     expectFail(await verifyRevealFiles(r2.value, files(RV)), "rv.link", /different operator package/);
   });
@@ -270,9 +278,9 @@ describe("operator loader", () => {
   it("fetches only operator files listed by the manifest, then verifies", async () => {
     const { loadOperatorPackage } = await import("../../src/contract/loadOperator");
     const log: string[] = [];
-    const r = await loadOperatorPackage("primary-leak", REGISTRY, serve(OP, log));
+    const r = await loadOperatorPackage("incident-b", REGISTRY, serve(OP, log));
     expect(r.ok).toBe(true);
-    expect(log.every((u) => u.startsWith("packages/primary-leak/operator/"))).toBe(true);
+    expect(log.every((u) => u.startsWith("packages/incident-b/operator/"))).toBe(true);
     expect(log.some((u) => u.includes("reveal"))).toBe(false);
     expect(log).toHaveLength(7);
   });
@@ -282,7 +290,7 @@ describe("operator loader", () => {
     core.sections.push({ file: "../reveal/truth.json", sha256: "0".repeat(64), bytes: 1 });
     const log: string[] = [];
     const r = await loadOperatorPackage(
-      "primary-leak",
+      "incident-b",
       REGISTRY,
       serve({ ...OP, "manifest.core.json": enc(core) }, log),
     );
@@ -293,7 +301,7 @@ describe("operator loader", () => {
     const { loadOperatorPackage } = await import("../../src/contract/loadOperator");
     const { ["nominal.json"]: _x, ...rest } = OP;
     void _x;
-    const r = await loadOperatorPackage("primary-leak", REGISTRY, serve(rest, []));
+    const r = await loadOperatorPackage("incident-b", REGISTRY, serve(rest, []));
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error).toMatch(/nominal.json: HTTP 404/);
   });

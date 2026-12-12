@@ -8,7 +8,7 @@ const logpdf = (x: number, mu: number, s: number) =>
   -0.5 * ((x - mu) / s) ** 2 - Math.log(s * Math.sqrt(2 * Math.PI));
 
 /**
- * Synthetic operator package: the real primary-leak operator files, re-packed IN MEMORY with a measurement that fits
+ * Synthetic operator package: the real incident-b operator files, re-packed IN MEMORY with a measurement that fits
  * neither explanation, computed the way Core's measure() computes it. Never written to disk; packages/ is untouched.
  * Its registry is the in-memory one returned here, never the build's.
  */

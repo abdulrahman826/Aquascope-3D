@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { startSession } from "./helpers";
 
-const net = JSON.parse(readFileSync("packages/primary-leak/operator/network.json", "utf8")).data;
+const net = JSON.parse(readFileSync("packages/incident-b/operator/network.json", "utf8")).data;
 
 async function ready(page: Page) {
   await startSession(page);
@@ -87,8 +87,8 @@ test("selecting a pressure sensor shows observed, model and residual with source
 });
 
 test("inspector telemetry equals the package values at chosen samples", async ({ page }) => {
-  const obs = JSON.parse(readFileSync("packages/primary-leak/operator/observed.json", "utf8")).data.telemetry;
-  const nom = JSON.parse(readFileSync("packages/primary-leak/operator/nominal.json", "utf8")).data;
+  const obs = JSON.parse(readFileSync("packages/incident-b/operator/observed.json", "utf8")).data.telemetry;
+  const nom = JSON.parse(readFileSync("packages/incident-b/operator/nominal.json", "utf8")).data;
   const nomP = nom.nominal_model.pressure;
   await ready(page);
   await page.getByRole("button", { name: "Select sensor P 22" }).click();

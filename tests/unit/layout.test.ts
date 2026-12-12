@@ -5,7 +5,7 @@ import { PKG, REGISTRY, readDir } from "./helpers";
 
 describe("runtime layout from package data", () => {
   it("places every node and link of the imported network, and nothing else", async () => {
-    const r = await verifyOperatorFiles(readDir(`${PKG}/operator`), REGISTRY, "primary-leak");
+    const r = await verifyOperatorFiles(readDir(`${PKG}/operator`), REGISTRY, "incident-b");
     if (!r.ok) throw new Error(r.error);
     const net = r.value.incident.network;
     const L = computeLayout(net);
@@ -19,7 +19,7 @@ describe("runtime layout from package data", () => {
     expect(L.links.get("link:9")!.a).toEqual(L.nodes.get("node:9"));
   });
   it("is deterministic and depends only on the network data", async () => {
-    const r = await verifyOperatorFiles(readDir(`${PKG}/operator`), REGISTRY, "primary-leak");
+    const r = await verifyOperatorFiles(readDir(`${PKG}/operator`), REGISTRY, "incident-b");
     if (!r.ok) throw new Error(r.error);
     expect(computeLayout(r.value.incident.network)).toEqual(computeLayout(r.value.incident.network));
   });

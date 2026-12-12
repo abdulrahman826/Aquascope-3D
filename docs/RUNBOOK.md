@@ -1,13 +1,13 @@
 # Runbook
 
-## Regenerate the primary package (needs the local Core checkout and its virtualenv; Core is not modified)
+## Regenerate the exercise package (needs the isolated Core copy and its virtualenv; Core is not modified)
 
 ```
-py -3.12 -I tools/extract-interim/extract.py export --inputs private/primary-leak.inputs.json --core-repo C:/Users/rehan/aquascope --core-python C:/Users/rehan/aquascope/backend/.venv/Scripts/python.exe --out packages/primary-leak --replace
-py -3.12 -I tools/extract-interim/extract.py verify --package packages/primary-leak --registry registry/ROOTS.txt
+py -3.12 -I tools/extract-interim/extract.py export --inputs private/incident-b.inputs.json --core-repo C:/Users/rehan/aquascope-core-copy --core-python C:/Users/rehan/aquascope-core-copy/backend/.venv/Scripts/python.exe --out packages/incident-b --replace
+py -3.12 -I tools/extract-interim/extract.py verify --package packages/incident-b --registry registry/ROOTS.txt
 ```
 
-`private/primary-leak.inputs.json` (git-ignored) holds the true spec and the nonce. Without it the same package cannot be
+`private/incident-b.inputs.json` (git-ignored) holds the true spec and the nonce. Without it the same package cannot be
 regenerated; a new `init` produces a new nonce, therefore new roots that must be re-registered in `registry/ROOTS.txt`.
 `packages/*/reveal/` is git-ignored: real reveal files are never committed.
 
@@ -27,14 +27,14 @@ npm run build
 npm run preview          # http://localhost:4173
 ```
 
-1. **Load.** The app fetches the operator package (`packages/primary-leak/operator/*`, deployed with the build) and verifies
+1. **Load.** The app fetches the operator package (`packages/incident-b/operator/*`, deployed with the build) and verifies
    it against the registry embedded in the build (L0–L4). A rejected package shows its failed check and nothing else.
-2. **Start.** The facilitator types `RESET primary-leak` and starts a session. This is a deliberate-action guard, not
+2. **Start.** The facilitator types `RESET incident-b` and starts a session. This is a deliberate-action guard, not
    authentication. Any previous session record is archived in `localStorage` (`aquascope3d.archive.v1`) first.
 3. **Operator.** Diagnosis → Investigation → Measurement → Confirmation → Decision. The 3D view, inspector and the 72 h
    telemetry timeline are available throughout. Lock one of Act now / Investigate, then act / Abstain.
 4. **Reveal.** After the lock a file input appears. The facilitator selects **all 7** files from
-   `packages/primary-leak/reveal/` (kept outside the build, git-ignored). They are verified against the commitment fixed
+   `packages/incident-b/reveal/` (kept outside the build, git-ignored). They are verified against the commitment fixed
    before the decision (L5). Wrong or missing files are rejected; the decision stays locked and the facilitator can retry.
    Reveal files are never stored; after a reload they must be selected again.
 5. **Receipt.** In the simulator view, _Create Trust Receipt_, then _Download Trust Receipt_. The receipt is canonical

@@ -1,0 +1,25 @@
+{
+ "what": "Claim 6 (safe interventions): Core's own per-case rows and published summary for the 600 fresh-test scenarios",
+ "core_commit": "c569ccc664d14a8300f32e11cea3949d21c5f52d",
+ "method": "byte-for-byte copies of the files committed in Core at core_commit (git blobs; LF), not regenerated",
+ "core_source_modified": false,
+ "files": {
+  "fresh_test_rows.csv": {
+   "core_path": "backend/data/remediation/fresh_test_rows.csv",
+   "git_blob": "ddf113abee322a0a65c39f5060d6b92636b690fa",
+   "sha256": "8db07768801c9f124d22cca9359d709de861340acbcc823180c4719b53fbf470"
+  },
+  "fresh_test_scenarios.csv": {
+   "core_path": "backend/data/remediation/fresh_test_scenarios.csv",
+   "git_blob": "cfee3df1f81afa60040a646dc95dd699e43af7de",
+   "sha256": "7852b4b7dd244925363962b65016eccbedb34399fb8a2ec7c8e74c099224f0d1"
+  },
+  "fresh_test_evaluation.json": {
+   "core_path": "backend/data/remediation/fresh_test_evaluation.json",
+   "git_blob": "890b3e28873d662b5665f3ef7adda19faca63c05",
+   "sha256": "c6eba28792fe3330c217f651ad7e5ddd0264a7dc67e99134cf54de5c163c05ae"
+  }
+ },
+ "independent_check": "tools/core-export/recompute_remediation.py -> recomputed_remediation.json",
+ "contains_retired_exercise": "yes: the retired Operator Exercise incident (package primary-leak) is one of the 600 cases; the exercise now uses a demonstration scenario that is not a benchmark case"
+}
