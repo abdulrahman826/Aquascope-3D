@@ -10,7 +10,7 @@
 - Stack: Vite + React 19 + TypeScript (strict), three / React Three Fiber / drei, ajv (JSON Schema 2020-12), SVG charts,
   Vitest, Playwright on the installed Chrome.
 - Identity: `ComponentRef = node:<id> | link:<id>` (reservoir `node:9` ≠ pump `link:9`). Derived components (e.g. the
-  remediation simulator's `leak_pipe_121`) are flagged derived and never drawn as topology.
+  remediation simulator's `leak_pipe_<id>`) are flagged derived and never drawn as topology.
 - Diagnosis class probability ≠ investigation pair probability; never merged. The K-way posterior is shown only as Core's text.
 - Missing values stay `null`. Units are mandatory. The 72 h scenario timeline and the 0–96 h remediation timeline are never combined.
 - Twin comparison excluded (G3). No flow animation on the scenario timeline (G4). No valves (Net1 has none).

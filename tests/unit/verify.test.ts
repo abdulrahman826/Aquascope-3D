@@ -111,9 +111,9 @@ describe("operator verification (L0–L4)", () => {
     expectFail(await verifyOp(p.files, p.registry), "op.meaning", /145 scores for 145 samples/);
     p = await repackOperator(
       OP,
-      (s) => (s["decisions.json"].data.choices.act_now.intervention.target = "leak_pipe_121"),
+      (s) => (s["decisions.json"].data.choices.act_now.intervention.target = "leak_pipe_999"),
     );
-    expectFail(await verifyOp(p.files, p.registry), "op.meaning", /link leak_pipe_121 not in network/);
+    expectFail(await verifyOp(p.files, p.registry), "op.meaning", /link leak_pipe_999 not in network/);
     p = await repackOperator(OP, (s) => (s["network.json"].data.links[0].to = "999"));
     expectFail(await verifyOp(p.files, p.registry), "op.meaning", /node 999 not in network/);
   });
@@ -134,7 +134,7 @@ describe("domain model", () => {
   });
   it("derived components are not network links", () => {
     const R = new RefResolver({ nodes: [{ id: "9" }], links: [{ id: "121" }] });
-    expect(() => R.link("leak_pipe_121", "x")).toThrow(/not in network/);
+    expect(() => R.link("leak_pipe_999", "x")).toThrow(/not in network/);
   });
   it("missing values stay null (never coerced to 0)", async () => {
     const p = await repackOperator(OP, (s) => (s["observed.json"].data.telemetry.pressure["31"][7] = null));
@@ -184,7 +184,10 @@ describe.runIf(HAS_REVEAL)("reveal verification (L5) — needs the local, git-ig
     expect(r.value.truth.location).toBe("link:121");
     expect(r.value.outcomes.act_now.intervention).toEqual({ kind: "isolate_pipe", target: "link:31" });
     const flow = r.value.outcomes.act_now.fields.find((f) => f.field === "actual_leak_flow_L_s")!;
-    expect(flow.value).toBe(4.595538448216504);
+    // expected value from the reveal file itself (never written in the repo); the commitment pins those bytes
+    expect(flow.value).toBe(
+      parse(RV["counterfactuals.json"]!).data.outcomes.act_now.outcome.actual_leak_flow_L_s,
+    );
     expect(flow.prov.pointer).toBe("/data/outcomes/act_now/outcome/actual_leak_flow_L_s");
     expect([...r.value.hiddenPressure.keys()].sort()).toEqual(
       ["10", "11", "12", "13", "21", "22", "23", "31", "32"].map((i) => `node:${i}`).sort(),

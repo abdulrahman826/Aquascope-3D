@@ -17,7 +17,7 @@ import {
   withEvent,
 } from "../../src/player/session";
 import { isLockToken, issueLockToken } from "../../src/player/lockToken";
-import { HAS_REVEAL, PKG, REGISTRY, readDir } from "./helpers";
+import { HAS_REVEAL, PKG, REGISTRY, parse, readDir } from "./helpers";
 
 class MemStorage implements Storage {
   private m = new Map<string, string>();
@@ -211,6 +211,29 @@ describe.runIf(HAS_REVEAL)("trust receipt — needs the local, git-ignored revea
     const act = parsed.outcomes.find(
       (o: { choice: string; field: string }) => o.choice === "act_now" && o.field === "actual_leak_flow_L_s",
     );
-    expect(act.value).toBe(4.595538448216504);
+    // expected value from the reveal file itself (never written in the repo); the commitment pins those bytes
+    expect(act.value).toBe(
+      parse(RV["counterfactuals.json"]!).data.outcomes.act_now.outcome.actual_leak_flow_L_s,
+    );
+  });
+});
+
+describe("reveal loader requires the lock token", () => {
+  it("refuses a forged or missing token before reading any file", async () => {
+    const { loadReveal } = await import("../../src/reveal/revealLoader");
+    const op = await verifyOperatorFiles(readDir(`${PKG}/operator`), REGISTRY, "primary-leak");
+    if (!op.ok) throw new Error(op.error);
+    let read = false;
+    const spy = {
+      name: "truth.json",
+      arrayBuffer: async () => ((read = true), new ArrayBuffer(0)),
+    } as unknown as File;
+    const forged = Object.freeze({ packageId: "primary-leak", choice: "act_now" });
+    await expect(loadReveal(forged, op.value, [spy])).rejects.toThrow(/without a decision lock/);
+    await expect(loadReveal(null as never, op.value, [spy])).rejects.toThrow(/without a decision lock/);
+    await expect(loadReveal(issueLockToken("other-package", "act_now"), op.value, [spy])).rejects.toThrow(
+      /without a decision lock/,
+    );
+    expect(read).toBe(false);
   });
 });

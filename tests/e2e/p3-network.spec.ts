@@ -85,3 +85,28 @@ test("selecting a pressure sensor shows observed, model and residual with source
   await expect(obs).toContainText("not a leak effect");
   await expect(obs).toContainText("observed.json");
 });
+
+test("inspector telemetry equals the package values at chosen samples", async ({ page }) => {
+  const obs = JSON.parse(readFileSync("packages/primary-leak/operator/observed.json", "utf8")).data.telemetry;
+  const nom = JSON.parse(readFileSync("packages/primary-leak/operator/nominal.json", "utf8")).data;
+  const nomP = nom.nominal_model.pressure;
+  await ready(page);
+  await page.getByRole("button", { name: "Select sensor P 22" }).click();
+  const slider = page.getByRole("slider", { name: "Time sample" });
+  for (const i of [0, 47, 96, 144]) {
+    await slider.fill(String(i));
+    await expect(page.getByTestId("time-readout")).toContainText(`sample ${i + 1}/145`);
+    const block = inspector(page).locator('[data-visibility="observed"].block');
+    await expect(block.locator(".kv", { hasText: "Pressure (observed)" })).toContainText(
+      `${obs.pressure["22"][i].toFixed(2)} m`,
+    );
+    await expect(block.locator(".kv", { hasText: "Core nominal model" })).toContainText(
+      `${nomP["22"][i].toFixed(2)} m`,
+    );
+  }
+  await page.getByRole("button", { name: "Select sensor Q 110" }).click();
+  await slider.fill("100");
+  await expect(inspector(page).locator(".kv", { hasText: "Flow (observed)" })).toContainText(
+    `${obs.flow["110"][100].toFixed(2)} L/s`,
+  );
+});

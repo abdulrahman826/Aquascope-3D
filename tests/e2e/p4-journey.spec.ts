@@ -16,9 +16,9 @@ import {
 const REVEAL_NAMES =
   /\/(reveal\/|truth\.json|verification\.json|counterfactuals\.json|evaluation\.json|link\.json)/;
 /** The real scenario id names the true fault, so it is never written in the repo: read it from the local reveal. */
-const SCENARIO_ID: string | null = HAS_REVEAL
-  ? JSON.parse(readFileSync(path.join(REVEAL_DIR, "truth.json"), "utf8")).data.scenario_id
-  : null;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const REVEAL = (f: string): any => JSON.parse(readFileSync(path.join(REVEAL_DIR, f), "utf8")).data;
+const SCENARIO_ID: string | null = HAS_REVEAL ? REVEAL("truth.json").scenario_id : null;
 /** Any fault-type-prefixed scenario id (Core's format), real or not. */
 const ANY_SCENARIO_ID = /\b[a-z]+(?:_[a-z]+)*-[0-9a-f]{10}\b/;
 
@@ -76,13 +76,19 @@ test.describe("with the local reveal files", () => {
     await page.getByLabel("Reveal files").setInputFiles(revealFiles());
     await expect(page.getByTestId("commitment-verified")).toBeVisible();
     await expect(page.locator(".scene-banner")).toHaveText("SIMULATOR VIEW");
-    await expect(page.getByTestId("truth")).toContainText("abrupt_leak");
-    await expect(page.getByTestId("truth")).toContainText("link 121");
+    // expected truth and outcomes come from the local reveal (never written in the repo)
+    const gt = REVEAL("truth.json").ground_truth;
+    await expect(page.getByTestId("truth")).toContainText(gt.event_class);
+    await expect(page.getByTestId("truth")).toContainText(`link ${gt.location}`);
     const out = page.getByTestId("outcomes");
-    await expect(out.locator('[data-field="act_now.actual_leak_flow_L_s"]')).toHaveText("4.59554 L/s");
-    await expect(out.locator('[data-field="act_now.resolved"]')).toHaveText("no");
-    await expect(out.locator('[data-field="investigate.resolved"]')).toHaveText("yes");
-    await expect(out.locator('[data-field="abstain.actual_leak_flow_L_s"]')).toHaveText("4.59118 L/s");
+    const oc = REVEAL("counterfactuals.json").outcomes;
+    for (const k of ["act_now", "investigate", "abstain"]) {
+      const o = oc[k].outcome;
+      await expect(out.locator(`[data-field="${k}.actual_leak_flow_L_s"]`)).toHaveText(
+        `${o.actual_leak_flow_L_s.toPrecision(6)} L/s`,
+      );
+      await expect(out.locator(`[data-field="${k}.resolved"]`)).toHaveText(o.resolved ? "yes" : "no");
+    }
     await expect(out.locator('th[data-choice="act_now"]')).toContainText("your decision");
     expect(urls.filter((u) => REVEAL_NAMES.test(u))).toEqual([]); // reveal came from the file input, never the network
     // the remediation simulation keeps its own axis, labelled with the hours it actually covers

@@ -41,7 +41,7 @@ export type NetworkLink = {
   flowSensor: boolean;
   prov: Provenance;
 };
-/** A component that exists only in a Core computation (e.g. the remediation simulator's leak_pipe_121). Never drawn. */
+/** A component that exists only in a Core computation (e.g. the remediation simulator's leak_pipe_<id>). Never drawn. */
 export type DerivedComponent = { ref: ComponentRef; id: string; derived: true; source: string };
 
 export type Network = {
