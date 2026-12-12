@@ -2,11 +2,25 @@ import { expect, test, type Page } from "@playwright/test";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { HAS_REVEAL, OPERATOR_DIR, PKG_ID, lockDecision, revealFiles, startSession, tabTo } from "./helpers";
+import {
+  HAS_REVEAL,
+  OPERATOR_DIR,
+  PKG_ID,
+  REVEAL_DIR,
+  lockDecision,
+  revealFiles,
+  startSession,
+  tabTo,
+} from "./helpers";
 
 const REVEAL_NAMES =
   /\/(reveal\/|truth\.json|verification\.json|counterfactuals\.json|evaluation\.json|link\.json)/;
-const SCENARIO_ID = "abrupt_leak-7786dff615";
+/** The real scenario id names the true fault, so it is never written in the repo: read it from the local reveal. */
+const SCENARIO_ID: string | null = HAS_REVEAL
+  ? JSON.parse(readFileSync(path.join(REVEAL_DIR, "truth.json"), "utf8")).data.scenario_id
+  : null;
+/** Any fault-type-prefixed scenario id (Core's format), real or not. */
+const ANY_SCENARIO_ID = /\b[a-z]+(?:_[a-z]+)*-[0-9a-f]{10}\b/;
 
 function recordRequests(page: Page) {
   const urls: string[] = [];
@@ -19,7 +33,8 @@ async function noTruthInDom(page: Page) {
     await page.locator('[data-visibility="simulator_truth"], [data-visibility="evaluation"]').count(),
   ).toBe(0);
   const html = await page.content();
-  expect(html).not.toContain(SCENARIO_ID);
+  if (SCENARIO_ID) expect(html).not.toContain(SCENARIO_ID);
+  expect(html).not.toMatch(ANY_SCENARIO_ID);
   expect(html).not.toContain("SIMULATOR VIEW");
   expect(await page.locator('input[type="file"]').count()).toBe(0);
 }

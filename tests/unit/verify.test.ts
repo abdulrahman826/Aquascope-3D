@@ -91,7 +91,7 @@ describe("operator verification (L0–L4)", () => {
   it("L3: truth keys or scenario identifiers in operator data are rejected", async () => {
     let p = await repackOperator(
       OP,
-      (s) => (s["decisions.json"].data.diagnosis.scenario_id = "abrupt_leak-7786dff615"),
+      (s) => (s["decisions.json"].data.diagnosis.scenario_id = "abrupt_leak-0123456789"),
     );
     expectFail(await verifyOp(p.files, p.registry), "op.redaction", /truth key "scenario_id"/);
     p = await repackOperator(OP, (s) => (s["decisions.json"].data.plan.ground_truth = { location: "121" }));

@@ -31,8 +31,8 @@ rejects(lambda: check_file_set(E, ["manifest.core.json", "manifest.json", "link.
 
 # redaction
 assert redact({"scenario_id": "x", "a": [{"scenario_id": "y", "b": 1}]}) == {"a": [{"b": 1}]}; ok("redact removes every scenario_id key")
-rejects(lambda: assert_no_truth({"a": {"ground_truth": {}}}, "abrupt_leak-7786dff615"), "truth key in operator data")
-rejects(lambda: assert_no_truth({"a": ["see abrupt_leak-7786dff615"]}, "abrupt_leak-7786dff615"), "scenario id inside a string")
+rejects(lambda: assert_no_truth({"a": {"ground_truth": {}}}, "abrupt_leak-0123456789"), "truth key in operator data")
+rejects(lambda: assert_no_truth({"a": ["see abrupt_leak-0123456789"]}, "abrupt_leak-0123456789"), "scenario id inside a string")
 rejects(lambda: assert_no_truth({"a": "pump_disturbance-0123456789"}, "zzz"), "scenario-id-shaped string")
 
 # real package + tampering (needs the local, git-ignored reveal)
