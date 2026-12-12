@@ -1,0 +1,6 @@
+.app {
+  font-family: system-ui, sans-serif;
+}
+.build.dirty {
+  color: #b00;
+}

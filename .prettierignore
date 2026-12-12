@@ -1,0 +1,8 @@
+packages/
+private/
+dist/
+node_modules/
+registry/
+test-results/
+playwright-report/
+tests/fixtures/
