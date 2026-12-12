@@ -5,6 +5,7 @@ import { LAYOUT } from "../scene/layout";
 import { COLORS, residualColor } from "../scene/palette";
 import { Inspector } from "../panels/Inspector";
 import { Timeline } from "../timeline/Timeline";
+import { clock } from "./format";
 
 type Props = {
   incident: OperatorIncident;
@@ -47,6 +48,9 @@ export function Workstation({ incident, markers, revealed, side, sceneBanner }: 
           showLabels={labels}
           resetToken={reset}
         />
+        <div className="scene-time" data-testid="scene-time" data-sample={timeIndex + 1} aria-live="off">
+          {clock(incident.time_s[timeIndex]!)} · sample {timeIndex + 1}/{incident.time_s.length}
+        </div>
         <div className="scene-tools">
           <button type="button" onClick={() => setReset(reset + 1)}>
             Reset view

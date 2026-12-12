@@ -663,3 +663,15 @@ table.outcomes .yours {
   color: var(--observed);
   font-size: 11px;
 }
+
+.scene-time {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: #151c23d0;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 12px;
+  pointer-events: none;
+}

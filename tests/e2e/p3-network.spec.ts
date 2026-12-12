@@ -110,3 +110,26 @@ test("inspector telemetry equals the package values at chosen samples", async ({
     `${obs.flow["110"][100].toFixed(2)} L/s`,
   );
 });
+
+test("Replay from the last sample restarts from the first and drives the 3D view's time label", async ({
+  page,
+}) => {
+  await ready(page);
+  await expect(page.getByTestId("time-readout")).toContainText("sample 145/145");
+  const tintAt145 = await page.getByTestId("scene-time").getAttribute("data-sample");
+  expect(tintAt145).toBe("145");
+  await page.getByRole("button", { name: "Replay" }).click();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+  await expect(page.getByTestId("scene-time")).not.toHaveAttribute("data-sample", "145");
+  const s1 = Number(await page.getByTestId("scene-time").getAttribute("data-sample"));
+  expect(s1).toBeLessThan(30);
+  await expect
+    .poll(async () => Number(await page.getByTestId("scene-time").getAttribute("data-sample")))
+    .toBeGreaterThan(s1 + 3);
+  await page.getByRole("button", { name: "Pause" }).click();
+  const scene = page.getByTestId("scene-time");
+  await expect(scene).toContainText(/sample \d+\/145/);
+  await expect(page.getByTestId("time-readout")).toContainText(
+    `sample ${await scene.getAttribute("data-sample")}/145`,
+  );
+});

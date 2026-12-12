@@ -71,7 +71,15 @@ export function Timeline({ incident, timeIndex, setTimeIndex, selected, onSelect
   return (
     <section className="panel timeline" aria-label="Telemetry timeline">
       <div className="tl-controls">
-        <button type="button" onClick={() => setPlaying(!playing)} aria-pressed={playing}>
+        <button
+          type="button"
+          onClick={() => {
+            // at the last sample, Replay restarts from the first instead of stopping on its first tick
+            if (!playing && timeIndex >= n - 1) setTimeIndex(0);
+            setPlaying(!playing);
+          }}
+          aria-pressed={playing}
+        >
           {playing ? "Pause" : "Replay"}
         </button>
         <button
