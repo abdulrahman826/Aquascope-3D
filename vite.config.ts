@@ -17,7 +17,7 @@ function git(cmd: string): string | null {
 const commit = git("rev-parse HEAD") ?? "uncommitted";
 const dirty = commit === "uncommitted" || (git("status --porcelain") ?? "x") !== "";
 
-const SAFE = /^[a-z0-9][a-z0-9_-]{0,62}(\.json)?$/;
+const SAFE = /^(manifest\.core\.json|[a-z0-9][a-z0-9_-]{0,62}(\.json)?)$/;
 const PKG_DIR = path.resolve("packages");
 
 /** Serves/emits packages/<id>/operator/* only. Reveal folders are never served or emitted. */

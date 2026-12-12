@@ -13,7 +13,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "corpus": "py -3.12 -I tools/corpus/run_corpus.py"
+    "corpus": "py -3.12 -I tools/corpus/make_corpus.py && vitest run tests/unit/canonical.test.ts"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

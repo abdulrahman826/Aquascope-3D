@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aquascope:schema:section-observed:1",
+  "type": "object",
+  "properties": {
+    "telemetry": {
+      "type": "object",
+      "properties": {
+        "time": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2
+        },
+        "pressure": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "flow": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "required": [
+        "time",
+        "pressure",
+        "flow"
+      ]
+    },
+    "units": {
+      "type": "object",
+      "properties": {
+        "pressure": {
+          "const": "m"
+        },
+        "flow": {
+          "const": "L/s"
+        }
+      },
+      "required": [
+        "pressure",
+        "flow"
+      ]
+    },
+    "reference_period_s": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    }
+  },
+  "required": [
+    "telemetry",
+    "units",
+    "reference_period_s"
+  ]
+}

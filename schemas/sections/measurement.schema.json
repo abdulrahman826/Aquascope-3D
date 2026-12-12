@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aquascope:schema:section-measurement:1",
+  "type": "object",
+  "properties": {
+    "measurement": {
+      "type": "object",
+      "properties": {
+        "node": {
+          "type": "string"
+        },
+        "reading_m": {
+          "type": "number"
+        },
+        "predicted_h1_m": {
+          "type": "number"
+        },
+        "predicted_h2_m": {
+          "type": "number"
+        },
+        "posterior": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "string"
+              },
+              "probability": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "description",
+              "probability"
+            ]
+          }
+        },
+        "z_scores": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "consistent_with_a_hypothesis": {
+          "type": "boolean"
+        },
+        "warning": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "note": {
+          "type": "string"
+        },
+        "resolved_to": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resolved_event_class": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resolved_location": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "node",
+        "reading_m",
+        "predicted_h1_m",
+        "predicted_h2_m",
+        "posterior",
+        "z_scores",
+        "consistent_with_a_hypothesis",
+        "warning",
+        "note",
+        "resolved_to",
+        "resolved_event_class",
+        "resolved_location"
+      ]
+    }
+  },
+  "required": [
+    "measurement"
+  ]
+}

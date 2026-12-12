@@ -1,4 +1,4 @@
-# AquaScope Scenario Package Contract — v1.0 (DRAFT for Core review, matches Blueprint v0.3.1)
+# AquaScope Scenario Package Contract — v1.0 draft 2 (for Core review; matches Blueprint v0.3.1 and the P1 implementation)
 
 **From:** AquaScope 3D (consumer) **To:** AquaScope Core (producer) **Status:** awaiting Core developer's acceptance
 **Based on:** Core `c569ccc` (routes and functions inspected read-only; no Core changes made or required to read this)
@@ -95,3 +95,21 @@ Reference encoder and verifier available. Cross-checked between Python and Node.
 ## 10. Acceptance
 
 Core developer: ☐ accept as written ☐ accept with changes (listed) ☐ reject — name, date, Core commit reviewed.
+
+## 11. Changes in draft 2 (made while implementing P1; none requires anything new from Core)
+
+- **Sections as implemented.** Operator: `network`, `observed` (telemetry only), `nominal` (Core's nominal model, `model_output`),
+  `decisions` (diagnosis incl. detector, investigation, confirmation, plan, and the three choices), `measurement`.
+  Reveal: `truth`, `verification`, `counterfactuals`, `evaluation`. JSON Schemas in `schemas/`.
+- **Detector** stays inside Core's diagnosis payload (`decisions`), visibility `model_output` (draft 1 listed it under `observed`).
+- **`interrogation`** removed from the contract (it is AquaScope 3D-authored, not Core data).
+- **`audit` omitted** from the interim reveal package: Core audit records carry wall-clock timestamps that break byte-identical
+  re-export. Open question for Core (G9): provide a deterministic audit extract, or keep audit out of packages.
+- **Envelope:** `sources: [{kind: route|function|file, name}]` (a section may combine several routes) and top-level
+  `aquascope_commit`; visibility adds `reference` (static network data known to the operator).
+- **Omitted wall-clock fields** (not engineering data): `diagnosis.latency_ms`, `scenario.created`, `scenario.metadata.runtime_s`.
+  `manifest.json` volatile block therefore holds only `created_utc` (fixed at `init`), so whole packages are byte-identical.
+- **Choices** (operator-visible, computed by Core functions on operator data only): `act_now` = `evaluate._naive(diagnosis)`
+  (policy `naive_top1`), `investigate` = `evaluate._rec_iv(plan)` (`engine_pipeline`), `abstain` = `Intervention()` (`do_nothing`).
+- **Counterfactuals** = `TrueNetwork(spec).outcome(intervention)` per choice, cross-checked field-by-field against
+  `fresh_test_rows.csv` (CSV booleans in mixed-type columns are read as the strings `"True"/"False"` and compared by meaning).

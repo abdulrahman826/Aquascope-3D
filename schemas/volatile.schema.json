@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aquascope:schema:volatile:1",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "aquascope.package.volatile"
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "core_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "volatile": {
+      "type": "object",
+      "properties": {
+        "created_utc": {
+          "type": "string"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "schema_version",
+    "core_sha256",
+    "volatile"
+  ],
+  "additionalProperties": false
+}

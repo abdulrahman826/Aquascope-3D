@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aquascope:schema:section-network:1",
+  "type": "object",
+  "properties": {
+    "network_id": {
+      "type": "string"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "junction",
+              "reservoir",
+              "tank"
+            ]
+          },
+          "elevation_m": {
+            "type": "number"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "pressure_sensor": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "elevation_m",
+          "x",
+          "y",
+          "pressure_sensor"
+        ]
+      },
+      "minItems": 1
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "pipe",
+              "pump"
+            ]
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "length_m": {
+            "type": "number"
+          },
+          "diameter_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "flow_sensor": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "from",
+          "to",
+          "length_m",
+          "diameter_mm",
+          "flow_sensor"
+        ]
+      },
+      "minItems": 1
+    },
+    "sensors": {
+      "type": "object",
+      "properties": {
+        "pressure": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "flow": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "pressure",
+        "flow"
+      ]
+    },
+    "units": {
+      "type": "object",
+      "properties": {
+        "length": {
+          "const": "m"
+        },
+        "pressure": {
+          "const": "m"
+        },
+        "flow": {
+          "const": "L/s"
+        }
+      },
+      "required": [
+        "length",
+        "pressure",
+        "flow"
+      ]
+    }
+  },
+  "required": [
+    "network_id",
+    "nodes",
+    "links",
+    "sensors",
+    "units"
+  ]
+}

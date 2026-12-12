@@ -1,0 +1,508 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aquascope:schema:section-counterfactuals:1",
+  "type": "object",
+  "properties": {
+    "outcomes": {
+      "type": "object",
+      "properties": {
+        "act_now": {
+          "type": "object",
+          "properties": {
+            "policy": {
+              "type": "string"
+            },
+            "intervention_from": {
+              "type": "string"
+            },
+            "intervention": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "none",
+                    "isolate_pipe",
+                    "restore_valve",
+                    "restore_pump"
+                  ]
+                },
+                "target": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "target"
+              ],
+              "additionalProperties": false
+            },
+            "outcome": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "target": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "applicable": {
+                  "type": "boolean"
+                },
+                "acted": {
+                  "type": "boolean"
+                },
+                "actual_passed_constraints": {
+                  "type": "boolean"
+                },
+                "actual_benefit": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "resolved": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "ineffective_or_harmful": {
+                  "type": "boolean"
+                },
+                "actual_min_pressure_m": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "actual_delivered_fraction": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "actual_leak_flow_L_s": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "actual_tank_empty_samples": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "actual_negative_pressure_samples": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "target",
+                "applicable",
+                "acted",
+                "actual_passed_constraints",
+                "actual_benefit",
+                "resolved",
+                "ineffective_or_harmful",
+                "actual_min_pressure_m",
+                "actual_delivered_fraction",
+                "actual_leak_flow_L_s",
+                "actual_tank_empty_samples",
+                "actual_negative_pressure_samples"
+              ]
+            }
+          },
+          "required": [
+            "policy",
+            "intervention_from",
+            "intervention",
+            "outcome"
+          ],
+          "additionalProperties": false
+        },
+        "investigate": {
+          "type": "object",
+          "properties": {
+            "policy": {
+              "type": "string"
+            },
+            "intervention_from": {
+              "type": "string"
+            },
+            "intervention": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "none",
+                    "isolate_pipe",
+                    "restore_valve",
+                    "restore_pump"
+                  ]
+                },
+                "target": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "target"
+              ],
+              "additionalProperties": false
+            },
+            "outcome": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "target": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "applicable": {
+                  "type": "boolean"
+                },
+                "acted": {
+                  "type": "boolean"
+                },
+                "actual_passed_constraints": {
+                  "type": "boolean"
+                },
+                "actual_benefit": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "resolved": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "ineffective_or_harmful": {
+                  "type": "boolean"
+                },
+                "actual_min_pressure_m": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "actual_delivered_fraction": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "actual_leak_flow_L_s": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "actual_tank_empty_samples": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "actual_negative_pressure_samples": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "target",
+                "applicable",
+                "acted",
+                "actual_passed_constraints",
+                "actual_benefit",
+                "resolved",
+                "ineffective_or_harmful",
+                "actual_min_pressure_m",
+                "actual_delivered_fraction",
+                "actual_leak_flow_L_s",
+                "actual_tank_empty_samples",
+                "actual_negative_pressure_samples"
+              ]
+            }
+          },
+          "required": [
+            "policy",
+            "intervention_from",
+            "intervention",
+            "outcome"
+          ],
+          "additionalProperties": false
+        },
+        "abstain": {
+          "type": "object",
+          "properties": {
+            "policy": {
+              "type": "string"
+            },
+            "intervention_from": {
+              "type": "string"
+            },
+            "intervention": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "none",
+                    "isolate_pipe",
+                    "restore_valve",
+                    "restore_pump"
+                  ]
+                },
+                "target": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "target"
+              ],
+              "additionalProperties": false
+            },
+            "outcome": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "target": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "applicable": {
+                  "type": "boolean"
+                },
+                "acted": {
+                  "type": "boolean"
+                },
+                "actual_passed_constraints": {
+                  "type": "boolean"
+                },
+                "actual_benefit": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "resolved": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "ineffective_or_harmful": {
+                  "type": "boolean"
+                },
+                "actual_min_pressure_m": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "actual_delivered_fraction": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "actual_leak_flow_L_s": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "actual_tank_empty_samples": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "actual_negative_pressure_samples": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "target",
+                "applicable",
+                "acted",
+                "actual_passed_constraints",
+                "actual_benefit",
+                "resolved",
+                "ineffective_or_harmful",
+                "actual_min_pressure_m",
+                "actual_delivered_fraction",
+                "actual_leak_flow_L_s",
+                "actual_tank_empty_samples",
+                "actual_negative_pressure_samples"
+              ]
+            }
+          },
+          "required": [
+            "policy",
+            "intervention_from",
+            "intervention",
+            "outcome"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "act_now",
+        "investigate",
+        "abstain"
+      ],
+      "additionalProperties": false
+    },
+    "cross_check": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "outcomes",
+    "cross_check"
+  ]
+}

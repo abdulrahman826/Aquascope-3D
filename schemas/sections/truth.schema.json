@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aquascope:schema:section-truth:1",
+  "type": "object",
+  "properties": {
+    "scenario_id": {
+      "type": "string"
+    },
+    "scenario": {
+      "type": "object"
+    },
+    "ground_truth": {
+      "type": "object",
+      "properties": {
+        "event_class": {
+          "type": "string"
+        },
+        "family": {
+          "type": "string"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "start_time": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "severity": {
+          "type": "number"
+        },
+        "physical_parameters": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "event_class",
+        "family",
+        "location",
+        "start_time",
+        "severity",
+        "physical_parameters"
+      ]
+    },
+    "hidden_state": {
+      "type": "object",
+      "properties": {
+        "pressure": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "required": [
+        "pressure"
+      ]
+    }
+  },
+  "required": [
+    "scenario_id",
+    "scenario",
+    "ground_truth",
+    "hidden_state"
+  ]
+}

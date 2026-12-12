@@ -1,0 +1,546 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aquascope:schema:section-decisions:1",
+  "type": "object",
+  "properties": {
+    "diagnosis": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "CONFIDENT",
+            "AMBIGUOUS_DIAGNOSIS",
+            "INSUFFICIENT_EVIDENCE"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "threshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "probability_type": {
+          "type": "string"
+        },
+        "approach": {
+          "type": "string"
+        },
+        "hypotheses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "event_class": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "family": {
+                "type": "string"
+              },
+              "probability": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "candidate_locations": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "supporting_evidence": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "contradicting_evidence": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "event_class",
+              "label",
+              "family",
+              "probability",
+              "candidate_locations",
+              "supporting_evidence",
+              "contradicting_evidence"
+            ]
+          },
+          "minItems": 1
+        },
+        "disclaimer": {
+          "type": "string"
+        },
+        "detection": {
+          "type": "object",
+          "properties": {
+            "alarm": {
+              "type": "boolean"
+            },
+            "first_alarm_time": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "n_alarm_episodes": {
+              "type": "integer"
+            },
+            "score": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "threshold": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "alarm",
+            "first_alarm_time",
+            "n_alarm_episodes",
+            "score",
+            "threshold"
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "reason",
+        "threshold",
+        "probability_type",
+        "approach",
+        "hypotheses",
+        "disclaimer",
+        "detection"
+      ]
+    },
+    "investigation": {
+      "type": "object",
+      "properties": {
+        "method": {
+          "type": "string"
+        },
+        "recommended_node": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "explanation": {
+          "type": "string"
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "measurement_window": {
+          "type": "string"
+        },
+        "gauge_noise_std_m": {
+          "type": "number"
+        },
+        "hypotheses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "rank": {
+                "type": "integer"
+              },
+              "description": {
+                "type": "string"
+              },
+              "probability": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "event_class": {
+                "type": "string"
+              },
+              "location": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "rank",
+              "description",
+              "probability",
+              "event_class",
+              "location"
+            ]
+          }
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "node": {
+                "type": "string"
+              },
+              "monitored": {
+                "type": "boolean"
+              },
+              "predicted_h1_m": {
+                "type": "number"
+              },
+              "predicted_h2_m": {
+                "type": "number"
+              },
+              "difference_m": {
+                "type": "number"
+              },
+              "uncertainty_m": {
+                "type": "number"
+              },
+              "separation": {
+                "type": "number"
+              },
+              "p_correct_single_reading": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "node",
+              "monitored",
+              "predicted_h1_m",
+              "predicted_h2_m",
+              "difference_m",
+              "uncertainty_m",
+              "separation",
+              "p_correct_single_reading"
+            ]
+          }
+        }
+      },
+      "required": [
+        "method",
+        "recommended_node",
+        "explanation",
+        "limitations",
+        "measurement_window",
+        "gauge_noise_std_m",
+        "hypotheses",
+        "candidates"
+      ]
+    },
+    "confirmation": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "event_class": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "location": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "probability": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "route": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "alternative_locations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "hydraulic_interventions_unlocked": {
+          "type": "boolean"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "event_class",
+        "location",
+        "probability",
+        "reason",
+        "route",
+        "evidence",
+        "alternative_locations",
+        "hydraulic_interventions_unlocked",
+        "label"
+      ]
+    },
+    "plan": {
+      "type": "object",
+      "properties": {
+        "recommendation": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string"
+            },
+            "target": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reason": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "target",
+            "reason",
+            "verdict"
+          ]
+        },
+        "ranked": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "disclaimer": {
+          "type": "string"
+        },
+        "execution_status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "recommendation",
+        "ranked",
+        "candidates",
+        "disclaimer",
+        "execution_status"
+      ]
+    },
+    "choices": {
+      "type": "object",
+      "properties": {
+        "act_now": {
+          "type": "object",
+          "properties": {
+            "policy": {
+              "type": "string"
+            },
+            "intervention_from": {
+              "type": "string"
+            },
+            "intervention": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "none",
+                    "isolate_pipe",
+                    "restore_valve",
+                    "restore_pump"
+                  ]
+                },
+                "target": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "target"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "policy",
+            "intervention_from",
+            "intervention"
+          ],
+          "additionalProperties": false
+        },
+        "investigate": {
+          "type": "object",
+          "properties": {
+            "policy": {
+              "type": "string"
+            },
+            "intervention_from": {
+              "type": "string"
+            },
+            "intervention": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "none",
+                    "isolate_pipe",
+                    "restore_valve",
+                    "restore_pump"
+                  ]
+                },
+                "target": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "target"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "policy",
+            "intervention_from",
+            "intervention"
+          ],
+          "additionalProperties": false
+        },
+        "abstain": {
+          "type": "object",
+          "properties": {
+            "policy": {
+              "type": "string"
+            },
+            "intervention_from": {
+              "type": "string"
+            },
+            "intervention": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "none",
+                    "isolate_pipe",
+                    "restore_valve",
+                    "restore_pump"
+                  ]
+                },
+                "target": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "target"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "policy",
+            "intervention_from",
+            "intervention"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "act_now",
+        "investigate",
+        "abstain"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "diagnosis",
+    "investigation",
+    "confirmation",
+    "plan",
+    "choices"
+  ]
+}

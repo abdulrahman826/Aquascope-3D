@@ -1,0 +1,3 @@
+# AquaScope 3D package registry: package_id operator_root(R_op) reveal_commitment(C)
+# Embedded in the app build. Detects accidental or unregistered changes relative to this build; NOT authenticity.
+primary-leak ee5f305348b215f4bdb088150cf83e06435d7d3994df21d8d02f538f9dfaf488 09c4b4b891f5c9e171afabfd569dc74f0238da432e063719079e6ce666c29945

@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aquascope:schema:section:1",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "aquascope.package.section"
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "section": {
+      "enum": [
+        "network",
+        "observed",
+        "nominal",
+        "decisions",
+        "measurement",
+        "truth",
+        "verification",
+        "counterfactuals",
+        "evaluation"
+      ]
+    },
+    "visibility": {
+      "enum": [
+        "reference",
+        "observed",
+        "model_output",
+        "simulator_truth",
+        "evaluation"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "route",
+              "function",
+              "file"
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "aquascope_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "units": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "data": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "schema_version",
+    "section",
+    "visibility",
+    "sources",
+    "aquascope_commit",
+    "units",
+    "data"
+  ],
+  "additionalProperties": false
+}
