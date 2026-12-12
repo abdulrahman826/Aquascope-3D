@@ -257,6 +257,16 @@ export function normaliseOperator(
     })),
     prov: prov("decisions", "/data/investigation", "POST /api/investigation/{id}"),
   };
+  // Core issues a warning exactly when the reading fits neither leading explanation (investigation.py). A package that
+  // breaks this would make the UI show "no warning" for an inconsistent reading, so it is rejected.
+  if (meas.warning !== null && String(meas.warning).trim() === "")
+    throw new NormaliseError("measurement warning is present but empty");
+  if (meas.consistent_with_a_hypothesis !== (meas.warning === null))
+    throw new NormaliseError(
+      meas.warning === null
+        ? "measurement fits neither explanation but carries no warning"
+        : "measurement carries a warning but is marked consistent",
+    );
   const measurement: OperatorIncident["measurement"] = {
     node: R.node(meas.node, "measurement.node"),
     reading_m: meas.reading_m,

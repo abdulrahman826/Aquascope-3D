@@ -104,7 +104,8 @@ export function Player({ verified, operatorChecks, storage = window.localStorage
     go({ t: "LOCK" });
   };
   const onFiles = async (files: File[]) => {
-    if (!token.current || record === null) return;
+    // an empty selection is a cancelled dialog, not a failed reveal: no state change, nothing recorded
+    if (!token.current || record === null || files.length === 0) return;
     go({ t: "REVEAL_BEGIN" });
     const res = await loadReveal(token.current, verified, files);
     if (fileInput.current) fileInput.current.value = "";
