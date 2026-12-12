@@ -18,3 +18,35 @@ npm run lint; npm run typecheck; npm test; npm run build; npm run test:e2e
 py -3.12 -I tools/extract-interim/test_extract.py
 npm run corpus   # regenerates the Python corpus, then checks the TypeScript implementation against it
 ```
+
+## Run a session (facilitator mode)
+
+```
+npm install
+npm run build
+npm run preview          # http://localhost:4173
+```
+
+1. **Load.** The app fetches the operator package (`packages/primary-leak/operator/*`, deployed with the build) and verifies
+   it against the registry embedded in the build (L0–L4). A rejected package shows its failed check and nothing else.
+2. **Start.** The facilitator types `RESET primary-leak` and starts a session. This is a deliberate-action guard, not
+   authentication. Any previous session record is archived in `localStorage` (`aquascope3d.archive.v1`) first.
+3. **Operator.** Diagnosis → Investigation → Measurement → Confirmation → Decision. The 3D view, inspector and the 72 h
+   telemetry timeline are available throughout. Lock one of Act now / Investigate, then act / Abstain.
+4. **Reveal.** After the lock a file input appears. The facilitator selects **all 7** files from
+   `packages/primary-leak/reveal/` (kept outside the build, git-ignored). They are verified against the commitment fixed
+   before the decision (L5). Wrong or missing files are rejected; the decision stays locked and the facilitator can retry.
+   Reveal files are never stored; after a reload they must be selected again.
+5. **Receipt.** In the simulator view, *Create Trust Receipt*, then *Download Trust Receipt*. The receipt is canonical
+   JSON; its SHA-256 is shown. A copy is kept in the local archive (convenience only, not evidence).
+6. **Reload.** A locked session restores as locked. A session record that is invalid or was edited opens the recovery
+   screen; the raw record can be downloaded before the facilitator starts a new session.
+
+To end a session after the lock: *Facilitator: end this session and start a new one* (same `RESET` phrase).
+
+## Not covered by automated tests
+
+- The native Chrome file dialog. Playwright's `setInputFiles` bypasses it; rehearse once by hand: lock a decision, click
+  the file input, select the 7 reveal files in the real dialog, confirm "Commitment verified".
+- A measurement with a non-null Core `warning`: the primary package has none, so only the "no warning" branch runs in
+  tests. The warning branch renders Core's text verbatim in a highlighted alert.
