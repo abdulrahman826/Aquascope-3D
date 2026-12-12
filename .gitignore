@@ -8,3 +8,4 @@ packages/*/reveal/
 private/
 __pycache__/
 *.pyc
+.netlify/
