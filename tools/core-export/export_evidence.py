@@ -50,7 +50,7 @@ def main():
     for name, rows in files.items():
         (OUT / name).write_text(json.dumps(rows, separators=(",", ":"), default=float))
     sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
-    (OUT / "provenance.json").write_text(json.dumps({
+    (OUT / "provenance.json").write_bytes(json.dumps({
         "generator": "aquascope-3d tools/core-export/export_evidence.py",
         "core_commit": core_head, "core_source_modified": core_dirty,
         "core_functions": ["evaluation.calibrated_probas (models)", "physics.diagnose", "evaluation.detector_eval",
@@ -59,7 +59,7 @@ def main():
                                                      "data/artifacts/physics_params.json", "data/artifacts/detector.json",
                                                      "data/artifacts/evaluation.json"]},
         "thresholds": thr, "detector_threshold": det_thr, "runtime_s": round(time.time() - t0, 1),
-        "outputs_sha256": {n: sha(OUT / n) for n in files}}, indent=2))
+        "outputs_sha256": {n: sha(OUT / n) for n in files}}, indent=2).encode())
     print("wrote", OUT, round(time.time() - t0, 1), "s")
 
 

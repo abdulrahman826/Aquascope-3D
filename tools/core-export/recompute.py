@@ -84,7 +84,7 @@ check("event detection rate", len(ok) / len(events), pd_["event_detection_rate"]
 check("median detection delay (h)", statistics.median([(r["first_alarm_time"] - r["start"]) / 3600 for r in ok]), pd_["median_detection_delay_h"])
 
 out = {"provenance": prov, "rows": rows, "all_match": all(r["match"] for r in rows)}
-(D / "recomputed.json").write_text(json.dumps(out, indent=2))
+(D / "recomputed.json").write_bytes(json.dumps(out, indent=2).encode())
 for r in rows:
     print(("MATCH   " if r["match"] else "DIFFERS ") + f'{r["metric"]}: {r["recomputed"]!r} vs {r["published"]!r}')
 print("ALL MATCH" if out["all_match"] else "SOME DIFFER")

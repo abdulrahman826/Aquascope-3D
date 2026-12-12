@@ -6,3 +6,4 @@ registry/
 test-results/
 playwright-report/
 tests/fixtures/
+evidence/
