@@ -1,12 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { startSession } from "./helpers";
 
 const net = JSON.parse(readFileSync("packages/primary-leak/operator/network.json", "utf8")).data;
 
 async function ready(page: Page) {
-  await page.goto("/");
+  await startSession(page);
   await expect(page.getByText("package verified")).toBeVisible();
-  await expect(page.locator(".scene-label").first()).toBeVisible();
 }
 const inspector = (page: Page) => page.getByRole("region", { name: "Component inspector" });
 

@@ -182,7 +182,7 @@ h4 {
 
 .workstation {
   display: grid;
-  grid-template-columns: 1fr 400px;
+  grid-template-columns: minmax(0, 1fr) 400px;
   grid-template-rows: 1fr auto;
   min-height: 0;
 }
@@ -501,7 +501,7 @@ h4 {
   margin: 6px 0;
   padding: 8px 10px;
 }
-.choice[aria-pressed="true"] {
+.choice[aria-checked="true"] {
   border-color: var(--observed);
   background: #17313d;
 }
@@ -554,4 +554,112 @@ input[type="text"] {
   border-radius: 4px;
   padding: 5px 8px;
   font-family: var(--mono);
+}
+
+/* P4: player */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.workstation {
+  flex: 1;
+}
+.statebar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  min-height: 34px;
+}
+.screen {
+  overflow: auto;
+}
+.screen h1 {
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+.stage-nav {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+.hyps {
+  padding-left: 18px;
+  margin: 4px 0;
+}
+.hyps li {
+  margin: 4px 0;
+}
+.evidence {
+  padding-left: 16px;
+}
+.checks-box {
+  margin: 8px 0;
+}
+.checks-box summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.reset-form {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.reset-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.facilitator summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.ok-block {
+  border-left-color: var(--ok);
+}
+.table-wrap {
+  overflow-x: auto;
+}
+.remchart {
+  margin: 6px 0;
+}
+.remchart figcaption {
+  font-size: 11px;
+  color: var(--muted);
+}
+.remchart svg {
+  width: 100%;
+  height: 70px;
+  background: #0b1014;
+  border: 1px solid var(--line);
+}
+.ln.truthline {
+  stroke: var(--truth);
+}
+.sw.truth {
+  background: var(--truth);
+}
+button.big {
+  width: 100%;
+  padding: 9px;
+  font-weight: 600;
+  margin: 6px 0;
+}
+.st-fail {
+  color: var(--fail);
+}
+.workstation.wide-side {
+  grid-template-columns: minmax(0, 1fr) 600px;
+}
+table.outcomes th {
+  vertical-align: bottom;
+  font-weight: 600;
+}
+table.outcomes .yours {
+  color: var(--observed);
+  font-size: 11px;
 }

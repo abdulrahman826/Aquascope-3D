@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { startSession } from "./helpers";
 
 type Perf = {
   renderer: string;
@@ -7,8 +8,7 @@ type Perf = {
 
 // Budget: full re-render of the scene (GPU-synchronised with gl.finish) within one 60 Hz frame at the 95th percentile.
 test("scene renders within a 60 Hz frame budget", async ({ page }, info) => {
-  await page.goto("/");
-  await expect(page.locator(".scene-label").first()).toBeVisible();
+  await startSession(page);
   const r = await page.evaluate(async () => {
     const p = (window as unknown as { __AQ3D_PERF__: Perf }).__AQ3D_PERF__;
     return { renderer: p.renderer, ...(await p.measure(240)) };

@@ -33,7 +33,7 @@ export function Workstation({ incident, markers, revealed, side, sceneBanner }: 
   }, [incident, timeIndex]);
 
   return (
-    <div className="workstation">
+    <div className={`workstation ${revealed ? "wide-side" : ""}`}>
       <div className={`viewport ${revealed ? "simulator-frame" : ""}`}>
         {sceneBanner}
         <NetworkScene
