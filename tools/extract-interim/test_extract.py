@@ -37,7 +37,10 @@ rejects(lambda: assert_no_truth({"a": "pump_disturbance-0123456789"}, "zzz"), "s
 
 # real package + tampering (needs the local, git-ignored reveal)
 if not (PKG / "reveal").exists():
-    sys.exit("packages/primary-leak/reveal missing: regenerate it with extract.py export (see docs/RUNBOOK.md)")
+    # A clean checkout never has the reveal (git-ignored by design). Report the skip loudly; do not pretend it passed.
+    print(f"\n{n} passed; SKIPPED: real-package and tampering tests (packages/primary-leak/reveal absent; "
+          "supply it or regenerate it with extract.py export, see docs/RUNBOOK.md)")
+    sys.exit(0)
 assert verify_package(PKG, REG)["reveal"] == "verified"; ok("real primary-leak operator+reveal pair verifies")
 def tampered(mutate):
     d = Path(tempfile.mkdtemp()) / "p"

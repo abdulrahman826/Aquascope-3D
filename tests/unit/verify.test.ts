@@ -168,7 +168,8 @@ describe("domain model", () => {
 });
 
 describe.runIf(HAS_REVEAL)("reveal verification (L5) — needs the local, git-ignored reveal", () => {
-  const RV = readDir(`${PKG}/reveal`);
+  // read lazily: a skipped describe still runs its body, and a clean checkout has no reveal
+  const RV = HAS_REVEAL ? readDir(`${PKG}/reveal`) : {};
   const files = (o: Record<string, Uint8Array>) =>
     Object.entries(o).map(([name, bytes]) => ({ name, bytes }));
   const op = async (): Promise<VerifiedOperator> => {
