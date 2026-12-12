@@ -1,0 +1,271 @@
+{
+  "provenance": {
+    "generator": "aquascope-3d tools/core-export/export_evidence.py",
+    "core_commit": "c569ccc664d14a8300f32e11cea3949d21c5f52d",
+    "core_source_modified": false,
+    "core_functions": [
+      "evaluation.calibrated_probas (models)",
+      "physics.diagnose",
+      "evaluation.detector_eval",
+      "evaluation.investigation_eval"
+    ],
+    "inputs_sha256": {
+      "data/artifacts/dataset.csv": "8175fb6f6638eb8d395889b56c021e2e45646357b90e56d97d11bf7326addaa2",
+      "data/artifacts/models.joblib": "9b7172ae3cea595202d089fb9e2db0a7cfa86c1b24dab891372e272b3c9d0a41",
+      "data/artifacts/physics_params.json": "e76c679de4403e2f614c353d65be1b06462e94411ead37241520cdded8cd15db",
+      "data/artifacts/detector.json": "50e6444cfb2c91d5b193aadbf5c2336e0af5fcfe3f29d57d000886b97eae2c1a",
+      "data/artifacts/evaluation.json": "14ba3d403320fe3167e7d16914477c68cddb58c8836590d4c6bf350ef10f4e22"
+    },
+    "thresholds": {
+      "physics": 0.99,
+      "random_forest": 0.8,
+      "hybrid": 0.68
+    },
+    "detector_threshold": 2.5,
+    "runtime_s": 35.7,
+    "outputs_sha256": {
+      "classification.json": "d16e3b76f9ffa3b7610cd301d3d9365edde262c0b2943fd4ded495f083ad108a",
+      "localisation.json": "8b444ccd49a136034a3e0f505601a6d260df25ab1e9593ca277bb7efa6c2a835",
+      "detection.json": "da2f5d216ba3e30458884778c593f00da9792940e9fe4ec6705741180da01451",
+      "investigation.json": "ed2e1a60fbb43c2fc5b3f8d6a4997c13379887d2eef7f145c951e71de8340186",
+      "split.json": "8989e059e4d9421901d54a4f0f5f1259f5de4f96cd1c37ac75fc05824effc447"
+    }
+  },
+  "rows": [
+    {
+      "metric": "physics macro-F1 (overall)",
+      "recomputed": 0.8035224188455092,
+      "published": 0.8035224188455092,
+      "match": true
+    },
+    {
+      "metric": "physics accuracy",
+      "recomputed": 0.805,
+      "published": 0.805,
+      "match": true
+    },
+    {
+      "metric": "physics ECE",
+      "recomputed": 0.29096115833333325,
+      "published": 0.290961188822044,
+      "match": true
+    },
+    {
+      "metric": "physics coverage at threshold",
+      "recomputed": 0.0,
+      "published": 0.0,
+      "match": true
+    },
+    {
+      "metric": "physics macro-F1 (mismatch 0.0)",
+      "recomputed": 0.8648303797262129,
+      "published": 0.8648303797262127,
+      "match": true
+    },
+    {
+      "metric": "physics macro-F1 (mismatch 0.05)",
+      "recomputed": 0.7974772477967853,
+      "published": 0.7974772477967852,
+      "match": true
+    },
+    {
+      "metric": "physics macro-F1 (mismatch 0.15)",
+      "recomputed": 0.7423127185109257,
+      "published": 0.7423127185109257,
+      "match": true
+    },
+    {
+      "metric": "random_forest macro-F1 (overall)",
+      "recomputed": 0.9230254252625993,
+      "published": 0.9230254252625993,
+      "match": true
+    },
+    {
+      "metric": "random_forest accuracy",
+      "recomputed": 0.9233333333333333,
+      "published": 0.9233333333333333,
+      "match": true
+    },
+    {
+      "metric": "random_forest ECE",
+      "recomputed": 0.04724121000000004,
+      "published": 0.04724120010993972,
+      "match": true
+    },
+    {
+      "metric": "random_forest coverage at threshold",
+      "recomputed": 0.7983333333333333,
+      "published": 0.7983333333333333,
+      "match": true
+    },
+    {
+      "metric": "random_forest selective risk",
+      "recomputed": 0.008350730688935326,
+      "published": 0.008350730688935326,
+      "match": true
+    },
+    {
+      "metric": "random_forest macro-F1 (mismatch 0.0)",
+      "recomputed": 0.9342687654872271,
+      "published": 0.9342687654872271,
+      "match": true
+    },
+    {
+      "metric": "random_forest macro-F1 (mismatch 0.05)",
+      "recomputed": 0.9349593495934959,
+      "published": 0.9349593495934959,
+      "match": true
+    },
+    {
+      "metric": "random_forest macro-F1 (mismatch 0.15)",
+      "recomputed": 0.9003594972021487,
+      "published": 0.9003594972021487,
+      "match": true
+    },
+    {
+      "metric": "hybrid macro-F1 (overall)",
+      "recomputed": 0.9377924841178285,
+      "published": 0.9377924841178285,
+      "match": true
+    },
+    {
+      "metric": "hybrid accuracy",
+      "recomputed": 0.9383333333333334,
+      "published": 0.9383333333333334,
+      "match": true
+    },
+    {
+      "metric": "hybrid ECE",
+      "recomputed": 0.07895067833333333,
+      "published": 0.07895065464999879,
+      "match": true
+    },
+    {
+      "metric": "hybrid coverage at threshold",
+      "recomputed": 0.8283333333333334,
+      "published": 0.8283333333333334,
+      "match": true
+    },
+    {
+      "metric": "hybrid selective risk",
+      "recomputed": 0.024144869215291798,
+      "published": 0.024144869215291798,
+      "match": true
+    },
+    {
+      "metric": "hybrid macro-F1 (mismatch 0.0)",
+      "recomputed": 0.9646152391756475,
+      "published": 0.9646152391756477,
+      "match": true
+    },
+    {
+      "metric": "hybrid macro-F1 (mismatch 0.05)",
+      "recomputed": 0.9326163227394065,
+      "published": 0.9326163227394065,
+      "match": true
+    },
+    {
+      "metric": "hybrid macro-F1 (mismatch 0.15)",
+      "recomputed": 0.9150426298469407,
+      "published": 0.9150426298469407,
+      "match": true
+    },
+    {
+      "metric": "leak localisation top-1 (all)",
+      "recomputed": 0.425,
+      "published": 0.425,
+      "match": true
+    },
+    {
+      "metric": "leak localisation top-3 (all)",
+      "recomputed": 0.8166666666666667,
+      "published": 0.8166666666666667,
+      "match": true
+    },
+    {
+      "metric": "leak localisation top-1 (0.0)",
+      "recomputed": 0.5,
+      "published": 0.5,
+      "match": true
+    },
+    {
+      "metric": "leak localisation top-3 (0.0)",
+      "recomputed": 0.9,
+      "published": 0.9,
+      "match": true
+    },
+    {
+      "metric": "leak localisation top-1 (0.05)",
+      "recomputed": 0.4,
+      "published": 0.4,
+      "match": true
+    },
+    {
+      "metric": "leak localisation top-3 (0.05)",
+      "recomputed": 0.825,
+      "published": 0.825,
+      "match": true
+    },
+    {
+      "metric": "leak localisation top-1 (0.15)",
+      "recomputed": 0.375,
+      "published": 0.375,
+      "match": true
+    },
+    {
+      "metric": "leak localisation top-3 (0.15)",
+      "recomputed": 0.725,
+      "published": 0.725,
+      "match": true
+    },
+    {
+      "metric": "investigation: test scenarios",
+      "recomputed": 600,
+      "published": 600,
+      "match": true
+    },
+    {
+      "metric": "investigation: denominator (recommendation made AND truth in the pair)",
+      "recomputed": 134,
+      "published": 134,
+      "match": true
+    },
+    {
+      "metric": "investigation: resolved with recommended node",
+      "recomputed": 0.9850746268656716,
+      "published": 0.9850746268656716,
+      "match": true
+    },
+    {
+      "metric": "investigation: random eligible node",
+      "recomputed": 0.8171641791044776,
+      "published": 0.8171641791044776,
+      "match": true
+    },
+    {
+      "metric": "investigation: correct before measurement",
+      "recomputed": 0.7686567164179104,
+      "published": 0.7686567164179104,
+      "match": true
+    },
+    {
+      "metric": "false alarms per day",
+      "recomputed": 0.2,
+      "published": 0.2,
+      "match": true
+    },
+    {
+      "metric": "event detection rate",
+      "recomputed": 0.9611111111111111,
+      "published": 0.9611111111111111,
+      "match": true
+    },
+    {
+      "metric": "median detection delay (h)",
+      "recomputed": 2.5,
+      "published": 2.5,
+      "match": true
+    }
+  ],
+  "all_match": true
+}

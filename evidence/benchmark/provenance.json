@@ -1,0 +1,32 @@
+{
+  "generator": "aquascope-3d tools/core-export/export_evidence.py",
+  "core_commit": "c569ccc664d14a8300f32e11cea3949d21c5f52d",
+  "core_source_modified": false,
+  "core_functions": [
+    "evaluation.calibrated_probas (models)",
+    "physics.diagnose",
+    "evaluation.detector_eval",
+    "evaluation.investigation_eval"
+  ],
+  "inputs_sha256": {
+    "data/artifacts/dataset.csv": "8175fb6f6638eb8d395889b56c021e2e45646357b90e56d97d11bf7326addaa2",
+    "data/artifacts/models.joblib": "9b7172ae3cea595202d089fb9e2db0a7cfa86c1b24dab891372e272b3c9d0a41",
+    "data/artifacts/physics_params.json": "e76c679de4403e2f614c353d65be1b06462e94411ead37241520cdded8cd15db",
+    "data/artifacts/detector.json": "50e6444cfb2c91d5b193aadbf5c2336e0af5fcfe3f29d57d000886b97eae2c1a",
+    "data/artifacts/evaluation.json": "14ba3d403320fe3167e7d16914477c68cddb58c8836590d4c6bf350ef10f4e22"
+  },
+  "thresholds": {
+    "physics": 0.99,
+    "random_forest": 0.8,
+    "hybrid": 0.68
+  },
+  "detector_threshold": 2.5,
+  "runtime_s": 35.7,
+  "outputs_sha256": {
+    "classification.json": "d16e3b76f9ffa3b7610cd301d3d9365edde262c0b2943fd4ded495f083ad108a",
+    "localisation.json": "8b444ccd49a136034a3e0f505601a6d260df25ab1e9593ca277bb7efa6c2a835",
+    "detection.json": "da2f5d216ba3e30458884778c593f00da9792940e9fe4ec6705741180da01451",
+    "investigation.json": "ed2e1a60fbb43c2fc5b3f8d6a4997c13379887d2eef7f145c951e71de8340186",
+    "split.json": "8989e059e4d9421901d54a4f0f5f1259f5de4f96cd1c37ac75fc05824effc447"
+  }
+}
