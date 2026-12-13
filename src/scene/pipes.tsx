@@ -8,7 +8,7 @@ import type { Layout, LinkGeom } from "./layout";
 export type FlowMap = Map<ComponentRef, number | null>;
 /** infrastructure: steel pipes with water visible through the wall; schematic: opaque, plan view, no fog;
  * xray: walls nearly clear so the water inside is the subject */
-export type SceneView = "infrastructure" | "schematic" | "xray";
+export type SceneView = "infrastructure" | "underground" | "schematic" | "xray";
 /** below this |flow| (L/s) the water is drawn still: negligible flow */
 export const NEGLIGIBLE_L_S = 0.05;
 

@@ -22,6 +22,16 @@ virtualenv, and writes `library/scenarios/*.json`, `library/manifest.json` and `
 the build). Raw Core output is cached in `.cache/library-raw/` (git-ignored); delete it to force a full re-run
 (about 4 minutes). Re-assembling the same raw results is byte-identical.
 
+Then regenerate Core's full hydraulic state for every library scenario (about 10 s):
+
+```
+py -3.12 -I tools/core-export/build_library.py C:/Users/rehan/aquascope-core-copy --sim
+```
+
+Writes `library/sim/*.json`, `library/sim/manifest.json` and `library/sim/ROOT.txt`. Each file is Core's clean
+hydraulic run (`aquascope.simulation.hydraulic_run`, called exactly as `run_scenario` calls it) and is refused unless its
+pressures match the package's own hidden state. The scenario packages are not touched.
+
 ## Live Core (optional, local only)
 
 ```
@@ -31,6 +41,9 @@ $env:AQUASCOPE_CORE_COPY = "C:/Users/rehan/aquascope-core-copy"; npm run live
 Starts `scripts/live-server.mjs` on 127.0.0.1:8787; `npm run dev` and `npm run preview` proxy `/live` to it. Without
 it the app works offline from the library and the Live option is disabled. One job at a time; 240 s timeout
 (`AQUASCOPE_LIVE_TIMEOUT_MS`); requests are validated against Core's exported capabilities, results by the app.
+This is what **Introduce leak** uses (select a pipe in the Command Centre): one real Core run, about 15 s, returning the
+scenario and its full hydraulic state. Without the proxy the dialog says Core is not running and offers Core's
+pre-generated run for the same pipe and size.
 
 ## Rebuild the 3D component models (Blender, headless)
 

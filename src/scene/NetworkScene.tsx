@@ -8,6 +8,7 @@ import { useSettings, type Profile } from "../settings/Settings";
 import { CameraRig, fogRange } from "./camera";
 import { computeLayout, type Layout, type Vec3 } from "./layout";
 import { Leak } from "./leak";
+import { Underground } from "./underground";
 import { orient, Pipes, waterState, type FlowMap, type PipeVisual, type SceneView } from "./pipes";
 import { ARCHETYPES, ASSET_URLS, type ArchetypeProps } from "./registry";
 import { CLOSED_LINK, COLORS } from "./palette";
@@ -334,6 +335,7 @@ export function NetworkScene(p: SceneProps) {
         plan={p.view === "schematic"}
       />
       <PerfProbe layout={layout} />
+      {p.view === "underground" && <Underground layout={layout} floorY={groundY} />}
       <Pipes
         network={p.network}
         layout={layout}

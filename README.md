@@ -15,7 +15,8 @@ Judge workstation for AquaScope Core on EPANET Net1 (all values simulated by Cor
   Trust Receipt.
 
 Scenario Library: `docs/SCENARIO_LIBRARY.md`. Design: `docs/DESIGN_SYSTEM.md`. Visuals and performance:
-`docs/VISUAL_REPORT.md`. Header **Display**: graphics quality (High / Balanced / Low) and animation (system / on / off).
+`docs/VISUAL_REPORT.md`. Digital twin, Introduce Leak and what Core needs to provide: `docs/DIGITAL_TWIN_REPORT.md`,
+`docs/CORE_INTEGRATION_CONTRACT.md`. Header **Display**: graphics quality (High / Balanced / Low) and animation (system / on / off).
 See `docs/BLUEPRINT.md` (development contract), `docs/PACKAGE_CONTRACT.md` and `docs/INTEGRATION_COMPATIBILITY.md`.
 
 ## Quick start

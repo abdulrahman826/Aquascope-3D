@@ -97,6 +97,7 @@ test("view modes switch the scene; X-ray and schematic keep every component", as
   const c = page.getByTestId("network-canvas");
   for (const [b, v] of [
     ["X-ray", "xray"],
+    ["Underground", "underground"],
     ["Schematic", "schematic"],
     ["Infrastructure", "infrastructure"],
   ] as const) {

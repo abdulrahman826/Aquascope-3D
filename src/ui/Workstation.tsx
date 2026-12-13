@@ -170,6 +170,11 @@ export function Workstation({
             set={setView}
             options={[
               ["infrastructure", "Infrastructure", "Steel pipes with the water visible through the wall"],
+              [
+                "underground",
+                "Underground",
+                "Illustrative ground cutaway around the network (not geography: Net1's layout is schematic)",
+              ],
               ["schematic", "Schematic", "Plan view, opaque pipes: for reading the topology"],
               ["xray", "X-ray", "Pipe walls nearly clear: the water inside is the subject"],
             ]}
@@ -227,8 +232,9 @@ export function Workstation({
         <details className="legend" aria-label="Legend" open={legendOpen}>
           <summary>Legend</summary>
           <div>
-            <b>Schematic layout, not to scale.</b> Height = elevation × {LAYOUT.elevationScale}; pipe
-            thickness grows with diameter (visual only).{" "}
+            <b>Schematic layout, not to scale.</b>
+            {view === "underground" && " The ground cutaway is illustrative, not a real place."} Height =
+            elevation × {LAYOUT.elevationScale}; pipe thickness grows with diameter (visual only).{" "}
             <span data-testid="water-source">
               {water === "measured"
                 ? `Water moves only in the ${nMoving} pipes with a flow meter (observed flow at this sample); Core's package has no measured flow for the other pipes, so their water is drawn still.`

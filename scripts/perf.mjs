@@ -1,4 +1,4 @@
-/* global window */
+/* global window, document */
 // Performance probe on real hardware: node scripts/perf.mjs <high|low> [label]
 // high = discrete GPU (Chrome --force_high_performance_gpu), low = integrated (--force_low_power_gpu).
 // Needs `npm run preview` on :4173. Headed window (real vsync, real GPU), viewport 1600x900.
@@ -94,18 +94,29 @@ await page.getByRole("button", { name: "Load abrupt-leak-22-medium", exact: true
 await page.goto("http://localhost:4173/#/command");
 await probe();
 await page.getByLabel(/Show the injected fault/).check();
+// every pipe flowing from Core's fault simulation, and the leak (after its onset)
+await page.getByRole("button", { name: "Go to the last sample" }).click();
 await page.waitForTimeout(800);
-out.animated = await page.evaluate(async () => {
-  const p = window.__AQ3D_PERF__;
-  const f0 = p.info().frame;
-  const fps = await p.fps(6000);
-  return {
-    animating: document.querySelector("[data-testid=network-canvas]").dataset.animating,
-    fps,
-    renderedFrames: p.info().frame - f0,
-    info: p.info(),
-  };
-});
+const animated = () =>
+  page.evaluate(async () => {
+    const p = window.__AQ3D_PERF__;
+    const f0 = p.info().frame;
+    const fps = await p.fps(6000);
+    return {
+      animating: document.querySelector("[data-testid=network-canvas]").dataset.animating,
+      fps,
+      renderedFrames: p.info().frame - f0,
+      movingPipes: document.querySelector("[data-testid=network-canvas]").dataset.movingPipes,
+      leaks: document.querySelector("[data-testid=network-canvas]").dataset.leaks,
+      info: p.info(),
+    };
+  });
+out.animated = await animated();
+for (const v of ["Underground", "X-ray"]) {
+  await page.getByRole("button", { name: v, exact: true }).click();
+  await page.waitForTimeout(800);
+  out[`animated_${v.toLowerCase()}`] = await animated();
+}
 out.errors = errors;
 mkdirSync("docs/perf", { recursive: true });
 writeFileSync(`docs/perf/${label}-${gpu}.json`, JSON.stringify(out, null, 2));
