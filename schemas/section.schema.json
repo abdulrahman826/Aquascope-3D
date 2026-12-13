@@ -20,7 +20,8 @@
         "truth",
         "verification",
         "counterfactuals",
-        "evaluation"
+        "evaluation",
+        "remediation"
       ]
     },
     "visibility": {

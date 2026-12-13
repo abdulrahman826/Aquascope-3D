@@ -11,6 +11,27 @@ py -3.12 -I tools/extract-interim/extract.py verify --package packages/incident-
 regenerated; a new `init` produces a new nonce, therefore new roots that must be re-registered in `registry/ROOTS.txt`.
 `packages/*/reveal/` is git-ignored: real reveal files are never committed.
 
+## Regenerate the Scenario Library (isolated Core copy; Core is not modified)
+
+```
+npm run library -- C:/Users/rehan/aquascope-core-copy --workers 4
+```
+
+Checks the copy is at c569ccc with unmodified source, runs `tools/core-export/scenario_runner.py` in the copy's own
+virtualenv, and writes `library/scenarios/*.json`, `library/manifest.json` and `library/ROOT.txt` (the root embedded in
+the build). Raw Core output is cached in `.cache/library-raw/` (git-ignored); delete it to force a full re-run
+(about 4 minutes). Re-assembling the same raw results is byte-identical.
+
+## Live Core (optional, local only)
+
+```
+$env:AQUASCOPE_CORE_COPY = "C:/Users/rehan/aquascope-core-copy"; npm run live
+```
+
+Starts `scripts/live-server.mjs` on 127.0.0.1:8787; `npm run dev` and `npm run preview` proxy `/live` to it. Without
+it the app works offline from the library and the Live option is disabled. One job at a time; 240 s timeout
+(`AQUASCOPE_LIVE_TIMEOUT_MS`); requests are validated against Core's exported capabilities, results by the app.
+
 ## Tests
 
 ```

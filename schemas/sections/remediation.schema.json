@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aquascope:schema:section-remediation:1",
+  "type": "object",
+  "properties": {
+    "decision_time_h": {
+      "type": "number"
+    },
+    "horizon_h": {
+      "type": "number"
+    },
+    "demand_model": {
+      "type": "string"
+    },
+    "timeline": {
+      "const": "remediation_96h"
+    },
+    "series_window_h": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "series_rounding": {
+      "type": "string"
+    },
+    "interventions": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "intervention": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "enum": ["none", "isolate_pipe", "restore_valve", "restore_pump"]
+              },
+              "target": {
+                "type": ["string", "null"]
+              }
+            },
+            "required": ["kind", "target"],
+            "additionalProperties": false
+          },
+          "applicable": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": ["string", "null"]
+          },
+          "outcome": {
+            "type": "object"
+          },
+          "outcome_function": {
+            "type": "string"
+          },
+          "metrics": {
+            "type": "object"
+          },
+          "metrics_function": {
+            "type": "string"
+          },
+          "series": {
+            "type": "object",
+            "properties": {
+              "time_h": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "pressure_m": {
+                "type": "object"
+              },
+              "flow_L_s": {
+                "type": "object"
+              },
+              "leak_flow_L_s": {
+                "type": "array"
+              },
+              "tank_volume_m3": {
+                "type": "array"
+              },
+              "closed_links": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "derived_links": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "pressure_driven": {
+                "const": true
+              },
+              "source": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "time_h",
+              "pressure_m",
+              "flow_L_s",
+              "leak_flow_L_s",
+              "tank_volume_m3",
+              "closed_links",
+              "derived_links",
+              "pressure_driven"
+            ]
+          }
+        },
+        "required": ["intervention", "applicable", "error", "outcome"]
+      }
+    }
+  },
+  "required": ["decision_time_h", "horizon_h", "demand_model", "timeline", "interventions"]
+}
