@@ -3,6 +3,7 @@ import type { ComponentRef, Network } from "../domain/types";
 import type { RemRun } from "../scenario/remediation";
 import { NetworkScene } from "../scene/NetworkScene";
 import { magnitudeColor } from "../scene/palette";
+import { NEGLIGIBLE_L_S } from "../scene/pipes";
 import { refLabel } from "../ui/format";
 
 const W = 600,
@@ -63,7 +64,7 @@ export function RemediationView({
   const [sel, setSel] = useState<ComponentRef | null>(null);
   const [hov, setHov] = useState<ComponentRef | null>(null);
   const cur = which === "with" || !none?.series ? s : none.series;
-  const { linkColor, nodeColor, pMax, fMax } = useMemo(() => {
+  const { linkColor, nodeColor, pMax, fMax, flow, leaks } = useMemo(() => {
     const pAll = [...s.pressure.values(), ...(none?.series ? none.series.pressure.values() : [])].flat();
     const fAll = [...s.flow.values(), ...(none?.series ? none.series.flow.values() : [])]
       .flat()
@@ -77,7 +78,14 @@ export function RemediationView({
     const nodeColor = new Map(
       [...cur.pressure].map(([r, v]) => [r, magnitudeColor((v[i]! - pMin) / (pMax - pMin || 1))]),
     );
-    return { linkColor, nodeColor, pMax, fMax };
+    const flow = new Map([...cur.flow].map(([r, v]) => [r, v[i] ?? null]));
+    // Core's leak model: derived leak links' outflow at this time (L/s), scaled by the run's largest outflow
+    const lAll = [...s.derived, ...(none?.series?.derived ?? [])].flatMap((d) => d.v.map(Math.abs));
+    const lMax = Math.max(0, ...lAll);
+    const leaks = cur.derived
+      .filter((d) => Math.abs(d.v[i] ?? 0) >= NEGLIGIBLE_L_S)
+      .map((d) => ({ ref: d.of, intensity: lMax ? Math.sqrt(Math.abs(d.v[i]!) / lMax) : 0 }));
+    return { linkColor, nodeColor, pMax, fMax, flow, leaks };
   }, [s, none, cur, i]);
   const focus = sel && cur.pressure.has(sel) ? sel : ([...cur.pressure.keys()][0] as ComponentRef);
   const tIv = 72;
@@ -91,7 +99,9 @@ export function RemediationView({
       <p className="foot">
         Separate timeline from the 72 h scenario: Core re-simulates 0–96 h with pressure-driven demand and
         applies the intervention at {tIv} h. Shown: {s.time_h[0]}–{s.time_h[s.time_h.length - 1]} h. Colours
-        are Core's simulated junction pressure and |pipe flow| (light = higher); nothing is interpolated.
+        are Core's simulated junction pressure and |pipe flow| (light = higher); water moves in the direction
+        of Core's simulated flow, faster for larger flow, and is still below {NEGLIGIBLE_L_S} L/s. A leak is
+        drawn while Core's leak model has outflow, at the pipe midpoint. Nothing is interpolated.
       </p>
       <div className="seg" role="radiogroup" aria-label="Which run">
         <button type="button" role="radio" aria-checked={which === "with"} onClick={() => setWhich("with")}>
@@ -121,6 +131,9 @@ export function RemediationView({
           linkColor={linkColor}
           nodeColor={nodeColor}
           closed={new Set(which === "with" ? s.closed : [])}
+          flow={flow}
+          flowScale={fMax}
+          leaks={leaks}
         />
       </div>
       <label className="field">

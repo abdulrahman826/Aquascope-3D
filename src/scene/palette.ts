@@ -4,15 +4,15 @@ export const COLORS = {
   pipe: "#6b7c8c",
   pipeHover: "#a9b9c8",
   selected: "#ffffff",
-  junction: "#8fa0b0",
-  reservoir: "#3d6f99",
-  tank: "#5a8fb0",
-  pump: "#c9ced4",
-  observed: "#4fc3e8",
-  model: "#e0a030",
-  truth: "#e0567a",
-  ok: "#5bb37a",
-  fail: "#e05a4f",
+  junction: "#8d9aa6",
+  reservoir: "#6f7d89",
+  tank: "#7c90a1",
+  pump: "#4f6f88",
+  observed: "#56c2e0",
+  model: "#d9a23a",
+  truth: "#d95a7e",
+  ok: "#58b07a",
+  fail: "#df574c",
   ground: "#1b232c",
 } as const;
 
@@ -51,3 +51,11 @@ export function magnitudeColor(t: number | null): string {
   return `rgb(${a.map((x, i) => Math.round(x + (b[i]! - x) * k)).join(",")})`;
 }
 export const CLOSED_LINK = "#20262c";
+
+/** Emphasis glow on a component's tinted part: [emissive colour, intensity]. Restrained; no bloom. */
+export const EMPHASIS = {
+  none: ["#000000", 0],
+  hover: ["#2c3e4c", 0.8],
+  selected: ["#4fb8d8", 0.45],
+  related: ["#1b4a5c", 0.6],
+} as const;

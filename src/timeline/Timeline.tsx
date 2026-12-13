@@ -136,7 +136,14 @@ export function Timeline({ incident, timeIndex, setTimeIndex, selected, onSelect
                 />
                 {r.nom && <path d={path(r.nom, n, lo, hi)} className="ln model" />}
                 <path d={path(r.obs, n, lo, hi)} className="ln observed" />
-                <line x1={cursorX} x2={cursorX} y1={0} y2={ROW} className="cursor" />
+                <line
+                  x1={0}
+                  x2={0}
+                  y1={0}
+                  y2={ROW}
+                  className="cursor"
+                  style={{ transform: `translateX(${cursorX}px)` }}
+                />
               </svg>
             </button>
           );
@@ -177,7 +184,14 @@ export function Timeline({ incident, timeIndex, setTimeIndex, selected, onSelect
                 className="alarm"
               />
             )}
-            <line x1={cursorX} x2={cursorX} y1={0} y2={ROW} className="cursor" />
+            <line
+              x1={0}
+              x2={0}
+              y1={0}
+              y2={ROW}
+              className="cursor"
+              style={{ transform: `translateX(${cursorX}px)` }}
+            />
           </svg>
         </div>
         <p className="foot">

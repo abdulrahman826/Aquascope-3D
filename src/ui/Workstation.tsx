@@ -13,9 +13,10 @@ type Props = {
   revealed: Revealed | null;
   side: ReactNode;
   sceneBanner?: ReactNode;
+  intro?: boolean;
 };
 
-export function Workstation({ incident, markers, revealed, side, sceneBanner }: Props) {
+export function Workstation({ incident, markers, revealed, side, sceneBanner, intro }: Props) {
   const [selected, setSelected] = useState<ComponentRef | null>(null);
   const [hovered, setHovered] = useState<ComponentRef | null>(null);
   const [timeIndex, setTimeIndex] = useState(incident.time_s.length - 1);
@@ -33,6 +34,27 @@ export function Workstation({ incident, markers, revealed, side, sceneBanner }: 
     return m;
   }, [incident, timeIndex]);
 
+  // water motion only where Core gives flow: the flow meters' observed series at the shown sample
+  const { flow, flowScale } = useMemo(() => {
+    const flow = new Map<ComponentRef, number | null>();
+    let flowScale = 0;
+    for (const [ref, s] of incident.observed.flow) {
+      flow.set(ref, s.v[timeIndex] ?? null);
+      for (const v of s.v) if (v !== null) flowScale = Math.max(flowScale, Math.abs(v));
+    }
+    return { flow, flowScale };
+  }, [incident, timeIndex]);
+  // a leak is drawn only once it is established: simulator truth shown, leak class, after the injected onset
+  const tr = revealed?.truth;
+  const leaks =
+    tr &&
+    tr.family === "leak" &&
+    tr.location &&
+    tr.start_s !== null &&
+    incident.time_s[timeIndex]! >= tr.start_s
+      ? [{ ref: tr.location, intensity: tr.severity }]
+      : [];
+
   return (
     <div className={`workstation ${revealed ? "wide-side" : ""}`}>
       <div className={`viewport ${revealed ? "simulator-frame" : ""}`}>
@@ -47,6 +69,10 @@ export function Workstation({ incident, markers, revealed, side, sceneBanner }: 
           markers={markers}
           showLabels={labels}
           resetToken={reset}
+          flow={flow}
+          flowScale={flowScale}
+          leaks={leaks}
+          intro={intro ?? false}
         />
         <div className="scene-time" data-testid="scene-time" data-sample={timeIndex + 1} aria-live="off">
           {clock(incident.time_s[timeIndex]!)} · sample {timeIndex + 1}/{incident.time_s.length}
@@ -62,8 +88,11 @@ export function Workstation({ incident, markers, revealed, side, sceneBanner }: 
         <div className="legend" aria-label="Legend">
           <div>
             <b>Schematic layout, not to scale.</b> Height = elevation × {LAYOUT.elevationScale}; pipe
-            thickness grows with diameter (visual only). No flow animation: the scenario data has no all-pipe
-            flows.
+            thickness grows with diameter (visual only). Water moves only in the {flow.size} pipes with a flow
+            meter (Core's observed flow, direction and size at this sample); this 72 h scenario has no flow
+            for the other pipes, so their water is drawn still.
+            {leaks.length > 0 &&
+              " Leak drawn at the pipe midpoint, sized by the injected severity (simulator truth)."}
           </div>
           <div className="legend-row">
             <span>

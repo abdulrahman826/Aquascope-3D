@@ -28,5 +28,11 @@ export default tseslint.config(
     files: ["src/player/**", "src/reveal/**"],
     rules: { "no-restricted-imports": ["error", { patterns: [REVEAL_RULE.patterns[1]] }] },
   },
+  // three.js objects (materials, uniforms, attributes, cameras) are mutable by design and are mutated in frame and
+  // layout callbacks; the React Compiler purity rules do not apply to them. Scene code only.
+  {
+    files: ["src/scene/**"],
+    rules: { "react-hooks/immutability": "off", "react-hooks/refs": "off" },
+  },
   { files: ["scripts/**/*.mjs"], languageOptions: { globals: globals.node } },
 );

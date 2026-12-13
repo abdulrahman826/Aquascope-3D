@@ -1,12 +1,13 @@
 import type { ArchetypeProps } from "./registry";
+import { EMPHASIS } from "./palette";
 
 /* Lightweight placeholder archetypes. Each is centred on its connection point, +Y up, metres-agnostic world units,
  * and takes the same props a Blender GLB archetype will take later (registry.ts is the only swap point). */
 const mat = (p: ArchetypeProps, opacity = 1) => (
   <meshStandardMaterial
     color={p.tint}
-    emissive={p.emphasis === "selected" ? "#ffffff" : p.emphasis === "hover" ? "#445566" : "#000000"}
-    emissiveIntensity={p.emphasis === "selected" ? 0.35 : 0.5}
+    emissive={EMPHASIS[p.emphasis][0]}
+    emissiveIntensity={EMPHASIS[p.emphasis][1]}
     transparent={opacity < 1}
     opacity={opacity}
     roughness={0.6}

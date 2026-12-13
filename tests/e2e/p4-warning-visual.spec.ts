@@ -31,7 +31,7 @@ test("measurement warning renders verbatim and is visually distinct (synthetic f
     });
   const w = await style('[data-testid="measurement-warning"]');
   const n = await style('[data-testid="measurement-note"]');
-  expect(w.border).toBe("rgb(224, 184, 74)"); // --warn
+  expect(w.border).toBe("rgb(217, 180, 72)"); // --warn
   expect(w.border).not.toBe(n.border);
   expect(w.bg).not.toBe(n.bg);
   await page.screenshot({ path: "test-results/warning-fixture.png" });

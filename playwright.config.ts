@@ -12,6 +12,8 @@ export default defineConfig({
     channel: "chrome",
     acceptDownloads: true,
     viewport: { width: 1600, height: 900 },
+    // camera tweens and the intro off by default in tests; tests/e2e/visual.spec.ts covers motion on
+    reducedMotion: "reduce",
   },
   webServer: {
     command: "npm run preview",

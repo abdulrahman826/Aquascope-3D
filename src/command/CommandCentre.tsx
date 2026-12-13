@@ -35,6 +35,7 @@ function ScenarioCommand() {
     <main className="screen workspace" aria-label="Command Centre">
       <Workstation
         key={s!.sha256}
+        intro
         incident={inc}
         markers={markers}
         revealed={showTruth ? s!.truth : null}
@@ -86,6 +87,7 @@ function ReferenceCommand({ network }: { network: Network }) {
           markers={[]}
           showLabels={labels}
           resetToken={reset}
+          intro
         />
         <div className="scene-tools">
           <button type="button" onClick={() => setReset(reset + 1)}>
@@ -106,7 +108,8 @@ function ReferenceCommand({ network }: { network: Network }) {
         <div className="legend" aria-label="Legend">
           <div>
             <b>EPANET Net1, schematic, not to scale.</b> Height = elevation × {LAYOUT.elevationScale}; pipe
-            thickness grows with diameter (visual only).
+            thickness grows with diameter (visual only). Water is drawn still: the reference network has no
+            flow until a scenario runs.
           </div>
           <div className="legend-row">
             <span>

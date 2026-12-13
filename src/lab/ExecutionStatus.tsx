@@ -8,6 +8,7 @@ export function ExecutionStatus({ job }: { job: JobStatus | null }) {
   if (job)
     return (
       <div className="exec running" data-testid="exec-status" data-kind="running">
+        <span className="running-dot" aria-hidden="true" />
         <b>Live Core is running</b> · {job.steps.length} steps reported
         <ol className="steps">
           {job.steps.map((s, i) => (

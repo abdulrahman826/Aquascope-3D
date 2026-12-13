@@ -13,6 +13,7 @@ import { Investigation } from "./investigate/Investigation";
 import { FaultLab } from "./lab/FaultLab";
 import { ScenarioProvider } from "./scenario/ScenarioContext";
 import { Nav, ScenarioBar } from "./shell/Shell";
+import { DisplaySettings, SettingsProvider } from "./settings/Settings";
 
 /** The Operator Exercise package (also the source of Core's reference network for the Command Centre). */
 const PACKAGE_ID = [...EMBEDDED_REGISTRY.keys()][0]!;
@@ -25,53 +26,56 @@ export function App() {
     void loadOperatorPackage(PACKAGE_ID, EMBEDDED_REGISTRY).then(setRes);
   }, []);
   return (
-    <ScenarioProvider>
-      <div className="app">
-        <header className="topbar">
-          <span className="brand">
-            AquaScope 3D<small>judge workstation · simulated EPANET Net1</small>
-          </span>
-          <Nav route={route} />
-          <span className={BUILD.dirty ? "build dirty" : "build"}>
-            build {shortCommit(BUILD.commit)}
-            {BUILD.dirty ? " · DIRTY BUILD" : ""}
-          </span>
-        </header>
-        <ScenarioBar route={route}>
-          <span className="sb-item">
-            <span className="k">Exercise</span>{" "}
-            <b>{res?.ok ? res.value.incident.displayLabel : PACKAGE_ID}</b>
-          </span>
-          <span className="sb-item">
-            <span className="k">Mode</span> recorded package
-            {res?.ok && ` · Core ${shortCommit(res.value.incident.core.commit)}`}
-          </span>
-          {res && (
-            <span className={`badge ${res.ok ? "ok" : "fail"}`}>
-              {res.ok ? "package verified" : "package rejected"}
+    <SettingsProvider>
+      <ScenarioProvider>
+        <div className="app">
+          <header className="topbar">
+            <span className="brand">
+              AquaScope 3D<small>judge workstation · simulated EPANET Net1</small>
             </span>
+            <Nav route={route} />
+            <DisplaySettings />
+            <span className={BUILD.dirty ? "build dirty" : "build"}>
+              build {shortCommit(BUILD.commit)}
+              {BUILD.dirty ? " · DIRTY BUILD" : ""}
+            </span>
+          </header>
+          <ScenarioBar route={route}>
+            <span className="sb-item">
+              <span className="k">Exercise</span>{" "}
+              <b>{res?.ok ? res.value.incident.displayLabel : PACKAGE_ID}</b>
+            </span>
+            <span className="sb-item">
+              <span className="k">Mode</span> recorded package
+              {res?.ok && ` · Core ${shortCommit(res.value.incident.core.commit)}`}
+            </span>
+            {res && (
+              <span className={`badge ${res.ok ? "ok" : "fail"}`}>
+                {res.ok ? "package verified" : "package rejected"}
+              </span>
+            )}
+          </ScenarioBar>
+          {res === null && pkgRoute && (
+            <p className="screen muted">Loading and verifying package {PACKAGE_ID}…</p>
           )}
-        </ScenarioBar>
-        {res === null && pkgRoute && (
-          <p className="screen muted">Loading and verifying package {PACKAGE_ID}…</p>
-        )}
-        {res && !res.ok && pkgRoute && (
-          <main className="screen" aria-label="Package rejected">
-            <section className="panel">
-              <h1>Package rejected</h1>
-              <p>{res.error}</p>
-              <p className="muted">Nothing from this package is shown. Contact whoever produced it.</p>
-              <Checks checks={res.checks} title="Operator package verification" />
-            </section>
-          </main>
-        )}
-        {res?.ok && route === "command" && <CommandCentre network={res.value.incident.network} />}
-        {res?.ok && route === "exercise" && <Player verified={res.value} operatorChecks={res.checks} />}
-        {route === "lab" && <FaultLab />}
-        {route === "investigation" && <Investigation />}
-        {route === "interventions" && <Interventions />}
-        {route === "evidence" && <EvidenceCentre />}
-      </div>
-    </ScenarioProvider>
+          {res && !res.ok && pkgRoute && (
+            <main className="screen" aria-label="Package rejected">
+              <section className="panel">
+                <h1>Package rejected</h1>
+                <p>{res.error}</p>
+                <p className="muted">Nothing from this package is shown. Contact whoever produced it.</p>
+                <Checks checks={res.checks} title="Operator package verification" />
+              </section>
+            </main>
+          )}
+          {res?.ok && route === "command" && <CommandCentre network={res.value.incident.network} />}
+          {res?.ok && route === "exercise" && <Player verified={res.value} operatorChecks={res.checks} />}
+          {route === "lab" && <FaultLab />}
+          {route === "investigation" && <Investigation />}
+          {route === "interventions" && <Interventions />}
+          {route === "evidence" && <EvidenceCentre />}
+        </div>
+      </ScenarioProvider>
+    </SettingsProvider>
   );
 }

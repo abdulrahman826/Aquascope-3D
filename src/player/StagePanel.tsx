@@ -77,7 +77,12 @@ export function StagePanel(p: Props) {
     </div>
   );
   return (
-    <section className="panel stage" aria-label={`Stage: ${p.stage}`} data-visibility="model_output">
+    <section
+      key={p.stage}
+      className="panel stage stage-body"
+      aria-label={`Stage: ${p.stage}`}
+      data-visibility="model_output"
+    >
       {p.stage === "diagnosis" && (
         <>
           <h2>AI diagnosis</h2>
@@ -88,6 +93,9 @@ export function StagePanel(p: Props) {
             {d.hypotheses.map((h) => (
               <li key={h.eventClass}>
                 <b>{h.label}</b> — class probability <span className="num">{pct(h.classProbability)}</span>
+                <span className="pbar" aria-hidden="true">
+                  <i style={{ "--p": h.classProbability } as React.CSSProperties} />
+                </span>
                 <div className="muted">at {h.locations.map(refLabel).join(", ") || "no location"}</div>
               </li>
             ))}

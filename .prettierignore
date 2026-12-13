@@ -10,3 +10,4 @@ evidence/
 retired/*/operator/
 library/
 .cache/
+docs/perf/
