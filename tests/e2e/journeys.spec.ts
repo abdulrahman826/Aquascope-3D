@@ -270,9 +270,10 @@ test.describe("edge cases", () => {
     await expect(page.getByTestId("exec-status")).toContainText("Scenario header");
   });
 
-  test("every route renders, and unknown hashes fall back to the Command Centre", async ({ page }) => {
+  test("every route renders, and unknown hashes fall back to the 3D twin", async ({ page }) => {
     await noLive(page);
     for (const [id, name] of [
+      ["twin", "3D water network"],
       ["command", "Command Centre"],
       ["lab", "Fault Laboratory"],
       ["investigation", "Investigation"],
@@ -283,6 +284,6 @@ test.describe("edge cases", () => {
       await expect(page.getByRole("main", { name })).toBeVisible();
     }
     await page.goto("/#/nonsense");
-    await expect(page.getByRole("main", { name: "Command Centre" })).toBeVisible();
+    await expect(page.getByRole("main", { name: "3D water network" })).toBeVisible();
   });
 });

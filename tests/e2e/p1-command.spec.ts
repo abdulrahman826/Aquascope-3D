@@ -5,14 +5,14 @@ const REVEAL_NAMES = /truth|verification|counterfactuals|evaluation|link\.json|r
 test("first visit: three onboarding cards; 'Create a fault' leads to the Fault Laboratory", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/#/command");
   const welcome = page.getByRole("dialog", { name: "Welcome" });
   await expect(welcome.locator(".card")).toHaveCount(3);
   await expect(welcome).toContainText("No value is field data.");
   await welcome.getByRole("link", { name: "Create a fault" }).click();
   await expect(page).toHaveURL(/#\/lab$/);
   await expect(page.getByRole("main", { name: "Fault Laboratory" })).toContainText("Create a fault");
-  await page.goto("/");
+  await page.goto("/#/command");
   await expect(page.getByRole("dialog", { name: "Welcome" })).toHaveCount(0); // shown once
 });
 
@@ -22,11 +22,12 @@ test("Command Centre: 3D twin is the hero, components inspectable, no scenario c
   const urls: string[] = [];
   page.on("request", (r) => urls.push(r.url()));
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
+  await page.goto("/#/command");
   await page.getByRole("button", { name: "Explore the network first" }).click();
 
   const nav = page.getByRole("navigation", { name: "Experiences" });
   await expect(nav.getByRole("link")).toHaveText([
+    /3D Twin/,
     /Command Centre/,
     /Fault Laboratory/,
     /Investigation/,

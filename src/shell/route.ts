@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 
-/** The five judge experiences plus the existing Operator Exercise. `phase` = directive phase that builds it. */
+/** The 3D twin (home), the five judge experiences and the existing Operator Exercise. `phase` = directive phase that builds it. */
 export const ROUTES = [
+  { id: "twin", label: "3D Twin", phase: 0 },
   { id: "command", label: "Command Centre", phase: 1 },
   { id: "lab", label: "Fault Laboratory", phase: 2 },
   { id: "investigation", label: "Investigation", phase: 3 },
@@ -13,7 +14,7 @@ export type RouteId = (typeof ROUTES)[number]["id"];
 
 const current = (): RouteId => {
   const h = location.hash.replace(/^#\/?/, "");
-  return ROUTES.find((r) => r.id === h)?.id ?? "command";
+  return ROUTES.find((r) => r.id === h)?.id ?? "twin";
 };
 
 /** Hash routing (static hosting, no server rewrites, no router dependency). */

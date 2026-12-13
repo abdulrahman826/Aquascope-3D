@@ -13,13 +13,15 @@ export type SceneView = "infrastructure" | "underground" | "schematic" | "xray";
 export const NEGLIGIBLE_L_S = 0.05;
 
 const UP = new THREE.Vector3(0, 1, 0);
+/** orientation (+Y along the run) of a link's main run */
 export function orient(g: LinkGeom): THREE.Quaternion {
-  const d = new THREE.Vector3(g.b[0] - g.a[0], g.b[1] - g.a[1], g.b[2] - g.a[2]).normalize();
+  const s = g.segs[g.main]!;
+  const d = new THREE.Vector3(s.b[0] - s.a[0], s.b[1] - s.a[1], s.b[2] - s.a[2]).normalize();
   return new THREE.Quaternion().setFromUnitVectors(UP, d);
 }
 
 /** distance from a node centre to where its fitting ends (matches the archetype sizes) */
-const FITTING: Record<string, number> = { junction: 0.72, tank: 1.25, reservoir: 1.65 };
+const FITTING: Record<string, number> = { junction: 1.15, tank: 1.6, reservoir: 1.4 };
 
 /* Water: an inner core inside a translucent steel shell. Streaks move along the pipe axis only when Core gives a
  * non-negligible flow; direction from its sign, speed from its magnitude (square-root scaled, visual only). */
@@ -27,7 +29,9 @@ const WATER_VERT = /* glsl */ `
   attribute float aFlow;
   attribute float aState;
   attribute float aLen;
+  attribute float aOff;
   varying vec2 vUv;
+  varying float vOff;
   varying float vFlow;
   varying float vState;
   varying float vLen;
@@ -35,7 +39,7 @@ const WATER_VERT = /* glsl */ `
   varying vec3 vV;
   #include <fog_pars_vertex>
   void main() {
-    vUv = uv; vFlow = aFlow; vState = aState; vLen = aLen;
+    vUv = uv; vFlow = aFlow; vState = aState; vLen = aLen; vOff = aOff;
     vec4 wp = modelMatrix * instanceMatrix * vec4(position, 1.0);
     vN = normalize(mat3(modelMatrix * instanceMatrix) * normal);
     vV = normalize(cameraPosition - wp.xyz);
@@ -50,6 +54,7 @@ const WATER_FRAG = /* glsl */ `
   varying float vFlow;
   varying float vState;
   varying float vLen;
+  varying float vOff;
   varying vec3 vN;
   varying vec3 vV;
   #include <fog_pars_fragment>
@@ -60,7 +65,7 @@ const WATER_FRAG = /* glsl */ `
     // deeper water at the centre of the bore, lighter towards the wall
     vec3 col = mix(vec3(0.03, 0.12, 0.20), vec3(0.16, 0.39, 0.54), 0.25 + 0.55 * facing);
     float moving = (vState > 0.5 && vState < 1.5 && abs(vFlow) > 0.0) ? 1.0 : 0.0;
-    float along = vUv.y * vLen;
+    float along = vOff + vUv.y * vLen;
     float ang = vUv.x * 6.2832;
     // everything below is advected with Core's flow: coordinate moves at a speed set by the data, sign = direction
     float adv = along - uTime * vFlow * 3.2 * moving;
@@ -149,7 +154,8 @@ export function waterState(
   };
 }
 
-/** Every pipe in three instanced draws (water core, shell, flanges); picking is done by separate invisible colliders. */
+/** Every pipe run in three instanced draws (water core, shell, flanges); a link with a riser is two runs joined by an
+ * elbow fitting (drawn by the scene). Picking is done by separate invisible colliders. */
 export function Pipes({
   network,
   layout,
@@ -165,11 +171,20 @@ export function Pipes({
 }) {
   const links = network.links;
   const nodeType = useMemo(() => new Map(network.nodes.map((n) => [n.ref, n.type])), [network]);
+  // one instance per straight run, remembering its link
+  const runs = useMemo(
+    () =>
+      links.flatMap((l, li) => {
+        const g = layout.links.get(l.ref)!;
+        return g.segs.map((s, si) => ({ li, g, s, first: si === 0, last: si === g.segs.length - 1 }));
+      }),
+    [links, layout],
+  );
   const geo = useMemo(
     () => ({
       core: new THREE.CylinderGeometry(1, 1, 1, 18, 1, true),
-      shell: new THREE.CylinderGeometry(1, 1, 1, 24, 1, true),
-      flange: new THREE.CylinderGeometry(1, 1, 1, 24),
+      shell: new THREE.CylinderGeometry(1, 1, 1, 28, 1, true),
+      flange: new THREE.CylinderGeometry(1, 1, 1, 28),
     }),
     [],
   );
@@ -177,7 +192,7 @@ export function Pipes({
     () => ({
       water: makeWaterMaterial(),
       shell: makeShellMaterial(),
-      flange: new THREE.MeshStandardMaterial({ color: "#7c8792", metalness: 0.7, roughness: 0.42 }),
+      flange: new THREE.MeshStandardMaterial({ color: "#6d757c", metalness: 0.75, roughness: 0.4 }),
     }),
     [],
   );
@@ -192,59 +207,65 @@ export function Pipes({
   const shell = useRef<THREE.InstancedMesh>(null);
   const flange = useRef<THREE.InstancedMesh>(null);
   const attrs = useMemo(() => {
-    const n = links.length;
+    const n = runs.length;
     return {
       flow: new THREE.InstancedBufferAttribute(new Float32Array(n), 1),
       state: new THREE.InstancedBufferAttribute(new Float32Array(n), 1),
       len: new THREE.InstancedBufferAttribute(new Float32Array(n), 1),
+      off: new THREE.InstancedBufferAttribute(new Float32Array(n), 1),
     };
-  }, [links]);
+  }, [runs]);
 
   // geometry placement: once per layout
   useLayoutEffect(() => {
     const m = new THREE.Matrix4(),
       s = new THREE.Vector3(),
-      p = new THREE.Vector3();
-    links.forEach((l, i) => {
-      const g = layout.links.get(l.ref)!;
-      const q = orient(g);
-      p.set(...g.mid);
-      core.current!.setMatrixAt(i, m.compose(p, q, s.set(g.radius * 0.74, g.length, g.radius * 0.74)));
-      shell.current!.setMatrixAt(i, m.compose(p, q, s.set(g.radius, g.length, g.radius)));
-      attrs.len.setX(i, g.length);
-      const dir = new THREE.Vector3(g.b[0] - g.a[0], g.b[1] - g.a[1], g.b[2] - g.a[2]).normalize();
-      const ends: [readonly number[], ComponentRef, number][] = [
-        [g.a, l.from, 1],
-        [g.b, l.to, -1],
-      ];
-      ends.forEach(([at, node, sign], k) => {
-        const off = FITTING[nodeType.get(node) ?? "junction"] ?? 0.72;
-        p.set(at[0]!, at[1]!, at[2]!).addScaledVector(dir, sign * Math.min(off, g.length / 2 - 0.1));
-        flange.current!.setMatrixAt(i * 2 + k, m.compose(p, q, s.set(g.radius * 1.5, 0.16, g.radius * 1.5)));
-      });
+      p = new THREE.Vector3(),
+      q = new THREE.Quaternion(),
+      dir = new THREE.Vector3();
+    let f = 0;
+    runs.forEach(({ li, g, s: run, first, last }, i) => {
+      const l = links[li]!;
+      dir.set(run.b[0] - run.a[0], run.b[1] - run.a[1], run.b[2] - run.a[2]).normalize();
+      q.setFromUnitVectors(UP, dir);
+      p.set((run.a[0] + run.b[0]) / 2, (run.a[1] + run.b[1]) / 2, (run.a[2] + run.b[2]) / 2);
+      core.current!.setMatrixAt(i, m.compose(p, q, s.set(g.radius * 0.78, run.len, g.radius * 0.78)));
+      shell.current!.setMatrixAt(i, m.compose(p, q, s.set(g.radius, run.len, g.radius)));
+      attrs.len.setX(i, run.len);
+      attrs.off.setX(i, run.off);
+      // flanged joints where the pipe meets a node's fitting
+      const ends: [readonly number[], ComponentRef, number][] = [];
+      if (first) ends.push([run.a, l.from, 1]);
+      if (last) ends.push([run.b, l.to, -1]);
+      for (const [at, node, sign] of ends) {
+        const off = FITTING[nodeType.get(node) ?? "junction"] ?? 1;
+        p.set(at[0]!, at[1]!, at[2]!).addScaledVector(dir, sign * Math.min(off, run.len / 2 - 0.1));
+        flange.current!.setMatrixAt(f++, m.compose(p, q, s.set(g.radius * 1.32, 0.16, g.radius * 1.32)));
+      }
     });
+    flange.current!.count = f;
     for (const im of [core.current!, shell.current!, flange.current!]) {
       im.instanceMatrix.needsUpdate = true;
       im.computeBoundingSphere();
     }
-    attrs.len.needsUpdate = true;
-  }, [links, layout, nodeType, attrs]);
+    attrs.len.needsUpdate = attrs.off.needsUpdate = true;
+  }, [runs, links, nodeType, attrs]);
 
   // data-driven state: whenever the visual map changes
   useLayoutEffect(() => {
     const c = new THREE.Color();
-    links.forEach((l, i) => {
-      const v = visual.get(l.ref)!;
+    runs.forEach(({ li }, i) => {
+      const v = visual.get(links[li]!.ref)!;
       shell.current!.setColorAt(i, c.set(v.color));
       attrs.flow.setX(i, v.state === "flow" ? v.speed : 0);
       attrs.state.setX(i, v.state === "nodata" ? 0 : v.state === "flow" ? 1 : 2);
     });
     shell.current!.instanceColor!.needsUpdate = true;
     attrs.flow.needsUpdate = attrs.state.needsUpdate = true;
-  }, [links, visual, attrs]);
+  }, [runs, links, visual, attrs]);
 
   useLayoutEffect(() => {
-    const [a0, a1] = view === "schematic" ? [1, 1] : view === "xray" ? [0.04, 0.42] : [0.18, 0.97];
+    const [a0, a1] = view === "schematic" ? [1, 1] : view === "xray" ? [0.04, 0.42] : [0.2, 0.97];
     mats.shell.shellAlpha.uA0.value = a0;
     mats.shell.shellAlpha.uA1.value = a1;
     mats.shell.transparent = view !== "schematic";
@@ -257,16 +278,17 @@ export function Pipes({
     if (motion) mats.water.uniforms.uTime!.value += Math.min(dt, 0.1);
   });
 
-  const n = links.length;
+  const n = runs.length;
   return (
     <group>
       <instancedMesh ref={core} args={[geo.core, mats.water, n]} frustumCulled={false}>
         <primitive attach="geometry-attributes-aFlow" object={attrs.flow} />
         <primitive attach="geometry-attributes-aState" object={attrs.state} />
         <primitive attach="geometry-attributes-aLen" object={attrs.len} />
+        <primitive attach="geometry-attributes-aOff" object={attrs.off} />
       </instancedMesh>
-      <instancedMesh ref={shell} args={[geo.shell, mats.shell, n]} renderOrder={2} />
-      <instancedMesh ref={flange} args={[geo.flange, mats.flange, n * 2]} />
+      <instancedMesh ref={shell} args={[geo.shell, mats.shell, n]} renderOrder={2} castShadow />
+      <instancedMesh ref={flange} args={[geo.flange, mats.flange, n * 2]} castShadow />
     </group>
   );
 }

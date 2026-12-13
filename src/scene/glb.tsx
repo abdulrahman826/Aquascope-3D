@@ -69,7 +69,13 @@ function Model({ url, tint, emphasis }: ArchetypeProps & { url: string }) {
     // shared geometry/materials: never disposed by React on unmount
     <group dispose={null}>
       {ps.map((p, i) => (
-        <mesh key={i} geometry={p.geometry} material={p.tint && tintMat ? tintMat : p.material} />
+        <mesh
+          key={i}
+          geometry={p.geometry}
+          material={p.tint && tintMat ? tintMat : p.material}
+          castShadow
+          receiveShadow
+        />
       ))}
     </group>
   );

@@ -50,12 +50,12 @@ export function Leak({
           void main() {
             float t = fract(uTime * 0.55 + aSeed.x);
             float a = aSeed.y * 6.2832;
-            vec3 dir = normalize(vec3(cos(a) * 0.45, 1.0, sin(a) * 0.45));
-            float v0 = 1.6 + 2.2 * uI;
+            vec3 dir = normalize(vec3(cos(a) * 0.32, 1.0, sin(a) * 0.32));
+            float v0 = 2.8 + 3.6 * uI;
             vec3 p = dir * (uR + v0 * t) + vec3(0.0, -3.2 * t * t, 0.0);
             vec4 mv = modelViewMatrix * vec4(p, 1.0);
             gl_Position = projectionMatrix * mv;
-            gl_PointSize = (2.0 + 3.0 * (1.0 - t)) * uPx * (60.0 / -mv.z);
+            gl_PointSize = (3.0 + 6.0 * (1.0 - t)) * uPx * (60.0 / -mv.z);
             vA = (aSeed.x < 0.15 + 0.85 * uI) ? (1.0 - t) * 0.75 : 0.0;
           }`,
         fragmentShader: /* glsl */ `
@@ -64,7 +64,7 @@ export function Leak({
             if (vA <= 0.0) discard;
             float d = length(gl_PointCoord - 0.5);
             if (d > 0.5) discard;
-            gl_FragColor = vec4(0.70, 0.84, 0.92, vA * (1.0 - d * 2.0));
+            gl_FragColor = vec4(0.62, 0.82, 0.95, vA * (1.0 - d * 2.0));
           }`,
         transparent: true,
         depthWrite: false,
@@ -86,14 +86,15 @@ export function Leak({
   return (
     <group>
       <points position={at} geometry={geo} material={mat} renderOrder={3} />
-      {/* wet ground patch under the leak */}
-      <mesh position={[at[0], ground + 0.02, at[2]]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[0.5 + 1.1 * intensity, 32]} />
+      {/* standing water where the escaping water collects in the trench */}
+      <mesh position={[at[0], ground + 0.12, at[2]]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[1.0 + 1.8 * intensity, 40]} />
         <meshStandardMaterial
-          color="#173240"
+          color="#2d6f8f"
           transparent
-          opacity={0.45}
-          roughness={0.15}
+          opacity={0.75}
+          roughness={0.05}
+          metalness={0.1}
           depthWrite={false}
         />
       </mesh>

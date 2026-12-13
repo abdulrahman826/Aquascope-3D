@@ -1,16 +1,17 @@
 import { Canvas, useThree, type ThreeEvent } from "@react-three/fiber";
-import { ContactShadows, Html, useGLTF } from "@react-three/drei";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Html, PerformanceMonitor } from "@react-three/drei";
+import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { ComponentRef, Network } from "../domain/types";
 import { useSettings, type Profile } from "../settings/Settings";
 import { CameraRig, fogRange } from "./camera";
-import { computeLayout, type Layout, type Vec3 } from "./layout";
+import { alongMain, computeLayout, LAYOUT, type Layout, type Vec3 } from "./layout";
 import { Leak } from "./leak";
 import { Underground } from "./underground";
-import { orient, Pipes, waterState, type FlowMap, type PipeVisual, type SceneView } from "./pipes";
-import { ARCHETYPES, ASSET_URLS, type ArchetypeProps } from "./registry";
+import { Pipes, waterState, type FlowMap, type PipeVisual, type SceneView } from "./pipes";
+import { ARCHETYPES, type ArchetypeProps } from "./registry";
+import { PUMP_PIT, TankTower, World, worldPlan, type WorldMode } from "./world";
 import { CLOSED_LINK, COLORS } from "./palette";
 
 export type Marker = { ref: ComponentRef; kind: "model" | "measure" | "truth"; label: string };
@@ -171,15 +172,29 @@ function PerfProbe({ layout }: { layout: Layout }) {
   return null;
 }
 
-/** Lights, procedural environment (no external HDR), fog and ground. */
-function Atmosphere({ extent, profile, view }: { extent: number; profile: Profile; view: SceneView }) {
+/** Lights, procedural environment (no external HDR), fog, shadows and the illustrative world around the network. */
+function Atmosphere({
+  network,
+  layout,
+  profile,
+  view,
+  shadows,
+}: {
+  network: Network;
+  layout: Layout;
+  profile: Profile;
+  view: SceneView;
+  /** real-time shadows (off on Low, and after adaptive degradation) */
+  shadows: boolean;
+}) {
   const { gl, scene, invalidate } = useThree();
+  const extent = layout.extent;
   useEffect(() => {
     if (!profile.env) return;
     const pm = new THREE.PMREMGenerator(gl);
     const rt = pm.fromScene(new RoomEnvironment(), 0.04);
     scene.environment = rt.texture;
-    scene.environmentIntensity = 0.45;
+    scene.environmentIntensity = 0.35;
     invalidate();
     return () => {
       scene.environment = null;
@@ -187,46 +202,46 @@ function Atmosphere({ extent, profile, view }: { extent: number; profile: Profil
       pm.dispose();
     };
   }, [gl, scene, profile.env, invalidate]);
-  const [near, far] = view === "schematic" ? [extent * 40, extent * 80] : fogRange(extent);
+  const schematic = view === "schematic";
+  const [near, far] = schematic ? [extent * 40, extent * 80] : fogRange(extent);
+  const mode: WorldMode = schematic ? "none" : view === "infrastructure" ? "full" : "ghost";
+  const quality = profile.contactShadow >= 1024 ? 2 : profile.contactShadow > 0 ? 1 : 0;
+  const sky = schematic ? "#0a0f14" : "#26313b";
+  const shadowSize = shadows ? profile.contactShadow * 2 : 0;
   return (
     <>
-      <color attach="background" args={["#0a0f14"]} />
-      <fog attach="fog" args={["#0a0f14", near, far]} />
-      <hemisphereLight args={["#a9c2d8", "#0a0d11", profile.env ? 0.45 : 0.9]} />
+      <color attach="background" args={[sky]} />
+      <fog attach="fog" args={[sky, near, far]} />
+      <hemisphereLight args={["#c3d3e2", "#3a3428", profile.env ? 0.55 : 1.0]} />
       <directionalLight
-        position={[extent * 0.6, extent * 1.4, extent * 0.5]}
-        intensity={1.7}
-        color="#f2eee6"
+        position={[extent * 0.9, extent * 1.3, extent * 0.55]}
+        intensity={2.3}
+        color="#fff1dc"
+        castShadow={shadowSize > 0}
+        shadow-mapSize={[shadowSize || 1, shadowSize || 1]}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.04}
+        shadow-camera-left={-extent * 1.7}
+        shadow-camera-right={extent * 1.7}
+        shadow-camera-top={extent * 1.7}
+        shadow-camera-bottom={-extent * 1.7}
+        shadow-camera-near={1}
+        shadow-camera-far={extent * 5}
       />
-      <directionalLight position={[-extent, extent * 0.4, -extent]} intensity={0.45} color="#7ea6c8" />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.34, 0]}>
-        <circleGeometry args={[extent * 8, 64]} />
-        <meshStandardMaterial color="#0d1319" roughness={0.95} metalness={0} />
-      </mesh>
-      <gridHelper args={[extent * 3, 30, "#1e2934", "#151d26"]} position={[0, -0.32, 0]} />
-      {profile.contactShadow > 0 && (
-        <Suspense fallback={null}>
-          <AssetsLoaded>
-            <ContactShadows
-              position={[0, -0.3, 0]}
-              scale={extent * 3}
-              far={8}
-              blur={2.4}
-              opacity={0.6}
-              resolution={profile.contactShadow}
-              frames={1}
-              color="#000000"
-            />
-          </AssetsLoaded>
-        </Suspense>
+      <directionalLight position={[-extent, extent * 0.5, -extent]} intensity={0.5} color="#8fb0cf" />
+      {schematic ? (
+        <>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.34, 0]}>
+            <circleGeometry args={[extent * 8, 64]} />
+            <meshStandardMaterial color="#0d1319" roughness={0.95} metalness={0} />
+          </mesh>
+          <gridHelper args={[extent * 3, 30, "#1e2934", "#151d26"]} position={[0, -0.32, 0]} />
+        </>
+      ) : (
+        <World network={network} layout={layout} mode={mode} quality={quality} />
       )}
     </>
   );
-}
-/** suspends until every component model is loaded, so the one-off contact shadow includes them */
-function AssetsLoaded({ children }: { children: React.ReactNode }) {
-  useGLTF(ASSET_URLS);
-  return <>{children}</>;
 }
 
 const PIPE = { base: "#8b97a3", hover: "#bccad6", selected: "#73d0ea", related: "#a7c6d6" };
@@ -237,6 +252,8 @@ export function NetworkScene(p: SceneProps) {
   // mount labels only after the Canvas exists, and after the intro.
   const [ready, setReady] = useState(false);
   const [introDone, setIntroDone] = useState(false);
+  // adaptive quality: if the frame rate stays low, drop shadows and render at native resolution (one-way)
+  const [degraded, setDegraded] = useState(false);
   const layout = useMemo(() => computeLayout(p.network), [p.network]);
   const sensorLinks = useMemo(
     () => new Set(p.network.links.filter((l) => l.flowSensor).map((l) => l.ref)),
@@ -305,17 +322,37 @@ export function NetworkScene(p: SceneProps) {
     const l = layout.links.get(ref);
     return l ? [l.mid[0], l.mid[1] + 1.6, l.mid[2]] : undefined;
   };
+  const plan = useMemo(() => worldPlan(p.network, layout), [p.network, layout]);
+  const surface = (at: Vec3) => layout.groundAt(at[0], at[2]);
+  const elbowMatrix = (c: Vec3, d1: Vec3, d2: Vec3, R: number) => {
+    const D1 = new THREE.Vector3(...d1),
+      D2 = new THREE.Vector3(...d2);
+    const m = new THREE.Matrix4().makeBasis(D2.clone().negate(), D1.clone().cross(D2), D1.clone().negate());
+    const o = new THREE.Vector3(...c).addScaledVector(D1, -R).addScaledVector(D2, R);
+    return m.scale(new THREE.Vector3(R / 2.5, R / 2.5, R / 2.5)).setPosition(o);
+  };
   const focus = p.selected
     ? (layout.nodes.get(p.selected) ?? layout.links.get(p.selected)?.mid ?? null)
     : null;
   const labels = p.showLabels && ready && introDone;
+  // without labels, the hovered component alone is named
+  const hoverName =
+    !p.showLabels && ready && p.hovered
+      ? (() => {
+          const n = p.network.nodes.find((x) => x.ref === p.hovered);
+          const l = p.network.links.find((x) => x.ref === p.hovered);
+          return n ? `${n.type} ${n.id}` : l ? `${l.type === "pump" ? "pump" : "pipe"} ${l.id}` : null;
+        })()
+      : null;
+  const hoverAt = p.hovered ? markerAt(p.hovered) : undefined;
 
   return (
     <Canvas
       frameloop={animate ? "always" : "demand"}
-      dpr={profile.dpr}
+      dpr={degraded ? 1 : profile.dpr}
       gl={{ antialias: profile.antialias, preserveDrawingBuffer: false, powerPreference: "high-performance" }}
-      camera={{ fov: 38, near: 0.5, far: 600 }}
+      camera={{ fov: 36, near: 0.5, far: 900 }}
+      shadows={profile.contactShadow > 0 ? "soft" : false}
       onCreated={() => setReady(true)}
       onPointerMissed={() => p.onSelect(null)}
       data-testid="network-canvas"
@@ -323,8 +360,16 @@ export function NetworkScene(p: SceneProps) {
       data-moving-pipes={[...visual.values()].filter((v) => v.speed !== 0).length}
       data-leaks={p.leaks?.length ?? 0}
       data-view={p.view ?? "infrastructure"}
+      data-degraded={degraded ? "yes" : "no"}
     >
-      <Atmosphere extent={layout.extent} profile={profile} view={p.view ?? "infrastructure"} />
+      {!degraded && profile.contactShadow > 0 && <PerformanceMonitor onDecline={() => setDegraded(true)} />}
+      <Atmosphere
+        network={p.network}
+        layout={layout}
+        profile={profile}
+        view={p.view ?? "infrastructure"}
+        shadows={!degraded}
+      />
       <CameraRig
         extent={layout.extent}
         resetToken={p.resetToken}
@@ -335,7 +380,13 @@ export function NetworkScene(p: SceneProps) {
         plan={p.view === "schematic"}
       />
       <PerfProbe layout={layout} />
-      {p.view === "underground" && <Underground layout={layout} floorY={groundY} />}
+      {p.view === "underground" && (
+        <Underground
+          layout={layout}
+          floorY={groundY - 4}
+          top={Math.max(...[...layout.nodes.values()].map((n) => surface(n)))}
+        />
+      )}
       <Pipes
         network={p.network}
         layout={layout}
@@ -346,46 +397,102 @@ export function NetworkScene(p: SceneProps) {
 
       {p.network.links.map((l) => {
         const g = layout.links.get(l.ref)!;
-        const q = orient(g);
         const e = emph(l.ref, p.selected, p.hovered, related);
-        const Pump = ARCHETYPES.pump.component,
-          Meter = ARCHETYPES.flow_meter.component;
+        const Meter = ARCHETYPES.flow_meter.component,
+          Elbow = ARCHETYPES.elbow.component;
+        const main = g.segs[g.main]!;
+        const qMain = new THREE.Quaternion().setFromUnitVectors(
+          UP,
+          new THREE.Vector3(main.b[0] - main.a[0], main.b[1] - main.a[1], main.b[2] - main.a[2]).normalize(),
+        );
+        const meterAt = alongMain(g, l.type === "pump" ? 0.7 : 0.5);
         return (
           <group key={l.ref} userData={{ ref: l.ref }}>
-            {/* invisible (not drawn, still picked) thicker collider; trimmed at both ends so node areas pick the node */}
-            <mesh position={g.mid} quaternion={q} visible={false} {...pick(l.ref)} userData={{ ref: l.ref }}>
-              <cylinderGeometry
-                args={[
-                  Math.max(0.55, g.radius * 2.5),
-                  Math.max(0.55, g.radius * 2.5),
-                  Math.max(0.2, g.length - 2 * NODE_CLEAR),
-                  8,
-                ]}
-              />
-            </mesh>
-            {l.type === "pump" && (
-              // pump set's flow axis (+X) turned to the link's plan direction; it stays upright
-              <group
-                position={g.mid}
-                rotation={[0, Math.atan2(-(g.b[2] - g.a[2]), g.b[0] - g.a[0]), 0]}
-                {...pick(l.ref)}
-              >
-                <Pump tint={COLORS.pump} emphasis={e} />
+            {/* invisible (not drawn, still picked) thicker colliders, one per run; trimmed at node ends so node
+                areas pick the node */}
+            {g.segs.map((s, i) => {
+              const d = new THREE.Vector3(s.b[0] - s.a[0], s.b[1] - s.a[1], s.b[2] - s.a[2]).normalize();
+              const trimA = i === 0 ? NODE_CLEAR : 0,
+                trimB = i === g.segs.length - 1 ? NODE_CLEAR : 0;
+              const len = Math.max(0.2, s.len - trimA - trimB);
+              const c = new THREE.Vector3(...s.a).addScaledVector(d, trimA + len / 2);
+              return (
+                <mesh
+                  key={i}
+                  position={c}
+                  quaternion={new THREE.Quaternion().setFromUnitVectors(UP, d)}
+                  visible={false}
+                  {...pick(l.ref)}
+                  userData={{ ref: l.ref }}
+                >
+                  <cylinderGeometry
+                    args={[Math.max(0.7, g.radius * 1.8), Math.max(0.7, g.radius * 1.8), len, 8]}
+                  />
+                </mesh>
+              );
+            })}
+            {/* selection / hover halo around every run of the pipe */}
+            {(e === "selected" || e === "hover") &&
+              g.segs.map((s, i) => {
+                const d = new THREE.Vector3(s.b[0] - s.a[0], s.b[1] - s.a[1], s.b[2] - s.a[2]).normalize();
+                return (
+                  <mesh
+                    key={`h${i}`}
+                    position={[(s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2, (s.a[2] + s.b[2]) / 2]}
+                    quaternion={new THREE.Quaternion().setFromUnitVectors(UP, d)}
+                    renderOrder={4}
+                    raycast={() => null}
+                  >
+                    <cylinderGeometry args={[g.radius * 1.45, g.radius * 1.45, s.len, 24, 1, true]} />
+                    <meshBasicMaterial
+                      color={e === "selected" ? "#8fe3ff" : "#cfe6f2"}
+                      transparent
+                      opacity={e === "selected" ? 0.3 : 0.16}
+                      depthWrite={false}
+                      side={THREE.DoubleSide}
+                    />
+                  </mesh>
+                );
+              })}
+            {g.elbows.map((b, i) => (
+              <group key={`e${i}`} matrix={elbowMatrix(b.corner, b.d1, b.d2, b.R)} matrixAutoUpdate={false}>
+                <Elbow tint={COLORS.pump} emphasis={e} />
               </group>
-            )}
+            ))}
             {sensorLinks.has(l.ref) && (
-              <group position={g.mid} quaternion={q} {...pick(l.ref)}>
-                <group rotation={[0, 0, Math.PI / 2]}>
+              <group position={meterAt} quaternion={qMain} {...pick(l.ref)}>
+                <group rotation={[0, 0, Math.PI / 2]} scale={(g.radius * 1.2) / 0.42}>
                   <Meter tint={p.sensorTint.get(l.ref) ?? COLORS.observed} emphasis={e} />
                 </group>
               </group>
             )}
             {labels && (
               <Label
-                at={[g.mid[0], g.mid[1] + 0.7, g.mid[2]]}
+                at={[g.mid[0], g.mid[1] + 1.4, g.mid[2]]}
                 text={`${l.type === "pump" ? "pump" : "pipe"} ${l.id}`}
               />
             )}
+          </group>
+        );
+      })}
+
+      {plan.pumps.map((pu) => {
+        const Pump = ARCHETYPES.pump.component,
+          House = ARCHETYPES.pump_house.component;
+        const e = emph(pu.ref, p.selected, p.hovered, related);
+        return (
+          <group key={pu.ref} userData={{ ref: pu.ref }}>
+            {/* pump set's flow axis (+X) turned to the run's plan direction; it stays upright */}
+            <group position={pu.at} rotation={[0, pu.yaw, 0]} scale={1.15} {...pick(pu.ref)}>
+              <Pump tint={COLORS.pump} emphasis={e} />
+            </group>
+            <group
+              position={[pu.at[0], surface(pu.at) + 0.02, pu.at[2]]}
+              rotation={[0, pu.yaw, 0]}
+              scale={PUMP_PIT.scale}
+            >
+              <House tint="#6c7a84" emphasis="none" />
+            </group>
           </group>
         );
       })}
@@ -395,19 +502,38 @@ export function NetworkScene(p: SceneProps) {
         const e = emph(n.ref, p.selected, p.hovered, related);
         const A = ARCHETYPES[n.type].component;
         const S = ARCHETYPES.pressure_sensor.component;
+        const Chamber = ARCHETYPES.chamber.component;
         const tint =
           p.nodeColor?.get(n.ref) ??
           (n.type === "junction" ? COLORS.junction : n.type === "tank" ? COLORS.tank : COLORS.reservoir);
+        const scale = n.type === "junction" ? 1.5 : n.type === "tank" ? 1.8 : 1.2;
+        const ground = surface(at);
         return (
-          <group key={n.ref} position={at} {...pick(n.ref)} userData={{ ref: n.ref }}>
-            <A tint={tint} emphasis={e} />
-            {n.pressureSensor && <S tint={p.sensorTint.get(n.ref) ?? COLORS.observed} emphasis={e} />}
-            {labels && (
-              <Label
-                at={[0, n.type === "tank" ? 3.4 : n.pressureSensor ? 2.8 : 0.9, 0]}
-                text={`${n.type} ${n.id}`}
-                tone={n.pressureSensor ? "sensor" : undefined}
-              />
+          <group key={n.ref} userData={{ ref: n.ref }}>
+            <group position={at} {...pick(n.ref)}>
+              <group scale={scale}>
+                <A tint={tint} emphasis={e} />
+              </group>
+              {n.pressureSensor && (
+                <group scale={1.4}>
+                  <S tint={p.sensorTint.get(n.ref) ?? COLORS.observed} emphasis={e} />
+                </group>
+              )}
+              {labels && (
+                <Label
+                  at={[0, n.type === "tank" ? 6 : n.pressureSensor ? 3.4 : ground - at[1] + 0.8, 0]}
+                  text={`${n.type} ${n.id}`}
+                  tone={n.pressureSensor ? "sensor" : undefined}
+                />
+              )}
+            </group>
+            {n.type === "junction" && p.view !== "schematic" && (
+              <group position={[at[0], ground + 0.02, at[2]]}>
+                <Chamber tint="#6b7480" emphasis="none" />
+              </group>
+            )}
+            {n.type === "tank" && p.view !== "schematic" && (
+              <TankTower at={at} ground={ground - 0.1} radius={1.1 * scale} />
             )}
           </group>
         );
@@ -420,13 +546,15 @@ export function NetworkScene(p: SceneProps) {
             key={k.ref}
             at={g.mid}
             radius={g.radius}
-            ground={groundY}
+            ground={surface(g.mid) - LAYOUT.trenchDepth}
             intensity={Math.max(0, Math.min(1, k.intensity))}
             particles={profile.leakParticles}
             motion={motion}
           />
         ) : null;
       })}
+
+      {hoverName && hoverAt && <Label at={hoverAt} text={hoverName} />}
 
       {p.markers.map((m, i) => {
         const at = markerAt(m.ref);

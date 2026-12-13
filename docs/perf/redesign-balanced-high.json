@@ -1,0 +1,298 @@
+{
+  "gpu": "high",
+  "label": "redesign-balanced",
+  "quality": "balanced",
+  "motion": "system",
+  "loadMs": 2616,
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3050 6GB Laptop GPU (0x000025EC) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "idle": {
+    "before": 106,
+    "after": 286
+  },
+  "reference": {
+    "run": {
+      "frames": 361,
+      "avgFps": 60.08855154968193,
+      "low1Fps": 46.029919460269724,
+      "p50Ms": 16.599999994039536,
+      "p95Ms": 20.299999997019768,
+      "p99Ms": 21.399999991059303,
+      "maxMs": 22.099999994039536
+    },
+    "gpu": {
+      "frames": 240,
+      "medianMs": 1.5,
+      "p95Ms": 3.8999999910593033,
+      "drawCalls": 195,
+      "triangles": 185736
+    },
+    "info": {
+      "drawCalls": 195,
+      "triangles": 185736,
+      "geometries": 46,
+      "textures": 7,
+      "programs": 22,
+      "pixelRatio": 1.0000000149011612,
+      "frame": 1488
+    }
+  },
+  "heapStartMB": 20.482407569885254,
+  "twin": {
+    "live": {
+      "fps": {
+        "frames": 361,
+        "avgFps": 59.99767322036969,
+        "low1Fps": 46.34994206417304,
+        "p95Ms": 19.900000005960464,
+        "maxMs": 22.299999997019768,
+        "renders": 547
+      },
+      "renderedFrames": 361,
+      "movingPipes": "13",
+      "leaks": "0",
+      "view": "infrastructure",
+      "degraded": "no",
+      "info": {
+        "drawCalls": 202,
+        "triangles": 188416,
+        "geometries": 46,
+        "textures": 7,
+        "programs": 22,
+        "pixelRatio": 1.0000000149011612,
+        "frame": 547
+      }
+    },
+    "orbit": {
+      "frames": 361,
+      "avgFps": 60.09655402030965,
+      "low1Fps": 41.88481676046212,
+      "p50Ms": 16.599999994039536,
+      "p95Ms": 20.299999997019768,
+      "p99Ms": 21.299999997019768,
+      "maxMs": 30.19999998807907
+    },
+    "gpu": {
+      "frames": 240,
+      "medianMs": 1.7000000029802322,
+      "p95Ms": 3.9000000059604645,
+      "drawCalls": 207,
+      "triangles": 189800
+    },
+    "underground": {
+      "fps": {
+        "frames": 361,
+        "avgFps": 60.0785514578916,
+        "low1Fps": 45.40295119489924,
+        "p95Ms": 20.5,
+        "maxMs": 23.100000008940697,
+        "renders": 2145
+      },
+      "renderedFrames": 361,
+      "movingPipes": "13",
+      "leaks": "0",
+      "view": "underground",
+      "degraded": "no",
+      "info": {
+        "drawCalls": 210,
+        "triangles": 150618,
+        "geometries": 50,
+        "textures": 8,
+        "programs": 27,
+        "pixelRatio": 1.0000000149011612,
+        "frame": 2145
+      }
+    },
+    "x-ray": {
+      "fps": {
+        "frames": 361,
+        "avgFps": 60.09655402030965,
+        "low1Fps": 45.40295119489924,
+        "p95Ms": 20.400000005960464,
+        "maxMs": 22.5,
+        "renders": 2556
+      },
+      "renderedFrames": 361,
+      "movingPipes": "13",
+      "leaks": "0",
+      "view": "xray",
+      "degraded": "no",
+      "info": {
+        "drawCalls": 206,
+        "triangles": 150600,
+        "geometries": 46,
+        "textures": 7,
+        "programs": 26,
+        "pixelRatio": 1.0000000149011612,
+        "frame": 2556
+      }
+    },
+    "leak": {
+      "fps": {
+        "frames": 361,
+        "avgFps": 60.092552518500824,
+        "low1Fps": 46.56577416084203,
+        "p95Ms": 20.200000002980232,
+        "maxMs": 21.799999997019768,
+        "renders": 470
+      },
+      "renderedFrames": 361,
+      "movingPipes": "11",
+      "leaks": "1",
+      "view": "infrastructure",
+      "degraded": "no",
+      "info": {
+        "drawCalls": 157,
+        "triangles": 170496,
+        "geometries": 50,
+        "textures": 7,
+        "programs": 26,
+        "pixelRatio": 1.0000000149011612,
+        "frame": 470
+      }
+    }
+  },
+  "rounds": [
+    {
+      "heapMB": 51.32258415222168,
+      "info": {
+        "drawCalls": 210,
+        "triangles": 193536,
+        "geometries": 54,
+        "textures": 7,
+        "programs": 23,
+        "pixelRatio": 1.0000000149011612,
+        "frame": 83
+      }
+    },
+    {
+      "heapMB": 51.90102291107178,
+      "info": {
+        "drawCalls": 210,
+        "triangles": 193536,
+        "geometries": 54,
+        "textures": 7,
+        "programs": 23,
+        "pixelRatio": 1.0000000149011612,
+        "frame": 85
+      }
+    }
+  ],
+  "navigation": {
+    "count": 10,
+    "medianMs": 456,
+    "heapEndMB": 56.52049541473389,
+    "info": {
+      "drawCalls": 210,
+      "triangles": 193536,
+      "geometries": 54,
+      "textures": 7,
+      "programs": 23,
+      "pixelRatio": 1.0000000149011612,
+      "frame": 145
+    }
+  },
+  "scenario": {
+    "run": {
+      "frames": 360,
+      "avgFps": 60.0140032674887,
+      "low1Fps": 46.02991945237675,
+      "p50Ms": 16.599999994039536,
+      "p95Ms": 20.100000008940697,
+      "p99Ms": 21.5,
+      "maxMs": 22
+    },
+    "info": {
+      "drawCalls": 212,
+      "triangles": 194452,
+      "geometries": 54,
+      "textures": 7,
+      "programs": 23,
+      "pixelRatio": 1.0000000149011612,
+      "frame": 866
+    }
+  },
+  "animated": {
+    "animating": "yes",
+    "fps": {
+      "frames": 361,
+      "avgFps": 60.07055378052831,
+      "low1Fps": 46.67444575556483,
+      "p95Ms": 20.099999994039536,
+      "maxMs": 22.599999994039536,
+      "renders": 466
+    },
+    "renderedFrames": 361,
+    "movingPipes": "11",
+    "leaks": "1",
+    "info": {
+      "drawCalls": 164,
+      "triangles": 174976,
+      "geometries": 61,
+      "textures": 7,
+      "programs": 26,
+      "pixelRatio": 1.0000000149011612,
+      "frame": 466
+    }
+  },
+  "animated_underground": {
+    "animating": "yes",
+    "fps": {
+      "frames": 361,
+      "avgFps": 60.06655574043261,
+      "low1Fps": 46.51162790697674,
+      "p95Ms": 20.200000002980232,
+      "maxMs": 22.400000005960464,
+      "renders": 880
+    },
+    "renderedFrames": 361,
+    "movingPipes": "11",
+    "leaks": "1",
+    "info": {
+      "drawCalls": 167,
+      "triangles": 135794,
+      "geometries": 65,
+      "textures": 8,
+      "programs": 31,
+      "pixelRatio": 1.0000000149011612,
+      "frame": 880
+    }
+  },
+  "animated_x-ray": {
+    "animating": "yes",
+    "fps": {
+      "frames": 361,
+      "avgFps": 60.146617794068646,
+      "low1Fps": 40.404040397958916,
+      "p95Ms": 20.200000002980232,
+      "maxMs": 34.6000000089407,
+      "renders": 1292
+    },
+    "renderedFrames": 361,
+    "movingPipes": "11",
+    "leaks": "1",
+    "info": {
+      "drawCalls": 163,
+      "triangles": 135776,
+      "geometries": 61,
+      "textures": 7,
+      "programs": 30,
+      "pixelRatio": 1.0000000149011612,
+      "frame": 1292
+    }
+  },
+  "errors": [
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  ]
+}

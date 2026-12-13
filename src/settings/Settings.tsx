@@ -91,7 +91,8 @@ const FALLBACK: Ctx = {
 export const useSettings = () => useContext(SettingsCtx) ?? FALLBACK;
 
 /** Header control: native <details> popover, keyboard accessible. */
-export function DisplaySettings() {
+/** `children`: extra settings of the page using it, shown first */
+export function DisplaySettings({ children }: { children?: React.ReactNode }) {
   const s = useSettings();
   const [renderer, setRenderer] = useState<string | null>(null);
   return (
@@ -108,6 +109,7 @@ export function DisplaySettings() {
     >
       <summary title="Graphics quality and animation">Display</summary>
       <div className="ds-pop" role="group" aria-label="Display settings">
+        {children}
         <fieldset>
           <legend>Graphics quality</legend>
           {(["high", "balanced", "low"] as const).map((q) => (

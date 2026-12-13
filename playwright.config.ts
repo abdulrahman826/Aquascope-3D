@@ -18,7 +18,8 @@ export default defineConfig({
   webServer: {
     command: "npm run preview",
     url: "http://localhost:4173",
-    reuseExistingServer: false,
+    // PW_REUSE=1: test against an already running `npm run preview` of this checkout (it serves the current dist/)
+    reuseExistingServer: process.env.PW_REUSE === "1",
     timeout: 60_000,
   },
 });

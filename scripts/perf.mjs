@@ -48,6 +48,36 @@ out.reference = await page.evaluate(async () => ({
 }));
 out.heapStartMB = await page.evaluate(() => performance.memory?.usedJSHeapSize / 1048576);
 
+// the 3D twin (home): terrain, buildings, shadows, Core's normal-network water moving in every pipe
+const live = () =>
+  page.evaluate(async () => {
+    const p = window.__AQ3D_PERF__;
+    const c = document.querySelector("[data-testid=network-canvas]").dataset;
+    const f0 = p.info().frame;
+    const fps = await p.fps(6000);
+    return {
+      fps,
+      renderedFrames: p.info().frame - f0,
+      movingPipes: c.movingPipes,
+      leaks: c.leaks,
+      view: c.view,
+      degraded: c.degraded,
+      info: p.info(),
+    };
+  });
+await page.goto("http://localhost:4173/#/twin");
+await probe();
+await page.waitForTimeout(2500);
+out.twin = { live: await live() };
+out.twin.orbit = await page.evaluate(() => window.__AQ3D_PERF__.run(6000));
+out.twin.gpu = await page.evaluate(() => window.__AQ3D_PERF__.measure(240));
+for (const v of ["Underground", "X-ray"]) {
+  await page.getByRole("group", { name: "View" }).getByRole("button", { name: v }).click();
+  await page.waitForTimeout(800);
+  out.twin[v.toLowerCase()] = await live();
+}
+await page.getByRole("group", { name: "View" }).getByRole("button", { name: "Infrastructure" }).click();
+
 // scenario with flow (remediation view) and repeated scenario navigation for memory growth
 const keys = [
   "abrupt-leak-22-medium",
@@ -117,6 +147,14 @@ for (const v of ["Underground", "X-ray"]) {
   await page.waitForTimeout(800);
   out[`animated_${v.toLowerCase()}`] = await animated();
 }
+// the twin with a leak shown: every pipe from Core's fault simulation plus the leak effect
+await page.goto("http://localhost:4173/#/twin");
+await probe();
+const reveal = page.getByRole("button", { name: "Show the injected fault" });
+if (await reveal.count()) await reveal.click(); // already shown if the Command Centre step revealed it
+await page.getByTestId("twin-time").fill("140");
+await page.waitForTimeout(1200);
+out.twin.leak = await live();
 out.errors = errors;
 mkdirSync("docs/perf", { recursive: true });
 writeFileSync(`docs/perf/${label}-${gpu}.json`, JSON.stringify(out, null, 2));

@@ -21,6 +21,45 @@ const shot = async (name) => {
   await page.screenshot({ path: `${dir}/${name}.png` });
   console.log(name);
 };
+// the 3D twin (home) first, on a fresh browser
+const explore = async (name) => {
+  const ex = page.locator(".twin-explorer");
+  if (!(await ex.evaluate((e) => e.open))) await ex.locator("summary").click();
+  await ex.getByRole("button", { name, exact: true }).click();
+  await ex.locator("summary").click(); // close it again for the picture
+};
+const view = (name) => page.getByRole("group", { name: "View" }).getByRole("button", { name }).click();
+await page.goto(base + "twin");
+await page.waitForTimeout(2500);
+await shot("14-twin-home");
+await explore("Pipe 22");
+await page.getByTestId("twin-time").fill("30");
+await shot("15-twin-pipe-inspector");
+await page.getByRole("button", { name: "Close" }).click();
+await page.getByRole("button", { name: "Reset" }).click();
+await view("Underground");
+await shot("16-twin-underground");
+await view("X-ray");
+await explore("Pipe 11");
+await shot("17-twin-xray");
+await page.getByRole("button", { name: "Close" }).click();
+await view("Infrastructure");
+await explore("Pump 9");
+await shot("18-twin-pump-station");
+await explore("Tank 2");
+await shot("19-twin-tank-tower");
+await explore("Pipe 112");
+await page.getByTestId("introduce-leak-open").click();
+await page.getByRole("radio", { name: /Large/ }).check();
+await page.getByRole("button", { name: "Load Core's pre-generated run" }).click();
+const s0 = Number(await page.getByTestId("twin-clock").getAttribute("data-sample"));
+await page.getByTestId("twin-time").fill(String(s0 + 8));
+await shot("20-twin-leak");
+await page.getByTestId("hide-ui").click();
+await shot("21-twin-full-screen");
+await page.getByTestId("show-ui").click();
+await page.getByRole("button", { name: "Clear" }).click();
+
 await page.goto(base + "command");
 await shot("01-command-reference");
 await page.goto(base + "lab");

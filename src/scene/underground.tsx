@@ -3,9 +3,9 @@ import * as THREE from "three";
 import type { Layout } from "./layout";
 
 /** Illustrative cutaway: the network sits in an excavated section of ground, seen through the open front. Soil layers
- * on the cut faces, a paved surface around the opening. Not geography: Net1's coordinates are schematic, and the
+ * on the cut faces. Not geography: Net1's coordinates are schematic, and the
  * legend says so. Walls face inward (back faces culled), so from outside the pit they never hide the network. */
-export function Underground({ layout, floorY }: { layout: Layout; floorY: number }) {
+export function Underground({ layout, floorY, top }: { layout: Layout; floorY: number; top: number }) {
   const box = useMemo(() => {
     const ps = [...layout.nodes.values()];
     const m = 3.2;
@@ -14,9 +14,9 @@ export function Underground({ layout, floorY }: { layout: Layout; floorY: number
       x1: Math.max(...ps.map((p) => p[0])) + m,
       z0: Math.min(...ps.map((p) => p[2])) - m,
       z1: Math.max(...ps.map((p) => p[2])) + m,
-      top: Math.max(...ps.map((p) => p[1])) + 4.2,
     };
   }, [layout]);
+  // the ground surface itself is drawn (see-through) by the World; only the cut faces are drawn here
 
   const res = useMemo(() => {
     // soil strata, top to bottom: topsoil, clay, sand, gravel bedding; a few hand-picked muted bands
@@ -46,37 +46,15 @@ export function Underground({ layout, floorY }: { layout: Layout; floorY: number
       metalness: 0,
       side: THREE.FrontSide,
     });
-    const surface = new THREE.MeshStandardMaterial({ color: "#1c2228", roughness: 0.85, metalness: 0.05 });
     const kerb = new THREE.MeshStandardMaterial({ color: "#5a6570", roughness: 0.6, metalness: 0.1 });
-    return { tex, wall, surface, kerb };
+    return { tex, wall, kerb };
   }, []);
   useLayoutEffect(() => () => Object.values(res).forEach((r) => r.dispose()), [res]);
 
-  const { x0, x1, z0, z1, top } = box;
+  const { x0, x1, z0, z1 } = box;
   const h = top - floorY;
   const w = x1 - x0,
     d = z1 - z0;
-  const surfaceGeo = useMemo(() => {
-    const R = Math.max(w, d) * 3;
-    const s = new THREE.Shape([
-      new THREE.Vector2(-R, -R),
-      new THREE.Vector2(R, -R),
-      new THREE.Vector2(R, R),
-      new THREE.Vector2(-R, R),
-    ]);
-    // the opening; shape y is world -z after the rotation below
-    s.holes.push(
-      new THREE.Path([
-        new THREE.Vector2(x0, -z1),
-        new THREE.Vector2(x0, -z0),
-        new THREE.Vector2(x1, -z0),
-        new THREE.Vector2(x1, -z1),
-      ]),
-    );
-    return new THREE.ShapeGeometry(s);
-  }, [x0, x1, z0, z1, w, d]);
-  useLayoutEffect(() => () => surfaceGeo.dispose(), [surfaceGeo]);
-
   const cy = floorY + h / 2;
   return (
     <group>
@@ -90,12 +68,6 @@ export function Underground({ layout, floorY }: { layout: Layout; floorY: number
       <mesh position={[x1, cy, (z0 + z1) / 2]} rotation={[0, -Math.PI / 2, 0]} material={res.wall}>
         <planeGeometry args={[d, h]} />
       </mesh>
-      <mesh
-        rotation={[-Math.PI / 2, 0, 0]}
-        position={[0, top, 0]}
-        geometry={surfaceGeo}
-        material={res.surface}
-      />
       {/* thin kerb along the cut edge so the section line reads */}
       <mesh position={[(x0 + x1) / 2, top + 0.06, z1]} material={res.kerb}>
         <boxGeometry args={[w, 0.12, 0.25]} />

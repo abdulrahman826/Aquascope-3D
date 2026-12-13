@@ -20,7 +20,7 @@ type Tween = {
 
 /** home framing; `k` > 1 backs off on tall (portrait) viewports so the whole network stays in view */
 export const homePose = (e: number, k = 1) => ({
-  pos: new THREE.Vector3(e * 0.5, e * 2.35, e * 2.05).multiplyScalar(k),
+  pos: new THREE.Vector3(e * 0.66, e * 1.0, e * 1.5).multiplyScalar(k),
   target: new THREE.Vector3(0, 0, 0),
 });
 /** plan view for the schematic: from above, slightly tilted so orbiting stays natural */
@@ -28,7 +28,7 @@ export const planPose = (e: number, k = 1) => ({
   pos: new THREE.Vector3(0, e * 3.0 * k, e * 0.45 * k),
   target: new THREE.Vector3(0, 0, 0),
 });
-export const fogRange = (e: number): [number, number] => [e * 2.4, e * 6];
+export const fogRange = (e: number): [number, number] => [e * 2.2, e * 5.2];
 
 /** Orbit controls plus short eased camera moves: a one-off intro (once per browser session, skipped by any input),
  * focusing the selected component, and Reset view. With animation off, poses are set instantly and nothing moves on
@@ -120,7 +120,7 @@ export function CameraRig({
     if (!focus || !c || !motion) return;
     const target = new THREE.Vector3(...focus);
     const off = camera.position.clone().sub(c.target);
-    const dist = Math.min(off.length(), Math.max(9, extent * 0.5));
+    const dist = Math.min(off.length(), Math.max(18, extent * 0.75));
     go(target.clone().add(off.setLength(dist)), target, 700);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the focused point changes
   }, [focus?.[0], focus?.[1], focus?.[2]]);

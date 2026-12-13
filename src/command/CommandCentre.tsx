@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { ComponentRef, Network } from "../domain/types";
 import { Inspector } from "../panels/Inspector";
 import { NetworkScene } from "../scene/NetworkScene";
@@ -9,7 +9,8 @@ import { FAULTS } from "../lab/faults";
 import { IntroduceLeak } from "../lab/IntroduceLeak";
 import { stageMarkers } from "../player/stageMarkers";
 import { useScenario } from "../scenario/ScenarioContext";
-import { loadLibrarySim, loadSimManifest, maxAbs, type SimState } from "../scenario/sim";
+import { maxAbs } from "../scenario/sim";
+import { useNominal } from "../scenario/useNominal";
 import { Prov } from "../ui/Prov";
 import { Workstation } from "../ui/Workstation";
 import { clock } from "../ui/format";
@@ -98,32 +99,7 @@ function ReferenceCommand({ network }: { network: Network }) {
   const [reset, setReset] = useState(0);
   const [dock, setDock] = useState(true);
   // Core's model of the normal network, first sample (00:00 day 1): water in every pipe, expected flow, no fault
-  const [nominal, setNominal] = useState<SimState | null>(null);
-  const [nomError, setNomError] = useState<string | null>(null);
-  const cap = manifest?.capabilities as (typeof manifest & object)["capabilities"] & {
-    sim_duration_s?: number;
-    report_step_s?: number;
-  };
-  useEffect(() => {
-    if (!manifest || !cap?.sim_duration_s || !cap.report_step_s) return;
-    const n = cap.sim_duration_s / cap.report_step_s + 1;
-    let stop = false;
-    loadSimManifest((u) => fetch(u, { cache: "no-store" }))
-      .then((m) =>
-        loadLibrarySim(m, {
-          key: "nominal",
-          time_s: Array.from({ length: n }, (_, i) => i * cap.report_step_s!),
-          links: network.links.map((l) => l.id),
-          junctions: network.nodes.filter((x) => x.type === "junction").map((x) => x.id),
-          commit: manifest.aquascope_commit,
-        }),
-      )
-      .then((s) => !stop && setNominal(s))
-      .catch((e: Error) => !stop && setNomError(e.message));
-    return () => {
-      stop = true;
-    };
-  }, [manifest, cap, network]);
+  const { sim: nominal, error: nomError } = useNominal(network);
   const flow = useMemo(
     () => (nominal ? new Map([...nominal.flow].map(([r, v]) => [r, v[0] ?? null])) : undefined),
     [nominal],

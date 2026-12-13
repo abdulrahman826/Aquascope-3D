@@ -169,3 +169,52 @@ cyl(0.09, 0.4, (0, 0, 0.6), "Trim", v=12)
 box((0.42, 0.32, 0.3), (0, 0, 0.92), "Tint")
 cyl(0.13, 0.05, (0, -0.17, 0.95), "Trim", rot=(math.pi / 2, 0, 0), v=20)  # display window
 export("flow_meter")
+
+# elbow: 90-degree flanged bend for unit pipe radius (the app scales it uniformly by the pipe radius). Bend radius 2.5
+# (= LAYOUT.bendRadii in src/scene/layout.ts). In the torus's XY plane the arc runs from (2.5, 0) heading +Y to
+# (0, 2.5) heading -X; the app maps those ends onto the two pipe runs.
+reset()
+bpy.ops.mesh.primitive_torus_add(major_radius=2.5, minor_radius=1.06, major_segments=48, minor_segments=20,
+                                 location=(0, 0, 0))
+el = bpy.context.object
+bpy.ops.object.mode_set(mode="EDIT")
+bpy.ops.mesh.select_all(action="DESELECT")
+bpy.ops.object.mode_set(mode="OBJECT")
+for v in el.data.vertices:  # keep the quarter x>=0, y>=0
+    v.select = v.co.x < -1e-4 or v.co.y < -1e-4
+bpy.ops.object.mode_set(mode="EDIT")
+bpy.ops.mesh.delete(type="VERT")
+bpy.ops.object.mode_set(mode="OBJECT")
+put(el, "Dark")
+cyl(1.42, 0.22, (2.5, 0.11, 0), "Trim", rot=(math.pi / 2, 0, 0), v=32)   # flange at the +Y-heading end
+cyl(1.42, 0.22, (0.11, 2.5, 0), "Trim", rot=(0, math.pi / 2, 0), v=32)   # flange at the -X-heading end
+export("elbow")
+
+# inspection chamber around a junction: open precast concrete chamber, inner 3 x 3, 2.0 deep, top at z = 0 (the app
+# puts it at ground level), cast-iron frame on the rim and step irons on one wall
+reset()
+for (sx, sy, x, y) in [(3.4, 0.2, 0, 1.6), (3.4, 0.2, 0, -1.6), (0.2, 3.0, 1.6, 0), (0.2, 3.0, -1.6, 0)]:
+    box((sx, sy, 2.0), (x, y, -1.0), "Concrete")
+for (sx, sy, x, y) in [(3.6, 0.3, 0, 1.65), (3.6, 0.3, 0, -1.65), (0.3, 3.6, 1.65, 0), (0.3, 3.6, -1.65, 0)]:
+    box((sx, sy, 0.1), (x, y, 0.05), "Dark")
+for k in range(4):
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.14, minor_radius=0.025, major_segments=12, minor_segments=6,
+                                     location=(0, -1.48, -0.3 - k * 0.38), rotation=(0, 0, 0))
+    put(bpy.context.object, "Trim")
+export("chamber")
+
+# pump station: open concrete dry well (inner 4.4 x 3.0, 2.0 deep, top at z = 0 at ground level) with a guard rail on
+# three sides and a control kiosk outside one wall; the pump stands on the floor inside and stays visible from above
+reset()
+for (sx, sy, x, y) in [(4.8, 0.2, 0, 1.6), (4.8, 0.2, 0, -1.6), (0.2, 3.0, 2.3, 0), (0.2, 3.0, -2.3, 0)]:
+    box((sx, sy, 2.0), (x, y, -1.0), "Concrete")
+box((4.4, 3.0, 0.15), (0, 0, -1.92), "Concrete")
+for (sx, sy, x, y) in [(5.0, 0.3, 0, 1.65), (5.0, 0.3, 0, -1.65), (0.3, 3.6, 2.35, 0), (0.3, 3.6, -2.35, 0)]:
+    box((sx, sy, 0.1), (x, y, 0.05), "Dark")
+for x in (-2.2, -1.1, 0.0, 1.1, 2.2):
+    cyl(0.03, 0.9, (x, 1.72, 0.45), "Trim", v=6, smooth=False)
+box((4.5, 0.05, 0.05), (0, 1.72, 0.9), "Trim")
+box((4.5, 0.05, 0.05), (0, 1.72, 0.5), "Trim")
+box((1.0, 0.7, 1.5), (1.6, 2.5, 0.75), "Tint")          # control kiosk
+box((1.1, 0.8, 0.08), (1.6, 2.5, 1.54), "Dark")
+export("pump_house")
