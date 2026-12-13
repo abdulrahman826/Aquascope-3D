@@ -67,7 +67,63 @@ def runner(copy: Path, args, audit: Path, **kw):
                           cwd=copy / "backend", env=env, text=True, **kw)
 
 
-def live(copy: Path, spec_json: str):
+SIM_FUNCTION = ("aquascope.simulation.hydraulic_run(hydraulic_events(spec), spec.mismatch, mismatch_seed=spec.seed): "
+                "the clean hydraulic run behind the scenario's telemetry (run_scenario keeps only the 2 flow meters)")
+
+
+def sim_doc(key: str, s: dict, hidden: dict | None, spec: dict, cls: str) -> dict:
+    """One simulation sidecar. Not part of the scenario package: the package stays byte-identical."""
+    gap = None
+    if hidden is not None:  # same run as the package's simulator-truth hidden state, or refuse
+        gap = max(abs(a - b) for n, v in hidden.items() for a, b in zip(s["pressure_m"][n], v))
+        if gap > 0.0006:
+            raise SystemExit(f"{key}: Core simulation differs from the package hidden state by {gap} m")
+        if s["spec"] != spec:
+            raise SystemExit(f"{key}: resolved spec differs from the package spec")
+    return {"schema": "aquascope.sim", "schema_version": "1.0.0", "key": key, "aquascope_commit": COMMIT,
+            "classification": cls, "function": s["function"], "units": {"flow": "L/s", "pressure": "m", "time": "s"},
+            "rounding": "3 dp", "sign": "flow + = link start node to end node",
+            "consistency": None if gap is None else {"pressure_vs_package_hidden_state_max_abs_m": round(gap, 6)},
+            "spec": s.get("spec"), "time_s": s["time_s"], "flow_L_s": s["flow_L_s"], "pressure_m": s["pressure_m"]}
+
+
+def run_sim(copy: Path, items, tmp: Path) -> dict:
+    tmp.mkdir(parents=True, exist_ok=True)
+    f = tmp / "sim-in.json"
+    f.write_text(json.dumps(items))
+    r = runner(copy, ["sim", str(f)], tmp / "audit-sim", capture_output=True)
+    if r.returncode:
+        sys.exit(f"sim export failed: {r.stderr[-800:]}")
+    return json.loads(r.stdout)
+
+
+def build_sim(copy: Path):
+    """library/sim/: Core's full clean hydraulic state per library scenario + Core's nominal model, with a manifest."""
+    m = json.loads((ROOT / "library" / "manifest.json").read_text(encoding="utf-8"))
+    docs = {e["key"]: json.loads((ROOT / "library" / e["file"]).read_text(encoding="utf-8")) for e in m["scenarios"]}
+    raw = run_sim(copy, [{"key": k, "spec": d["spec"]} for k, d in docs.items()], ROOT / ".cache" / "sim")
+    out = ROOT / "library" / "sim"
+    out.mkdir(parents=True, exist_ok=True)
+    nom = raw["nominal"]
+    files = {"nominal.json": sim_doc("nominal", nom, None, {}, "model_output")}
+    for k, d in docs.items():
+        files[f"{k}.json"] = sim_doc(k, raw["scenarios"][k], d["sections"]["truth"]["data"]["hidden_state"]["pressure"],
+                                     d["spec"], "simulator_truth")
+    entries = []
+    for name, doc in files.items():
+        b = encode(doc)
+        (out / name).write_bytes(b)
+        entries.append({"file": name, "key": doc["key"], "sha256": sha256(b), "bytes": len(b)})
+    man = {"schema": "aquascope.sim.manifest", "schema_version": "1.0.0", "aquascope_commit": COMMIT,
+           "library_manifest_sha256": sha256((ROOT / "library" / "manifest.json").read_bytes()),
+           "function": SIM_FUNCTION, "nominal_function": nom["function"], "producer": PRODUCER, "files": entries}
+    mb = encode(man)
+    (out / "manifest.json").write_bytes(mb)
+    (out / "ROOT.txt").write_text(sha256(mb) + "\n", encoding="utf-8", newline="\n")
+    print(f"{len(entries)} sim files, manifest sha256 {sha256(mb)}, {sum(e['bytes'] for e in entries)/1e6:.1f} MB")
+
+
+def live(copy: Path, spec_json: str, sim_out: str | None = None):
     """One scenario for the local live proxy: Core runs now; canonical document on stdout; STEP lines pass through on stderr."""
     import tempfile
     spec = json.loads(spec_json)
@@ -78,7 +134,14 @@ def live(copy: Path, spec_json: str):
     raw = json.loads(r.stdout)
     key = f"live-{spec['event_class'].replace('_', '-')}-{spec.get('location') or 'net'}-{spec['seed']}"
     now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
-    sys.stdout.buffer.write(encode(assemble({"key": key, "severity_label": "custom"}, raw, now, "live")))
+    doc = assemble({"key": key, "severity_label": "custom"}, raw, now, "live")
+    if sim_out:  # the same Core run's full hydraulic state, checked against the package like the library's
+        with tempfile.TemporaryDirectory() as tmp:
+            s = run_sim(copy, [{"key": key, "spec": doc["spec"]}], Path(tmp))
+        Path(sim_out).write_bytes(encode(sim_doc(key, s["scenarios"][key],
+                                                 doc["sections"]["truth"]["data"]["hidden_state"]["pressure"],
+                                                 doc["spec"], "simulator_truth")))
+    sys.stdout.buffer.write(encode(doc))
 
 
 def run_workers(copy: Path, items, workers: int, raw: Path):
@@ -164,7 +227,10 @@ def main():
     copy = Path(sys.argv[1])
     check_copy(copy)
     if "--live" in sys.argv:
-        return live(copy, sys.argv[sys.argv.index("--live") + 1])
+        so = sys.argv[sys.argv.index("--sim-out") + 1] if "--sim-out" in sys.argv else None
+        return live(copy, sys.argv[sys.argv.index("--live") + 1], so)
+    if "--sim" in sys.argv:
+        return build_sim(copy)
     workers = int(sys.argv[sys.argv.index("--workers") + 1]) if "--workers" in sys.argv else 4
     items = grid()
     raw = ROOT / ".cache" / "library-raw"

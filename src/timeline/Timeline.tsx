@@ -37,14 +37,17 @@ type Props = {
 export function Timeline({ incident, timeIndex, setTimeIndex, selected, onSelect }: Props) {
   const n = incident.time_s.length;
   const [playing, setPlaying] = useState(false);
+  // playback rate: samples per second (each sample is 30 min of simulated time); steps sample by sample, never
+  // between samples
+  const [rate, setRate] = useState(4);
   useEffect(() => {
     if (!playing) return;
     const h = setInterval(() => {
       if (timeIndex >= n - 1) setPlaying(false);
       else setTimeIndex(timeIndex + 1);
-    }, 120);
+    }, 1000 / rate);
     return () => clearInterval(h);
-  }, [playing, timeIndex, n, setTimeIndex]);
+  }, [playing, timeIndex, n, setTimeIndex, rate]);
 
   const det = incident.diagnosis.detector;
   const refEnd = det.referencePeriod_s[1];
@@ -74,13 +77,24 @@ export function Timeline({ incident, timeIndex, setTimeIndex, selected, onSelect
         <button
           type="button"
           onClick={() => {
+            setPlaying(false);
+            setTimeIndex(0);
+          }}
+          aria-label="Rewind to the first sample"
+          title="Rewind to the first sample"
+        >
+          ⏮
+        </button>
+        <button
+          type="button"
+          onClick={() => {
             // at the last sample, Replay restarts from the first instead of stopping on its first tick
             if (!playing && timeIndex >= n - 1) setTimeIndex(0);
             setPlaying(!playing);
           }}
           aria-pressed={playing}
         >
-          {playing ? "Pause" : "Replay"}
+          {playing ? "Pause" : timeIndex >= n - 1 ? "Replay" : "Play"}
         </button>
         <button
           type="button"
@@ -96,6 +110,28 @@ export function Timeline({ incident, timeIndex, setTimeIndex, selected, onSelect
         >
           ▶
         </button>
+        <button
+          type="button"
+          onClick={() => {
+            setPlaying(false);
+            setTimeIndex(n - 1);
+          }}
+          aria-label="Go to the last sample"
+          title="Go to the last sample"
+        >
+          ⏭
+        </button>
+        <select
+          aria-label="Playback speed"
+          title="Playback speed (simulated time per real second)"
+          value={rate}
+          onChange={(e) => setRate(Number(e.target.value))}
+        >
+          <option value={2}>1 h/s</option>
+          <option value={4}>2 h/s</option>
+          <option value={8}>4 h/s</option>
+          <option value={16}>8 h/s</option>
+        </select>
         <input
           type="range"
           min={0}
@@ -105,7 +141,8 @@ export function Timeline({ incident, timeIndex, setTimeIndex, selected, onSelect
           aria-label="Time sample"
         />
         <span className="tl-time" data-testid="time-readout">
-          sample {timeIndex + 1}/{n} · {clock(incident.time_s[timeIndex]!)} · 30-min samples, no interpolation
+          {clock(incident.time_s[timeIndex]!)} of {clock(incident.time_s[n - 1]!)} · sample {timeIndex + 1}/
+          {n} · 30-min samples, no interpolation
         </span>
         <span className="tl-legend">
           <i className="sw observed" /> observed <i className="sw model dashed" /> Core nominal model

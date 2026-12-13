@@ -6,6 +6,7 @@ import { spawn } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateIntervention, validateSpec } from "./live-validate.mjs";
@@ -108,8 +109,12 @@ http
         let args;
         if (url.pathname === "/live/run") {
           const spec = validateSpec(body, CAP);
-          args = ["-3.12", "-I", BUILDER, COPY, "--live", JSON.stringify(spec)];
-          return send(res, 202, { job: startJob("run", PY, args).id, spec });
+          // the same Core run's full hydraulic state (every pipe's flow) is written beside the package
+          const simOut = path.join(os.tmpdir(), `aquascope-live-sim-${crypto.randomUUID()}.json`);
+          args = ["-3.12", "-I", BUILDER, COPY, "--live", JSON.stringify(spec), "--sim-out", simOut];
+          const job = startJob("run", PY, args);
+          job.simOut = simOut;
+          return send(res, 202, { job: job.id, spec });
         }
         // the scenario is re-created from its spec (Core is deterministic in the seed), then the approved intervention runs
         const spec = validateSpec(body?.spec, CAP, { keepSeed: true });
@@ -125,7 +130,7 @@ http
         const job = startJob("remediate", path.join(COPY, "backend", ".venv", "Scripts", "python.exe"), args);
         return send(res, 202, { job: job.id });
       }
-      const m = /^\/live\/job\/([0-9a-f-]{36})(\/result)?$/.exec(url.pathname);
+      const m = /^\/live\/job\/([0-9a-f-]{36})(\/result|\/sim)?$/.exec(url.pathname);
       if (req.method === "GET" && m) {
         const job = jobs.get(m[1]);
         if (!job) return send(res, 404, { error: "unknown job" });
@@ -142,6 +147,11 @@ http
           return send(res, 200, pub);
         }
         if (job.state !== "done") return send(res, 409, { error: `job is ${job.state}` });
+        if (m[2] === "/sim") {
+          if (!job.simOut || !fs.existsSync(job.simOut))
+            return send(res, 404, { error: "no simulation state" });
+          return send(res, 200, fs.readFileSync(job.simOut));
+        }
         return send(res, 200, Buffer.concat(job.out));
       }
       send(res, 404, { error: "not found" });

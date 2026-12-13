@@ -4,6 +4,9 @@
   remediate <spec-json> <iv-json>    the chain again, then Core's remediation simulation for ONE approved intervention
                                      (and Core's /verify route when it is the recommended one)
   full      <spec-json>              scenario + verify + remediation for every candidate (library export)
+  sim       <json list>              Core's clean hydraulic state for each spec: aquascope.simulation.hydraulic_run, called
+                                     exactly as run_scenario calls it (all pipes + pump flow, all junction pressures), and
+                                     Core's nominal() model once. run_scenario keeps only the 2 flow meters; nothing else differs.
 
 stdout: one JSON document. stderr: progress lines "STEP <name> <seconds>" (real durations) and Core's own logging.
 Remediation series are Core's simulate.run output for 48–96 h, rounded like Core's own /verify series (3 dp; tank 1 dp).
@@ -18,7 +21,7 @@ import time
 
 copy = os.path.abspath(sys.argv[1])
 cmd = sys.argv[2]
-spec_in = json.loads(open(sys.argv[3]).read() if sys.argv[2] == "batch" else sys.argv[3])
+spec_in = json.loads(open(sys.argv[3]).read() if sys.argv[2] in ("batch", "sim") else sys.argv[3])
 sys.path.insert(0, copy)
 T0 = time.perf_counter()
 
@@ -207,6 +210,25 @@ if cmd == "capabilities":  # what Core's ScenarioSpec accepts, read from Core it
         "mismatch_levels_used_in_benchmark": list(C.MISMATCH_LEVELS),
         "sim_duration_s": C.SIM_DURATION, "report_step_s": C.REPORT_STEP,
         "source": "aquascope.config + aquascope.simulation.valid_locations / severity_params / ScenarioSpec field limits"})))
+elif cmd == "sim":  # argv[3] = JSON list of {"key", "spec"}
+    from aquascope import simulation as S
+
+    def state(h):
+        return {"time_s": [int(x) for x in h["time"]],
+                "flow_L_s": {l: rnd(v, 3) for l, v in h["flow"].items()},
+                "pressure_m": {n: rnd(v, 3) for n, v in h["pressure"].items()}}
+
+    out = {"nominal": {**state(S.nominal()), "function": "aquascope.simulation.nominal()"}, "scenarios": {}}
+    for item in spec_in:
+        sp = S.resolve(ScenarioSpec(**item["spec"]))
+        params = severity_params(sp.event_class, sp.severity)
+        h = S.hydraulic_run(S.hydraulic_events(sp.event_class, sp.location, sp.start_time, params), sp.mismatch,
+                            mismatch_seed=sp.seed)
+        out["scenarios"][item["key"]] = {**state(h), "spec": sp.model_dump(),
+                                         "function": "aquascope.simulation.hydraulic_run(hydraulic_events(spec), "
+                                                     "spec.mismatch, mismatch_seed=spec.seed), as in run_scenario"}
+        t = step(f"sim {item['key']}", t)
+    sys.stdout.write(json.dumps(plain(out), allow_nan=False))
 elif cmd == "batch":  # argv[3] = JSON list of {"key", "spec"}; argv[4] = output dir; one "<key>.raw.json" per spec
     for item in spec_in:
         dest = os.path.join(sys.argv[4], item["key"] + ".raw.json")

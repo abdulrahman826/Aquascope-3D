@@ -20,11 +20,18 @@ const dirty = commit === "uncommitted" || (git("status --porcelain") ?? "x") !==
 const SAFE = /^(manifest\.core\.json|[a-z0-9][a-z0-9_-]{0,62}(\.json)?)$/;
 const PKG_DIR = path.resolve("packages");
 const LIB_DIR = path.resolve("library");
-const LIB_SAFE = /^(manifest\.json|scenarios\/[a-z0-9-]{1,80}\.json)$/;
-/** library/manifest.json + library/scenarios/*.json (Core-generated Scenario Library), served and emitted as-is. */
+const LIB_SAFE = /^(manifest\.json|(scenarios|sim)\/[a-z0-9-]{1,80}\.json)$/;
+/** library/manifest.json + library/scenarios/*.json (Core-generated Scenario Library) + library/sim/*.json (Core's
+ * full hydraulic state per scenario), served and emitted as-is. */
 const libraryFiles = () =>
   fs.existsSync(path.join(LIB_DIR, "manifest.json"))
-    ? ["manifest.json", ...fs.readdirSync(path.join(LIB_DIR, "scenarios")).map((f) => `scenarios/${f}`)]
+    ? [
+        "manifest.json",
+        ...fs.readdirSync(path.join(LIB_DIR, "scenarios")).map((f) => `scenarios/${f}`),
+        ...(fs.existsSync(path.join(LIB_DIR, "sim"))
+          ? fs.readdirSync(path.join(LIB_DIR, "sim")).map((f) => `sim/${f}`)
+          : []),
+      ]
         .filter((f) => LIB_SAFE.test(f))
         .map((f) => ({ rel: f, abs: path.join(LIB_DIR, f) }))
     : [];

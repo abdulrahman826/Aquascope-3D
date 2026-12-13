@@ -8,7 +8,7 @@ import { useSettings, type Profile } from "../settings/Settings";
 import { CameraRig, fogRange } from "./camera";
 import { computeLayout, type Layout, type Vec3 } from "./layout";
 import { Leak } from "./leak";
-import { orient, Pipes, waterState, type FlowMap, type PipeVisual } from "./pipes";
+import { orient, Pipes, waterState, type FlowMap, type PipeVisual, type SceneView } from "./pipes";
 import { ARCHETYPES, ASSET_URLS, type ArchetypeProps } from "./registry";
 import { CLOSED_LINK, COLORS } from "./palette";
 
@@ -36,6 +36,7 @@ export type SceneProps = {
   leaks?: { ref: ComponentRef; intensity: number }[];
   /** play the one-off camera intro (Command Centre) */
   intro?: boolean;
+  view?: SceneView;
 };
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -170,7 +171,7 @@ function PerfProbe({ layout }: { layout: Layout }) {
 }
 
 /** Lights, procedural environment (no external HDR), fog and ground. */
-function Atmosphere({ extent, profile }: { extent: number; profile: Profile }) {
+function Atmosphere({ extent, profile, view }: { extent: number; profile: Profile; view: SceneView }) {
   const { gl, scene, invalidate } = useThree();
   useEffect(() => {
     if (!profile.env) return;
@@ -185,7 +186,7 @@ function Atmosphere({ extent, profile }: { extent: number; profile: Profile }) {
       pm.dispose();
     };
   }, [gl, scene, profile.env, invalidate]);
-  const [near, far] = fogRange(extent);
+  const [near, far] = view === "schematic" ? [extent * 40, extent * 80] : fogRange(extent);
   return (
     <>
       <color attach="background" args={["#0a0f14"]} />
@@ -320,8 +321,9 @@ export function NetworkScene(p: SceneProps) {
       data-animating={animate ? "yes" : "no"}
       data-moving-pipes={[...visual.values()].filter((v) => v.speed !== 0).length}
       data-leaks={p.leaks?.length ?? 0}
+      data-view={p.view ?? "infrastructure"}
     >
-      <Atmosphere extent={layout.extent} profile={profile} />
+      <Atmosphere extent={layout.extent} profile={profile} view={p.view ?? "infrastructure"} />
       <CameraRig
         extent={layout.extent}
         resetToken={p.resetToken}
@@ -329,9 +331,16 @@ export function NetworkScene(p: SceneProps) {
         intro={p.intro ?? false}
         motion={motion}
         onIntroDone={() => setIntroDone(true)}
+        plan={p.view === "schematic"}
       />
       <PerfProbe layout={layout} />
-      <Pipes network={p.network} layout={layout} visual={visual} motion={motion} />
+      <Pipes
+        network={p.network}
+        layout={layout}
+        visual={visual}
+        motion={motion}
+        view={p.view ?? "infrastructure"}
+      />
 
       {p.network.links.map((l) => {
         const g = layout.links.get(l.ref)!;

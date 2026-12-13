@@ -23,6 +23,11 @@ export const homePose = (e: number, k = 1) => ({
   pos: new THREE.Vector3(e * 0.5, e * 2.35, e * 2.05).multiplyScalar(k),
   target: new THREE.Vector3(0, 0, 0),
 });
+/** plan view for the schematic: from above, slightly tilted so orbiting stays natural */
+export const planPose = (e: number, k = 1) => ({
+  pos: new THREE.Vector3(0, e * 3.0 * k, e * 0.45 * k),
+  target: new THREE.Vector3(0, 0, 0),
+});
 export const fogRange = (e: number): [number, number] => [e * 2.4, e * 6];
 
 /** Orbit controls plus short eased camera moves: a one-off intro (once per browser session, skipped by any input),
@@ -35,7 +40,9 @@ export function CameraRig({
   intro,
   motion,
   onIntroDone,
+  plan = false,
 }: {
+  plan?: boolean;
   extent: number;
   resetToken: number;
   focus: Vec3 | null;
@@ -94,6 +101,18 @@ export function CameraRig({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on reset / extent change only
   }, [resetToken, extent]);
+
+  // switching to / from the schematic plan view
+  const firstPlan = useRef(true);
+  useEffect(() => {
+    if (firstPlan.current) {
+      firstPlan.current = false;
+      if (!plan) return;
+    }
+    const h = plan ? planPose(extent, k) : homePose(extent, k);
+    go(h.pos, h.target, 650);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the view changes
+  }, [plan]);
 
   // focus the selected component: keep the viewing direction, move the orbit target, come a little closer
   useEffect(() => {

@@ -1,4 +1,5 @@
 import type { ComponentRef, Network, OperatorIncident, Revealed } from "../domain/types";
+import type { SimState } from "../scenario/sim";
 import { Prov } from "../ui/Prov";
 import { clock, fmt, pct, refLabel, yesNo } from "../ui/format";
 
@@ -10,6 +11,11 @@ type Props = {
   onSelect: (r: ComponentRef | null) => void;
   timeIndex: number;
   revealed: Revealed | null;
+  /** Core's simulated state the 3D view is showing (normal network or this scenario); values labelled simulated */
+  sim?: { label: string; state: SimState } | null;
+  /** pipes Core accepts a leak on; with onIntroduceLeak shows the action for those pipes */
+  leakPipes?: string[];
+  onIntroduceLeak?: (r: ComponentRef) => void;
 };
 
 function Row({ k, v, vis }: { k: string; v: string; vis?: string }) {
@@ -21,7 +27,17 @@ function Row({ k, v, vis }: { k: string; v: string; vis?: string }) {
   );
 }
 
-export function Inspector({ network: net, incident, selected, onSelect, timeIndex, revealed }: Props) {
+export function Inspector({
+  network: net,
+  incident,
+  selected,
+  onSelect,
+  timeIndex,
+  revealed,
+  sim,
+  leakPipes,
+  onIntroduceLeak,
+}: Props) {
   const node = net.nodes.find((n) => n.ref === selected);
   const link = net.links.find((l) => l.ref === selected);
   const t = incident?.time_s[timeIndex] ?? 0;
@@ -33,6 +49,8 @@ export function Inspector({ network: net, incident, selected, onSelect, timeInde
     selected && incident ? incident.diagnosis.hypotheses.filter((h) => h.locations.includes(selected)) : [];
   const hidden = selected && revealed ? revealed.hiddenPressure.get(selected) : undefined;
   const all = [...net.nodes, ...net.links];
+  const simF = selected ? sim?.state.flow.get(selected)?.[timeIndex] : undefined;
+  const simP = selected ? sim?.state.pressure.get(selected)?.[timeIndex] : undefined;
 
   return (
     <section className="panel inspector" aria-label="Component inspector">
@@ -102,8 +120,45 @@ export function Inspector({ network: net, incident, selected, onSelect, timeInde
             k="Diameter"
             v={link.diameter_mm === null ? "not provided (pump)" : fmt(link.diameter_mm, "mm", 0)}
           />
-          <Row k="Flow meter" v={yesNo(link.flowSensor)} />
+          <Row k="Material, roughness" v="not in Core's network data" />
+          <Row k="Flow meter" v={link.flowSensor ? "yes" : "no: Core has no measured flow for this pipe"} />
           <Prov p={link.prov} />
+          {onIntroduceLeak && link.type === "pipe" && (
+            <div className="inspector-action">
+              {leakPipes?.includes(link.id) ? (
+                <button
+                  type="button"
+                  className="primary"
+                  onClick={() => onIntroduceLeak(link.ref)}
+                  data-testid="introduce-leak-open"
+                >
+                  Introduce leak…
+                </button>
+              ) : (
+                <p className="foot">
+                  Core does not accept a leak on this pipe
+                  {link.id === "110" ? " (the tank riser)" : ""}.
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+      {sim && (simF !== undefined || simP !== undefined) && (
+        <div className="block simulated" data-visibility={sim.state.kind} data-testid="inspector-sim">
+          <h4>
+            Core simulation · {sim.label} · {clock(t)}
+          </h4>
+          {simF !== undefined && link && (
+            <Row
+              vis={sim.state.kind}
+              k="Flow (simulated)"
+              v={`${fmt(simF, "L/s")} ${Math.abs(simF) < 0.05 ? "(still)" : simF > 0 ? `→ towards ${refLabel(link.to)}` : `→ towards ${refLabel(link.from)}`}`}
+            />
+          )}
+          {simP !== undefined && <Row vis={sim.state.kind} k="Pressure (simulated)" v={fmt(simP, "m")} />}
+          <Prov p={sim.state.prov} />
+          <p className="foot">Simulated by Core, not a sensor reading.</p>
         </div>
       )}
       {(obsP || obsF) && (

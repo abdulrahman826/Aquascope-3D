@@ -6,6 +6,9 @@ import type { Layout, LinkGeom } from "./layout";
 
 /** Flow as given by Core, L/s, positive = from → to (EPANET convention). Absent = Core gives no flow for this pipe. */
 export type FlowMap = Map<ComponentRef, number | null>;
+/** infrastructure: steel pipes with water visible through the wall; schematic: opaque, plan view, no fog;
+ * xray: walls nearly clear so the water inside is the subject */
+export type SceneView = "infrastructure" | "schematic" | "xray";
 /** below this |flow| (L/s) the water is drawn still: negligible flow */
 export const NEGLIGIBLE_L_S = 0.05;
 
@@ -42,6 +45,7 @@ const WATER_VERT = /* glsl */ `
   }`;
 const WATER_FRAG = /* glsl */ `
   uniform float uTime;
+  uniform float uXray;
   varying vec2 vUv;
   varying float vFlow;
   varying float vState;
@@ -49,27 +53,47 @@ const WATER_FRAG = /* glsl */ `
   varying vec3 vN;
   varying vec3 vV;
   #include <fog_pars_fragment>
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   void main() {
     float facing = abs(dot(normalize(vN), normalize(vV)));
     float fres = pow(1.0 - facing, 2.0);
-    vec3 col = mix(vec3(0.05, 0.16, 0.25), vec3(0.17, 0.38, 0.52), 0.3 + 0.5 * facing);
-    col += vec3(0.10, 0.16, 0.20) * fres;
-    if (vState > 0.5 && vState < 1.5 && abs(vFlow) > 0.0) {
-      float along = vUv.y * vLen;
-      float wob = 0.35 * sin(vUv.x * 18.85 + along * 0.9);
-      float ph = along * 1.7 - uTime * vFlow * 3.2 + wob;
-      float s = smoothstep(0.72, 1.0, 0.5 + 0.5 * sin(ph)) * (0.55 + 0.45 * sin(vUv.x * 6.283 * 2.0 + along));
-      col += vec3(0.30, 0.48, 0.58) * s * clamp(abs(vFlow) * 1.4, 0.25, 1.0) * 0.55;
+    // deeper water at the centre of the bore, lighter towards the wall
+    vec3 col = mix(vec3(0.03, 0.12, 0.20), vec3(0.16, 0.39, 0.54), 0.25 + 0.55 * facing);
+    float moving = (vState > 0.5 && vState < 1.5 && abs(vFlow) > 0.0) ? 1.0 : 0.0;
+    float along = vUv.y * vLen;
+    float ang = vUv.x * 6.2832;
+    // everything below is advected with Core's flow: coordinate moves at a speed set by the data, sign = direction
+    float adv = along - uTime * vFlow * 3.2 * moving;
+    if (vState < 1.5) {
+      // surface ripples: two crossing wave trains, slow and low-contrast
+      float rip = sin(adv * 2.3 + sin(ang * 3.0 + adv * 0.7) * 0.8) * sin(adv * 0.9 - ang * 2.0);
+      col += vec3(0.05, 0.09, 0.12) * rip;
+      // flow streaks
+      float ph = adv * 1.7 + 0.35 * sin(ang * 3.0 + along * 0.9);
+      float s = smoothstep(0.75, 1.0, 0.5 + 0.5 * sin(ph)) * (0.55 + 0.45 * sin(ang * 2.0 + along));
+      col += vec3(0.28, 0.46, 0.56) * s * clamp(abs(vFlow) * 1.4, 0.25, 1.0) * 0.45 * moving;
+      // suspended particles: sparse specks in cells that travel with the water
+      vec2 g = vec2(ang * 1.6, adv * 2.4);
+      vec2 cell = floor(g), f = fract(g);
+      vec2 c = 0.2 + 0.6 * vec2(hash(cell + 3.1), hash(cell + 7.7));
+      float speck = step(0.74, hash(cell)) * smoothstep(0.16, 0.0, length((f - c) * vec2(1.0, 1.7)));
+      col += vec3(0.52, 0.68, 0.78) * speck * (0.25 + 0.5 * moving);
     }
+    // narrow highlight where the bore faces the viewer, plus a soft rim
+    col += vec3(0.22, 0.32, 0.40) * pow(facing, 28.0) * 0.4 + vec3(0.10, 0.16, 0.20) * fres;
     if (vState > 1.5) col *= 0.35;
-    if (vState < 0.5) col = mix(col, vec3(0.13, 0.17, 0.21), 0.5);
+    if (vState < 0.5) col = mix(col, vec3(0.13, 0.17, 0.21), 0.55);
+    col *= 1.0 + 0.55 * uXray;
     gl_FragColor = vec4(col, 1.0);
     #include <fog_fragment>
   }`;
 
 export function makeWaterMaterial() {
   return new THREE.ShaderMaterial({
-    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 } }]),
+    uniforms: THREE.UniformsUtils.merge([
+      THREE.UniformsLib.fog,
+      { uTime: { value: 0 }, uXray: { value: 0 } },
+    ]),
     vertexShader: WATER_VERT,
     fragmentShader: WATER_FRAG,
     fog: true,
@@ -86,14 +110,19 @@ function makeShellMaterial() {
     transparent: true,
     depthWrite: false,
   });
+  // wall opacity at the centre / rim of the silhouette; changed per view (schematic opaque, X-ray see-through)
+  const shellAlpha = { uA0: { value: 0.18 }, uA1: { value: 0.97 } };
   m.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace(
-      "#include <opaque_fragment>",
-      `diffuseColor.a = mix(0.18, 0.97, pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 1.5));
+    Object.assign(s.uniforms, shellAlpha);
+    s.fragmentShader = s.fragmentShader
+      .replace("void main() {", "uniform float uA0;\nuniform float uA1;\nvoid main() {")
+      .replace(
+        "#include <opaque_fragment>",
+        `diffuseColor.a = mix(uA0, uA1, pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 1.5));
        #include <opaque_fragment>`,
-    );
+      );
   };
-  return m;
+  return Object.assign(m, { shellAlpha });
 }
 
 export type PipeVisual = {
@@ -126,11 +155,13 @@ export function Pipes({
   layout,
   visual,
   motion,
+  view = "infrastructure",
 }: {
   network: Network;
   layout: Layout;
   visual: Map<ComponentRef, PipeVisual>;
   motion: boolean;
+  view?: SceneView;
 }) {
   const links = network.links;
   const nodeType = useMemo(() => new Map(network.nodes.map((n) => [n.ref, n.type])), [network]);
@@ -211,6 +242,16 @@ export function Pipes({
     shell.current!.instanceColor!.needsUpdate = true;
     attrs.flow.needsUpdate = attrs.state.needsUpdate = true;
   }, [links, visual, attrs]);
+
+  useLayoutEffect(() => {
+    const [a0, a1] = view === "schematic" ? [1, 1] : view === "xray" ? [0.04, 0.42] : [0.18, 0.97];
+    mats.shell.shellAlpha.uA0.value = a0;
+    mats.shell.shellAlpha.uA1.value = a1;
+    mats.shell.transparent = view !== "schematic";
+    mats.shell.depthWrite = view === "schematic";
+    mats.shell.needsUpdate = true;
+    mats.water.uniforms.uXray!.value = view === "xray" ? 1 : 0;
+  }, [view, mats]);
 
   useFrame((_, dt) => {
     if (motion) mats.water.uniforms.uTime!.value += Math.min(dt, 0.1);

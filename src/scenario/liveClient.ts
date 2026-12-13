@@ -60,11 +60,23 @@ async function waitJob(
   }
 }
 
-export type LiveSpec = { event_class: string; location: string | null; severity: number; mismatch: number };
+export type LiveSpec = {
+  event_class: string;
+  location: string | null;
+  severity: number;
+  mismatch: number;
+  /** seconds; a multiple of Core's report step within Core's range. Absent = Core chooses from the seed. */
+  start_time?: number;
+};
 
+/** Runs one scenario on the local Core copy. `sim` is the same run's full hydraulic state, or null if the proxy
+ * returned none (older proxy): the caller then shows flow-meter data only. */
 export async function liveRun(spec: LiveSpec, health: LiveHealth, onStatus: (s: JobStatus) => void) {
   const id = await post("live/run", { ...spec, location: spec.location ?? undefined });
-  return waitJob(id, onStatus, health.timeout_s);
+  const done = await waitJob(id, onStatus, health.timeout_s);
+  const r = await fetch(`live/job/${id}/sim`, { cache: "no-store" }).catch(() => null);
+  const sim = r?.ok ? new Uint8Array(await r.arrayBuffer()) : null;
+  return { ...done, sim };
 }
 
 /** Runs Core's remediation simulation for one approved intervention, now. Output is schema-checked and normalised. */
