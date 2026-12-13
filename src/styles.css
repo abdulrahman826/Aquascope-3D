@@ -957,7 +957,9 @@ div.seg {
   border-color: var(--truth);
 }
 .viewport.small {
-  height: 340px;
+  height: min(560px, 62vh);
+  border-radius: 6px;
+  overflow: hidden;
   border: 1px solid var(--line);
   margin: 8px 0;
 }
@@ -1315,5 +1317,74 @@ html[data-motion="off"] *::after {
 @keyframes grow {
   from {
     transform: scaleX(0);
+  }
+}
+.inline-check {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  margin-left: 12px;
+  color: var(--muted);
+}
+details.legend > summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+details.legend:not([open]) {
+  width: auto;
+}
+/* Narrow screens (tablet portrait, phone): stack the 3D view, the panels and the timeline; the page scrolls */
+@media (max-width: 900px) {
+  .app {
+    height: auto;
+    min-height: 100%;
+  }
+  .topbar {
+    gap: 8px;
+  }
+  .nav {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+  }
+  .nav a {
+    white-space: nowrap;
+  }
+  .brand small,
+  .build {
+    display: none;
+  }
+  .workstation,
+  .workstation.wide-side,
+  .command {
+    display: flex;
+    flex-direction: column;
+  }
+  .workstation > .viewport,
+  .command > .viewport {
+    height: 62vh;
+    min-height: 320px;
+    flex: none;
+  }
+  .workstation > .side,
+  .command > .side {
+    overflow: visible;
+  }
+  .legend {
+    max-width: calc(100% - 16px);
+  }
+  details.legend:not([open]) {
+    max-width: none;
+  }
+  .scenario-bar {
+    flex-wrap: wrap;
+  }
+  .ds-pop {
+    width: min(340px, calc(100vw - 24px));
   }
 }

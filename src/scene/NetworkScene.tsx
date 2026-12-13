@@ -91,6 +91,30 @@ function PerfProbe({ layout }: { layout: Layout }) {
           textures: gl.info.memory.textures,
           programs: gl.info.programs?.length ?? null,
           pixelRatio: gl.getPixelRatio(),
+          frame: gl.info.render.frame,
+        };
+      },
+      /** passive: rAF interval statistics for `ms` while the app's own loop runs (no extra renders) */
+      async fps(ms = 5000) {
+        const d: number[] = [];
+        let last = performance.now();
+        const end = last + ms;
+        while (performance.now() < end) {
+          await new Promise((r) => requestAnimationFrame(r));
+          const now = performance.now();
+          d.push(now - last);
+          last = now;
+        }
+        d.sort((a, b) => a - b);
+        const avg = d.reduce((s, x) => s + x, 0) / d.length;
+        const worst = d.slice(Math.floor(d.length * 0.99));
+        return {
+          frames: d.length,
+          avgFps: 1000 / avg,
+          low1Fps: 1000 / (worst.reduce((s, x) => s + x, 0) / worst.length),
+          p95Ms: d[Math.floor(d.length * 0.95)],
+          maxMs: d[d.length - 1],
+          renders: gl.info.render.frame,
         };
       },
       /** real-time run: orbit for `ms`, one render per animation frame; returns rAF interval statistics */
@@ -174,8 +198,8 @@ function Atmosphere({ extent, profile }: { extent: number; profile: Profile }) {
       />
       <directionalLight position={[-extent, extent * 0.4, -extent]} intensity={0.45} color="#7ea6c8" />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.34, 0]}>
-        <circleGeometry args={[extent * 3.2, 64]} />
-        <meshStandardMaterial color="#0f151b" roughness={0.95} metalness={0} />
+        <circleGeometry args={[extent * 8, 64]} />
+        <meshStandardMaterial color="#0d1319" roughness={0.95} metalness={0} />
       </mesh>
       <gridHelper args={[extent * 3, 30, "#1e2934", "#151d26"]} position={[0, -0.32, 0]} />
       {profile.contactShadow > 0 && (

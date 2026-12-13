@@ -22,6 +22,8 @@ export function Workstation({ incident, markers, revealed, side, sceneBanner, in
   const [timeIndex, setTimeIndex] = useState(incident.time_s.length - 1);
   const [labels, setLabels] = useState(true);
   const [reset, setReset] = useState(0);
+  // initial state only: collapsed on narrow screens, where it would cover the network
+  const [legendOpen] = useState(() => !window.matchMedia("(max-width: 900px)").matches);
 
   const sensorTint = useMemo(() => {
     const m = new Map<ComponentRef, string>();
@@ -85,7 +87,8 @@ export function Workstation({ incident, markers, revealed, side, sceneBanner, in
             <input type="checkbox" checked={labels} onChange={(e) => setLabels(e.target.checked)} /> Labels
           </label>
         </div>
-        <div className="legend" aria-label="Legend">
+        <details className="legend" aria-label="Legend" open={legendOpen}>
+          <summary>Legend</summary>
           <div>
             <b>Schematic layout, not to scale.</b> Height = elevation × {LAYOUT.elevationScale}; pipe
             thickness grows with diameter (visual only). Water moves only in the {flow.size} pipes with a flow
@@ -119,7 +122,7 @@ export function Workstation({ incident, markers, revealed, side, sceneBanner, in
               </span>
             )}
           </div>
-        </div>
+        </details>
       </div>
       <aside className="side">
         {side}

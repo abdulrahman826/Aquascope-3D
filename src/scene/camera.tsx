@@ -18,8 +18,9 @@ type Tween = {
   fog?: [number, number, number, number];
 };
 
-export const homePose = (e: number) => ({
-  pos: new THREE.Vector3(e * 0.5, e * 2.35, e * 2.05),
+/** home framing; `k` > 1 backs off on tall (portrait) viewports so the whole network stays in view */
+export const homePose = (e: number, k = 1) => ({
+  pos: new THREE.Vector3(e * 0.5, e * 2.35, e * 2.05).multiplyScalar(k),
   target: new THREE.Vector3(0, 0, 0),
 });
 export const fogRange = (e: number): [number, number] => [e * 2.4, e * 6];
@@ -44,6 +45,8 @@ export function CameraRig({
 }) {
   const ctl = useRef<OrbitControlsImpl>(null);
   const { camera, invalidate, scene } = useThree();
+  const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height));
+  const k = Math.max(1, 0.95 / aspect);
   const tw = useRef<Tween | null>(null);
 
   const go = (pos: THREE.Vector3, target: THREE.Vector3, dur: number, fog?: Tween["fog"]) => {
@@ -71,7 +74,7 @@ export function CameraRig({
   // first placement, intro, reset
   const first = useRef(true);
   useEffect(() => {
-    const h = homePose(extent);
+    const h = homePose(extent, k);
     const playIntro = first.current && intro && motion && !sessionStorage.getItem(INTRO_KEY);
     first.current = false;
     if (playIntro) {

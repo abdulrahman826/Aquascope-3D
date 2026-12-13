@@ -88,8 +88,14 @@ export function Leak({
       <points position={at} geometry={geo} material={mat} renderOrder={3} />
       {/* wet ground patch under the leak */}
       <mesh position={[at[0], ground + 0.02, at[2]]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[0.7 + 1.8 * intensity, 32]} />
-        <meshStandardMaterial color="#16303f" transparent opacity={0.6} roughness={0.15} depthWrite={false} />
+        <circleGeometry args={[0.5 + 1.1 * intensity, 32]} />
+        <meshStandardMaterial
+          color="#173240"
+          transparent
+          opacity={0.45}
+          roughness={0.15}
+          depthWrite={false}
+        />
       </mesh>
     </group>
   );

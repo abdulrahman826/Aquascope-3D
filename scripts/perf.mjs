@@ -8,6 +8,7 @@ import { writeFileSync, mkdirSync } from "node:fs";
 const gpu = process.argv[2] ?? "high";
 const label = process.argv[3] ?? "run";
 const quality = process.argv[4]; // optional quality profile to set before measuring
+const motion = process.argv[5]; // optional: "off" to measure without animation
 const browser = await chromium.launch({
   channel: "chrome",
   headless: false,
@@ -20,6 +21,7 @@ const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
 const errors = [];
 page.on("pageerror", (e) => errors.push(String(e)));
 page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+if (motion) await page.addInitScript((m) => localStorage.setItem("aquascope3d.motion", m), motion);
 if (quality) await page.addInitScript((q) => localStorage.setItem("aquascope3d.quality", q), quality);
 await page.addInitScript(() => localStorage.setItem("aquascope3d.onboarded.v1", "1"));
 
@@ -30,7 +32,7 @@ await probe();
 await page.waitForLoadState("networkidle");
 const loadMs = Date.now() - t0;
 await page.waitForTimeout(1500);
-const out = { gpu, label, quality: quality ?? "default", loadMs };
+const out = { gpu, label, quality: quality ?? "default", motion: motion ?? "system", loadMs };
 out.renderer = await page.evaluate(() => window.__AQ3D_PERF__.renderer);
 out.idle = await page.evaluate(async () => {
   // demand rendering: count frames actually rendered by three while nothing changes
@@ -55,7 +57,13 @@ const keys = [
   "normal-net-none-86",
 ];
 const tNav = [];
-for (let round = 0; round < 3; round++) {
+const heap = async () =>
+  page.evaluate(() => {
+    window.gc?.();
+    return performance.memory?.usedJSHeapSize / 1048576;
+  });
+out.rounds = [];
+for (let round = 0; round < Number(process.env.ROUNDS ?? 3); round++) {
   for (const k of keys) {
     const s = Date.now();
     await page.goto("http://localhost:4173/#/lab");
@@ -66,6 +74,8 @@ for (let round = 0; round < 3; round++) {
     await probe();
     tNav.push(Date.now() - s);
   }
+  await page.waitForTimeout(800);
+  out.rounds.push({ heapMB: await heap(), info: await page.evaluate(() => window.__AQ3D_PERF__.info()) });
 }
 await page.waitForTimeout(1000);
 out.navigation = {
@@ -78,6 +88,24 @@ out.scenario = await page.evaluate(async () => ({
   run: await window.__AQ3D_PERF__.run(6000),
   info: window.__AQ3D_PERF__.info(),
 }));
+// animated scene: water moving (flow meters) and a leak (truth shown), the app's own render loop
+await page.goto("http://localhost:4173/#/lab");
+await page.getByRole("button", { name: "Load abrupt-leak-22-medium", exact: true }).click();
+await page.goto("http://localhost:4173/#/command");
+await probe();
+await page.getByLabel(/Show the injected fault/).check();
+await page.waitForTimeout(800);
+out.animated = await page.evaluate(async () => {
+  const p = window.__AQ3D_PERF__;
+  const f0 = p.info().frame;
+  const fps = await p.fps(6000);
+  return {
+    animating: document.querySelector("[data-testid=network-canvas]").dataset.animating,
+    fps,
+    renderedFrames: p.info().frame - f0,
+    info: p.info(),
+  };
+});
 out.errors = errors;
 mkdirSync("docs/perf", { recursive: true });
 writeFileSync(`docs/perf/${label}-${gpu}.json`, JSON.stringify(out, null, 2));

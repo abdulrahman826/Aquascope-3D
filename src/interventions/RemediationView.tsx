@@ -63,6 +63,7 @@ export function RemediationView({
   const [i, setI] = useState(s.time_h.length - 1);
   const [sel, setSel] = useState<ComponentRef | null>(null);
   const [hov, setHov] = useState<ComponentRef | null>(null);
+  const [labels, setLabels] = useState(false);
   const cur = which === "with" || !none?.series ? s : none.series;
   const { linkColor, nodeColor, pMax, fMax, flow, leaks } = useMemo(() => {
     const pAll = [...s.pressure.values(), ...(none?.series ? none.series.pressure.values() : [])].flat();
@@ -117,6 +118,9 @@ export function RemediationView({
           Without (no action)
         </button>
       </div>
+      <label className="inline-check">
+        <input type="checkbox" checked={labels} onChange={(e) => setLabels(e.target.checked)} /> Labels
+      </label>
       <div className="viewport small">
         <NetworkScene
           network={network}
@@ -126,7 +130,7 @@ export function RemediationView({
           onHover={setHov}
           sensorTint={new Map()}
           markers={[]}
-          showLabels
+          showLabels={labels}
           resetToken={0}
           linkColor={linkColor}
           nodeColor={nodeColor}

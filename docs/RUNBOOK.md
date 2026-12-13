@@ -42,6 +42,20 @@ Six GLBs (junction, reservoir, tank, pump, pressure sensor, flow meter; about 19
 has a "Tint" material the app recolours from data and a neutral "Trim" material; no textures, no emission. If a GLB is
 missing or fails to load, the placeholder from `src/scene/placeholders.tsx` is drawn instead.
 
+## Measure performance and capture screenshots (real Chrome, real GPU)
+
+With `npm run preview` running:
+
+```
+node scripts/perf.mjs high after-balanced balanced
+node scripts/perf.mjs low after-low low
+node scripts/screens.mjs
+```
+
+`high` / `low` pin Chrome to the discrete or integrated GPU; the JSON (renderer string, FPS, frame times, draw
+calls, GPU objects per round) goes to `docs/perf/`. `ROUNDS=10` lengthens the scenario-navigation soak. Screenshots go
+to `docs/screenshots/`. Results and their limits: `docs/VISUAL_REPORT.md`.
+
 ## Tests
 
 ```

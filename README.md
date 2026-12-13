@@ -14,7 +14,8 @@ Judge workstation for AquaScope Core on EPANET Net1 (all values simulated by Cor
 - **Operator Exercise** (`#/exercise`): verify a recorded package, investigate, lock a decision, facilitator reveal,
   Trust Receipt.
 
-Scenario Library: `docs/SCENARIO_LIBRARY.md`. Design: `docs/DESIGN_SYSTEM.md`.
+Scenario Library: `docs/SCENARIO_LIBRARY.md`. Design: `docs/DESIGN_SYSTEM.md`. Visuals and performance:
+`docs/VISUAL_REPORT.md`. Header **Display**: graphics quality (High / Balanced / Low) and animation (system / on / off).
 See `docs/BLUEPRINT.md` (development contract), `docs/PACKAGE_CONTRACT.md` and `docs/INTEGRATION_COMPATIBILITY.md`.
 
 ## Quick start

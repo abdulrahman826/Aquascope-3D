@@ -1,0 +1,151 @@
+{
+  "gpu": "low",
+  "label": "after-low",
+  "quality": "low",
+  "motion": "system",
+  "loadMs": 843,
+  "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000468B) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "idle": {
+    "before": 102,
+    "after": 111
+  },
+  "reference": {
+    "run": {
+      "frames": 362,
+      "avgFps": 60.28711321318825,
+      "low1Fps": 58.910161997774196,
+      "p50Ms": 16.69999999552965,
+      "p95Ms": 16.80000000447035,
+      "p99Ms": 16.900000005960464,
+      "maxMs": 17.099999994039536
+    },
+    "gpu": {
+      "frames": 240,
+      "medianMs": 0.3999999985098839,
+      "p95Ms": 0.6000000014901161,
+      "drawCalls": 60,
+      "triangles": 23272
+    },
+    "info": {
+      "drawCalls": 60,
+      "triangles": 23272,
+      "geometries": 24,
+      "textures": 1,
+      "programs": 6,
+      "pixelRatio": 1,
+      "frame": 713
+    }
+  },
+  "heapStartMB": 18.136446952819824,
+  "rounds": [
+    {
+      "heapMB": 23.129610061645508,
+      "info": {
+        "drawCalls": 60,
+        "triangles": 23272,
+        "geometries": 0,
+        "textures": 0,
+        "programs": 3,
+        "pixelRatio": 1,
+        "frame": 713
+      }
+    },
+    {
+      "heapMB": 33.15025997161865,
+      "info": {
+        "drawCalls": 60,
+        "triangles": 23272,
+        "geometries": 0,
+        "textures": 0,
+        "programs": 3,
+        "pixelRatio": 1,
+        "frame": 713
+      }
+    },
+    {
+      "heapMB": 24.270706176757812,
+      "info": {
+        "drawCalls": 60,
+        "triangles": 23272,
+        "geometries": 0,
+        "textures": 0,
+        "programs": 3,
+        "pixelRatio": 1,
+        "frame": 713
+      }
+    }
+  ],
+  "navigation": {
+    "count": 15,
+    "medianMs": 417,
+    "heapEndMB": 19.766742706298828,
+    "info": {
+      "drawCalls": 68,
+      "triangles": 28392,
+      "geometries": 32,
+      "textures": 1,
+      "programs": 7,
+      "pixelRatio": 1,
+      "frame": 54
+    }
+  },
+  "scenario": {
+    "run": {
+      "frames": 361,
+      "avgFps": 60.155638132994014,
+      "low1Fps": 57.306590254209446,
+      "p50Ms": 16.69999999552965,
+      "p95Ms": 17,
+      "p99Ms": 17.200000002980232,
+      "maxMs": 17.700000002980232
+    },
+    "info": {
+      "drawCalls": 68,
+      "triangles": 28392,
+      "geometries": 32,
+      "textures": 1,
+      "programs": 7,
+      "pixelRatio": 1,
+      "frame": 776
+    }
+  },
+  "animated": {
+    "animating": "yes",
+    "fps": {
+      "frames": 361,
+      "avgFps": 60.024608426693675,
+      "low1Fps": 57.388809167486485,
+      "p95Ms": 17,
+      "maxMs": 17.5,
+      "renders": 419
+    },
+    "renderedFrames": 361,
+    "info": {
+      "drawCalls": 73,
+      "triangles": 30344,
+      "geometries": 37,
+      "textures": 1,
+      "programs": 9,
+      "pixelRatio": 1,
+      "frame": 419
+    }
+  },
+  "errors": [
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+    "Failed to load resource: the server responded with a status of 502 (Bad Gateway)"
+  ]
+}
