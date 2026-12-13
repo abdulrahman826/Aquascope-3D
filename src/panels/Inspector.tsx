@@ -64,6 +64,18 @@ export function Inspector({ network: net, incident, selected, onSelect, timeInde
           <Row k="Elevation" v={fmt(node.elevation_m, "m", 2)} />
           <Row k="Schematic position" v={`x ${node.x}, y ${node.y} (schematic units, not to scale)`} />
           <Row k="Pressure sensor" v={yesNo(node.pressureSensor)} />
+          <div className="kv" data-testid="connections">
+            <span className="k">Connected to</span>
+            <span className="v">
+              {net.links
+                .filter((l) => l.from === node.ref || l.to === node.ref)
+                .map((l) => (
+                  <button key={l.ref} type="button" className="link-btn" onClick={() => onSelect(l.ref)}>
+                    {l.type} {l.id} → {refLabel(l.from === node.ref ? l.to : l.from)}
+                  </button>
+                ))}
+            </span>
+          </div>
           <Prov p={node.prov} />
         </div>
       )}
@@ -73,7 +85,18 @@ export function Inspector({ network: net, incident, selected, onSelect, timeInde
             {link.type} {link.id} <code className="ref">{link.ref}</code>
           </h3>
           <Row k="Type" v={link.type} />
-          <Row k="From → to" v={`${refLabel(link.from)} → ${refLabel(link.to)}`} />
+          <div className="kv" data-testid="connections">
+            <span className="k">From → to</span>
+            <span className="v">
+              <button type="button" className="link-btn" onClick={() => onSelect(link.from)}>
+                {refLabel(link.from)}
+              </button>{" "}
+              →{" "}
+              <button type="button" className="link-btn" onClick={() => onSelect(link.to)}>
+                {refLabel(link.to)}
+              </button>
+            </span>
+          </div>
           <Row k="Length" v={fmt(link.length_m, "m", 1)} />
           <Row
             k="Diameter"

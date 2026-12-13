@@ -235,7 +235,7 @@ export function NetworkScene(p: SceneProps) {
             {n.pressureSensor && <S tint={p.sensorTint.get(n.ref) ?? COLORS.observed} emphasis={e} />}
             {p.showLabels && ready && (
               <Label
-                at={[0, n.type === "tank" ? 3.4 : n.pressureSensor ? 2.0 : 0.9, 0]}
+                at={[0, n.type === "tank" ? 3.4 : n.pressureSensor ? 2.8 : 0.9, 0]}
                 text={`${n.type} ${n.id}`}
                 tone={n.pressureSensor ? "sensor" : undefined}
               />

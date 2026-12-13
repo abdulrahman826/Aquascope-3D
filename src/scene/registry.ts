@@ -7,6 +7,7 @@ import {
   ReservoirPlaceholder,
   TankPlaceholder,
 } from "./placeholders";
+import { glbArchetype } from "./glb";
 
 /** Asset registry: archetypes keyed by component KIND only (never by AquaScope IDs). Replacing a placeholder with a
  * Blender GLB (P5+) changes this table only; domain refs, layout and scene code stay as they are. */
@@ -14,21 +15,24 @@ export type ArchetypeKind = "junction" | "reservoir" | "tank" | "pump" | "pressu
 export type ArchetypeProps = { tint: string; emphasis: "none" | "hover" | "selected" };
 export type Archetype = {
   kind: ArchetypeKind;
-  source: "placeholder";
+  /** "blender": public/assets/<kind>.glb built by tools/blender/build_assets.py, placeholder as fallback */
+  source: "placeholder" | "blender";
   version: string;
   component: ComponentType<ArchetypeProps>;
 };
 
+const asset = (kind: ArchetypeKind, P: ComponentType<ArchetypeProps>): Archetype => ({
+  kind,
+  source: "blender",
+  version: "1",
+  component: glbArchetype(`${import.meta.env.BASE_URL}assets/${kind}.glb`, P),
+});
+
 export const ARCHETYPES: Record<ArchetypeKind, Archetype> = {
-  junction: { kind: "junction", source: "placeholder", version: "0", component: JunctionPlaceholder },
-  reservoir: { kind: "reservoir", source: "placeholder", version: "0", component: ReservoirPlaceholder },
-  tank: { kind: "tank", source: "placeholder", version: "0", component: TankPlaceholder },
-  pump: { kind: "pump", source: "placeholder", version: "0", component: PumpPlaceholder },
-  pressure_sensor: {
-    kind: "pressure_sensor",
-    source: "placeholder",
-    version: "0",
-    component: PressureSensorPlaceholder,
-  },
-  flow_meter: { kind: "flow_meter", source: "placeholder", version: "0", component: FlowMeterPlaceholder },
+  junction: asset("junction", JunctionPlaceholder),
+  reservoir: asset("reservoir", ReservoirPlaceholder),
+  tank: asset("tank", TankPlaceholder),
+  pump: asset("pump", PumpPlaceholder),
+  pressure_sensor: asset("pressure_sensor", PressureSensorPlaceholder),
+  flow_meter: asset("flow_meter", FlowMeterPlaceholder),
 };

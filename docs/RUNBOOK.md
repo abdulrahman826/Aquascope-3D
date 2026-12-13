@@ -32,6 +32,16 @@ Starts `scripts/live-server.mjs` on 127.0.0.1:8787; `npm run dev` and `npm run p
 it the app works offline from the library and the Live option is disabled. One job at a time; 240 s timeout
 (`AQUASCOPE_LIVE_TIMEOUT_MS`); requests are validated against Core's exported capabilities, results by the app.
 
+## Rebuild the 3D component models (Blender, headless)
+
+```
+& "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup -P tools/blender/build_assets.py -- public/assets
+```
+
+Six GLBs (junction, reservoir, tank, pump, pressure sensor, flow meter; about 190 KB, 300–1,650 triangles each). Each
+has a "Tint" material the app recolours from data and a neutral "Trim" material; no textures, no emission. If a GLB is
+missing or fails to load, the placeholder from `src/scene/placeholders.tsx` is drawn instead.
+
 ## Tests
 
 ```
