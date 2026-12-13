@@ -1,16 +1,13 @@
 import { useState } from "react";
-import { BUILT_PHASE, ROUTES, type RouteId } from "./route";
+import { FAULTS } from "../lab/faults";
+import { useScenario } from "../scenario/ScenarioContext";
+import { ROUTES, type RouteId } from "./route";
 
 export function Nav({ route }: { route: RouteId }) {
   return (
     <nav className="nav" aria-label="Experiences">
       {ROUTES.map((r) => (
-        <a
-          key={r.id}
-          href={`#/${r.id}`}
-          aria-current={r.id === route ? "page" : undefined}
-          className={r.phase > BUILT_PHASE ? "soon" : undefined}
-        >
+        <a key={r.id} href={`#/${r.id}`} aria-current={r.id === route ? "page" : undefined}>
           {r.label}
         </a>
       ))}
@@ -18,9 +15,10 @@ export function Nav({ route }: { route: RouteId }) {
   );
 }
 
-/** Persistent scenario context. Until a scenario exists (Fault Laboratory, phase 2) it says so plainly. */
+/** Persistent scenario context: which scenario is active, how it was produced, and a way to clear it. */
 export function ScenarioBar({ route, children }: { route: RouteId; children?: React.ReactNode }) {
   const label = ROUTES.find((r) => r.id === route)!.label;
+  const { active, execution, clear } = useScenario();
   return (
     <div className="scenario-bar" role="region" aria-label="Scenario">
       {route === "exercise" ? (
@@ -28,19 +26,35 @@ export function ScenarioBar({ route, children }: { route: RouteId; children?: Re
       ) : (
         <>
           <span className="sb-item">
-            <span className="k">Scenario</span> <b data-testid="scenario-id">none yet</b>
+            <span className="k">Scenario</span>{" "}
+            <b data-testid="scenario-id">
+              {active
+                ? `${FAULTS[active.spec.event_class]?.label ?? active.spec.event_class}${active.spec.location ? ` · ${active.spec.location}` : ""} (${active.key})`
+                : "none yet"}
+            </b>
           </span>
           <span className="sb-item">
-            <span className="k">Mode</span> <span className="muted">— (a scenario sets it)</span>
+            <span className="k">Mode</span>{" "}
+            <span data-testid="scenario-mode">
+              {execution?.kind === "library"
+                ? `pre-generated · Core ${active!.coreCommit.slice(0, 7)}`
+                : execution?.kind === "live"
+                  ? `live · local Core copy ${active!.coreCommit.slice(0, 7)}`
+                  : execution?.kind === "failed"
+                    ? "last run failed"
+                    : "—"}
+            </span>
           </span>
         </>
       )}
       <span className="sb-item">
         <span className="k">Stage</span> {label}
       </span>
-      <button type="button" disabled>
-        Restart
-      </button>
+      {route !== "exercise" && active && (
+        <button type="button" onClick={clear}>
+          Clear scenario
+        </button>
+      )}
     </div>
   );
 }
@@ -49,7 +63,7 @@ const ONBOARDED = "aquascope3d.onboarded.v1";
 const CARDS = [
   {
     h: "1 · Create a fault",
-    p: "Pick a pipe, the pump or a sensor in the 3D network and inject a fault that AquaScope Core supports there.",
+    p: "Choose a fault AquaScope Core supports and where it happens: a pipe, the pump, a junction or a pressure sensor.",
   },
   {
     h: "2 · Watch AquaScope investigate",
@@ -57,7 +71,7 @@ const CARDS = [
   },
   {
     h: "3 · Decide, then check",
-    p: "Approve or reject the intervention and see Core's simulation of the result. The Evidence Centre lets you check all seven submission claims case by case.",
+    p: "Approve or reject the intervention and see Core's simulation of the result. The Evidence Centre shows Core's published results, their limits and the individual test cases.",
   },
 ];
 
@@ -90,32 +104,5 @@ export function Onboarding({ storage = localStorage }: { storage?: Storage }) {
         </button>
       </div>
     </div>
-  );
-}
-
-const PLANNED: Partial<Record<RouteId, string>> = {
-  lab: "Choose a component in 3D, then one of the faults Core supports there, its severity, model mismatch, start time and seed. Runs live against the local Core copy, or picks the matching pre-generated scenario on the public site (labelled as such).",
-  investigation:
-    "Four stages from Core's real outputs: what happened (telemetry and residuals), what AquaScope thinks (diagnosis, confidence, abstention), what to measure, and what to do.",
-  interventions:
-    "Core's recommendation against no action and the alternatives, with Approve / Reject, then the before and after state from Core's remediation simulation, including real flow playback.",
-  evidence:
-    "The seven submission claims, each with its per-case table, independent recomputation, denominators and failures.",
-};
-
-export function NotBuilt({ route }: { route: RouteId }) {
-  const r = ROUTES.find((x) => x.id === route)!;
-  return (
-    <main className="screen" aria-label={r.label}>
-      <section className="panel narrow">
-        <h1>{r.label}</h1>
-        <p className="badge">Not built yet · phase {r.phase}</p>
-        <p>{PLANNED[route]}</p>
-        <p className="muted">
-          Nothing on this page is simulated or shown until it is built on AquaScope Core's real outputs.
-        </p>
-        <a href="#/command">Back to the Command Centre</a>
-      </section>
-    </main>
   );
 }

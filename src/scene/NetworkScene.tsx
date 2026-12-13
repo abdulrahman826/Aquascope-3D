@@ -6,7 +6,7 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import type { ComponentRef, Network } from "../domain/types";
 import { computeLayout, type Layout, type LinkGeom, type Vec3 } from "./layout";
 import { ARCHETYPES, type ArchetypeProps } from "./registry";
-import { COLORS } from "./palette";
+import { CLOSED_LINK, COLORS } from "./palette";
 
 export type Marker = { ref: ComponentRef; kind: "model" | "measure" | "truth"; label: string };
 export type SceneProps = {
@@ -20,6 +20,10 @@ export type SceneProps = {
   markers: Marker[];
   showLabels: boolean;
   resetToken: number;
+  /** remediation view: per-link / per-node colours from Core-simulated values; closed links drawn dark */
+  linkColor?: Map<ComponentRef, string>;
+  nodeColor?: Map<ComponentRef, string>;
+  closed?: Set<ComponentRef>;
 };
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -167,7 +171,14 @@ export function NetworkScene(p: SceneProps) {
         const g = layout.links.get(l.ref)!;
         const q = orient(g);
         const e = emph(l.ref, p.selected, p.hovered);
-        const color = e === "selected" ? COLORS.selected : e === "hover" ? COLORS.pipeHover : COLORS.pipe;
+        const color =
+          e === "selected"
+            ? COLORS.selected
+            : e === "hover"
+              ? COLORS.pipeHover
+              : p.closed?.has(l.ref)
+                ? CLOSED_LINK
+                : (p.linkColor?.get(l.ref) ?? COLORS.pipe);
         const Pump = ARCHETYPES.pump.component,
           Meter = ARCHETYPES.flow_meter.component;
         return (
@@ -216,7 +227,8 @@ export function NetworkScene(p: SceneProps) {
         const A = ARCHETYPES[n.type].component;
         const S = ARCHETYPES.pressure_sensor.component;
         const tint =
-          n.type === "junction" ? COLORS.junction : n.type === "tank" ? COLORS.tank : COLORS.reservoir;
+          p.nodeColor?.get(n.ref) ??
+          (n.type === "junction" ? COLORS.junction : n.type === "tank" ? COLORS.tank : COLORS.reservoir);
         return (
           <group key={n.ref} position={at} {...pick(n.ref)} userData={{ ref: n.ref }}>
             <A tint={tint} emphasis={e} />

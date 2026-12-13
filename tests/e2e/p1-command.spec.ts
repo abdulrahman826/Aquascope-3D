@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const REVEAL_NAMES = /truth|verification|counterfactuals|evaluation|link\.json|reveal/;
 
-test("first visit: three onboarding cards; 'Create a fault' leads to the Fault Laboratory, honestly not built yet", async ({
+test("first visit: three onboarding cards; 'Create a fault' leads to the Fault Laboratory", async ({
   page,
 }) => {
   await page.goto("/");
@@ -11,7 +11,7 @@ test("first visit: three onboarding cards; 'Create a fault' leads to the Fault L
   await expect(welcome).toContainText("No value is field data.");
   await welcome.getByRole("link", { name: "Create a fault" }).click();
   await expect(page).toHaveURL(/#\/lab$/);
-  await expect(page.getByRole("main", { name: "Fault Laboratory" })).toContainText("Not built yet · phase 2");
+  await expect(page.getByRole("main", { name: "Fault Laboratory" })).toContainText("Create a fault");
   await page.goto("/");
   await expect(page.getByRole("dialog", { name: "Welcome" })).toHaveCount(0); // shown once
 });
@@ -55,16 +55,15 @@ test("Command Centre: 3D twin is the hero, components inspectable, no scenario c
   expect(urls.filter((u) => REVEAL_NAMES.test(new URL(u).pathname))).toEqual([]);
 });
 
-test("every not-yet-built experience says so and shows nothing simulated", async ({ page }) => {
-  for (const [id, name, phase] of [
-    ["lab", "Fault Laboratory", 2],
-    ["investigation", "Investigation", 3],
-    ["interventions", "Interventions", 4],
-    ["evidence", "Evidence Centre", 5],
-  ] as const) {
-    await page.goto(`/#/${id}`);
+test("without a scenario, the scenario pages say so and offer the Fault Laboratory; nothing is simulated", async ({
+  page,
+}) => {
+  for (const name of ["Investigation", "Interventions"]) {
+    await page.goto(`/#/${name.toLowerCase()}`);
     const main = page.getByRole("main", { name });
-    await expect(main).toContainText(`Not built yet · phase ${phase}`);
+    await expect(main.getByTestId("no-scenario")).toBeVisible();
+    await expect(main.getByRole("link", { name: "Create a fault" })).toHaveAttribute("href", "#/lab");
     await expect(main.locator("canvas")).toHaveCount(0);
   }
+  await expect(page.getByText(/Not built yet/)).toHaveCount(0);
 });

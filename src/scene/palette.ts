@@ -41,3 +41,13 @@ export function residualColor(r: number | null, range = 6): string {
   const c = t < 0 ? mix(grey, low, -t) : mix(grey, high, t);
   return `rgb(${c.join(",")})`;
 }
+
+/** Neutral sequential scale for Core-simulated magnitudes (pressure, |flow|) in the remediation view. No hue meaning. */
+export function magnitudeColor(t: number | null): string {
+  if (t === null || !Number.isFinite(t)) return "#555f69";
+  const k = Math.max(0, Math.min(1, t));
+  const a = [58, 70, 82],
+    b = [222, 234, 245];
+  return `rgb(${a.map((x, i) => Math.round(x + (b[i]! - x) * k)).join(",")})`;
+}
+export const CLOSED_LINK = "#20262c";

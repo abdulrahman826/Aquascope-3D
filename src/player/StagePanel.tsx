@@ -153,7 +153,16 @@ export function StagePanel(p: Props) {
           <Prov p={iv.prov} />
         </>
       )}
-      {p.stage === "measurement" && (
+      {p.stage === "measurement" && m === null && (
+        <>
+          <h2>Simulated measurement</h2>
+          <p data-testid="no-measurement">
+            No measurement was taken: Core's investigation recommended no gauge for this scenario (
+            {iv.explanation || "no explanation given"}).
+          </p>
+        </>
+      )}
+      {p.stage === "measurement" && m !== null && (
         <>
           <h2>Simulated measurement</h2>
           <div className="block observed" data-visibility="observed">

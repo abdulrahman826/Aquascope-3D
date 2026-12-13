@@ -34,7 +34,7 @@ describe("measurement warning (synthetic fixture with Core's warning)", () => {
     const r = await verifyOperatorFiles(fx.files, fx.registry, "incident-b");
     expect(r.ok, r.ok ? "" : r.error).toBe(true);
     if (!r.ok) return;
-    const m = r.value.incident.measurement;
+    const m = r.value.incident.measurement!;
     expect(m.warning).toBe(CORE_WARNING);
     expect(m.consistent).toBe(false);
     expect(Math.min(...m.zScores.map(Math.abs))).toBeGreaterThan(3);
@@ -55,7 +55,7 @@ describe("measurement warning (synthetic fixture with Core's warning)", () => {
     expect(block, "warning alert block missing").not.toBeNull();
     expect(block![1]).toBe(`<b>Warning:</b> ${CORE_WARNING}`);
     expect(html).not.toContain("Core issued no warning");
-    expect(html).toContain(r.value.incident.measurement.note);
+    expect(html).toContain(r.value.incident.measurement!.note);
     expect(html).toContain("SIMULATED READING — not a field measurement.");
   });
 
@@ -70,12 +70,12 @@ describe("measurement warning (synthetic fixture with Core's warning)", () => {
   it("no warning (the real package): a plain statement, no alert, note still shown", async () => {
     const r = await verifyOperatorFiles(readDir(`${PKG}/operator`), REGISTRY, "incident-b");
     if (!r.ok) throw new Error(r.error);
-    expect(r.value.incident.measurement.warning).toBeNull();
+    expect(r.value.incident.measurement!.warning).toBeNull();
     const html = render(r.value.incident);
     expect(alertBlock(html)).toBeNull();
     expect(html).not.toContain('role="alert"');
     expect(html).toContain("Core issued no warning for this reading.");
-    expect(html).toContain(r.value.incident.measurement.note);
+    expect(html).toContain(r.value.incident.measurement!.note);
   });
 
   it("a warning cannot be silently dropped: inconsistent data without a warning (or an empty one) is rejected", async () => {

@@ -100,6 +100,17 @@ describe.runIf(HAS_SECRETS)(
       }
     });
 
+    it("appears in no Scenario Library file and shares no seed with it", () => {
+      const { sid, nonce, seed } = secrets();
+      const files = walk("library");
+      expect(files.length).toBeGreaterThan(80);
+      for (const f of files) {
+        const t = text(f);
+        expect(t.includes(sid) || t.includes(nonce), f).toBe(false);
+        if (f.endsWith(".json") && f.includes("scenarios")) expect(JSON.parse(t).spec.seed, f).not.toBe(seed);
+      }
+    });
+
     it("appears in no committed file", () => {
       const { sid, nonce } = secrets();
       const tracked = execSync("git ls-files -z", { encoding: "utf8" }).split("\0").filter(Boolean);

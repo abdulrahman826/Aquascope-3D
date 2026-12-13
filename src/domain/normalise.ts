@@ -26,7 +26,9 @@ const esc = (k: string) => k.replace(/~/g, "~0").replace(/\//g, "~1");
 export function locationKind(eventClass: string, family: string): "link" | "node" | null {
   if (["abrupt_leak", "incipient_leak", "valve_disturbance", "pump_disturbance"].includes(eventClass))
     return "link";
-  if (family === "sensor" || eventClass === "demand_anomaly") return "node";
+  // Core's sensor family is exactly its four sensor_* classes (config.CLASS_FAMILY); callers do not always pass family
+  if (family === "sensor" || eventClass.startsWith("sensor_") || eventClass === "demand_anomaly")
+    return "node";
   return null;
 }
 
@@ -259,30 +261,37 @@ export function normaliseOperator(
   };
   // Core issues a warning exactly when the reading fits neither leading explanation (investigation.py). A package that
   // breaks this would make the UI show "no warning" for an inconsistent reading, so it is rejected.
-  if (meas.warning !== null && String(meas.warning).trim() === "")
-    throw new NormaliseError("measurement warning is present but empty");
-  if (meas.consistent_with_a_hypothesis !== (meas.warning === null))
-    throw new NormaliseError(
-      meas.warning === null
-        ? "measurement fits neither explanation but carries no warning"
-        : "measurement carries a warning but is marked consistent",
-    );
-  const measurement: OperatorIncident["measurement"] = {
-    node: R.node(meas.node, "measurement.node"),
-    reading_m: meas.reading_m,
-    origin: "simulated",
-    h1_m: meas.predicted_h1_m,
-    h2_m: meas.predicted_h2_m,
-    posterior: meas.posterior,
-    zScores: meas.z_scores,
-    consistent: meas.consistent_with_a_hypothesis,
-    warning: meas.warning,
-    note: meas.note,
-    resolvedTo: meas.resolved_to,
-    prov: prov("measurement", "/data/measurement", "POST /api/investigation/{id}/measure"),
-  };
-  if (!investigation.candidates.some((c) => c.node === measurement.node))
-    throw new NormaliseError(`measurement node ${meas.node} is not an investigation candidate`);
+  // No measurement exists when Core's investigation recommended no gauge: then the measurement route was never called.
+  let measurement: OperatorIncident["measurement"] = null;
+  if (meas === null) {
+    if (investigation.recommended !== null)
+      throw new NormaliseError("investigation recommends a gauge but the package has no measurement");
+  } else {
+    if (meas.warning !== null && String(meas.warning).trim() === "")
+      throw new NormaliseError("measurement warning is present but empty");
+    if (meas.consistent_with_a_hypothesis !== (meas.warning === null))
+      throw new NormaliseError(
+        meas.warning === null
+          ? "measurement fits neither explanation but carries no warning"
+          : "measurement carries a warning but is marked consistent",
+      );
+    measurement = {
+      node: R.node(meas.node, "measurement.node"),
+      reading_m: meas.reading_m,
+      origin: "simulated",
+      h1_m: meas.predicted_h1_m,
+      h2_m: meas.predicted_h2_m,
+      posterior: meas.posterior,
+      zScores: meas.z_scores,
+      consistent: meas.consistent_with_a_hypothesis,
+      warning: meas.warning,
+      note: meas.note,
+      resolvedTo: meas.resolved_to,
+      prov: prov("measurement", "/data/measurement", "POST /api/investigation/{id}/measure"),
+    };
+    if (!investigation.candidates.some((c) => c.node === measurement!.node))
+      throw new NormaliseError(`measurement node ${meas.node} is not an investigation candidate`);
+  }
   const c = dec.confirmation;
   const confirmation: OperatorIncident["confirmation"] = {
     status: c.status,
@@ -310,7 +319,10 @@ export function normaliseOperator(
     kind === "none" || t === null ? null : R.link(t, where);
   const plan: OperatorIncident["plan"] = {
     recommendation: {
-      ...p.recommendation,
+      kind: p.recommendation.kind,
+      reason: p.recommendation.reason,
+      // Core gives a verdict only when it recommends an action (not for investigate_first / none)
+      verdict: p.recommendation.verdict ?? null,
       target: tgt(p.recommendation.kind, p.recommendation.target, "plan.recommendation"),
     },
     ranked: p.ranked.map((r: any) => ({

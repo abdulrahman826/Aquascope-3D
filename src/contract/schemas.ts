@@ -13,6 +13,7 @@ import truth from "../../schemas/sections/truth.schema.json";
 import verification from "../../schemas/sections/verification.schema.json";
 import counterfactuals from "../../schemas/sections/counterfactuals.schema.json";
 import evaluation from "../../schemas/sections/evaluation.schema.json";
+import remediation from "../../schemas/sections/remediation.schema.json";
 import sessionRecord from "../../schemas/session-record.schema.json";
 import trustReceipt from "../../schemas/trust-receipt.schema.json";
 
@@ -39,6 +40,7 @@ export const sectionData: Record<string, ValidateFunction> = {
   verification: c(verification),
   counterfactuals: c(counterfactuals),
   evaluation: c(evaluation),
+  remediation: c(remediation),
 };
 export const OPERATOR_SECTIONS = ["network", "observed", "nominal", "decisions", "measurement"] as const;
 export const REVEAL_SECTIONS = ["truth", "verification", "counterfactuals", "evaluation"] as const;

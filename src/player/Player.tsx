@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BUILD } from "../buildInfo";
 import type { Check, VerifiedOperator } from "../contract/verify";
-import type { ChoiceId, ComponentRef } from "../domain/types";
+import type { ChoiceId } from "../domain/types";
 import { loadReveal } from "../reveal/revealLoader";
 import type { Marker } from "../scene/NetworkScene";
 import { Checks, download } from "../ui/Checks";
@@ -22,6 +22,7 @@ import {
   type SessionRecord,
 } from "./session";
 import { CHOICE_TEXT, StagePanel, Stepper, ivText } from "./StagePanel";
+import { stageMarkers } from "./stageMarkers";
 
 type Props = { verified: VerifiedOperator; operatorChecks: Check[]; storage?: Storage };
 
@@ -143,31 +144,8 @@ export function Player({ verified, operatorChecks, storage = window.localStorage
 
   const markers = useMemo((): Marker[] => {
     if (st.s === "OPERATOR") {
-      const d = inc.diagnosis;
+      if (st.stage !== "decision") return stageMarkers(inc, st.stage);
       switch (st.stage) {
-        case "diagnosis": {
-          const at = new Map<ComponentRef, string[]>(); // one marker per component, listing every hypothesis there
-          d.hypotheses.forEach((h, i) =>
-            h.locations.forEach((ref) => at.set(ref, [...(at.get(ref) ?? []), `H${i + 1}`])),
-          );
-          return [...at].map(([ref, hs]) => ({ ref, kind: "model" as const, label: hs.join(" ") }));
-        }
-        case "investigation":
-          return inc.investigation.recommended
-            ? [{ ref: inc.investigation.recommended, kind: "model", label: "recommended gauge" }]
-            : [];
-        case "measurement":
-          return [
-            {
-              ref: inc.measurement.node,
-              kind: "measure",
-              label: `simulated ${inc.measurement.reading_m.toFixed(2)} m`,
-            },
-          ];
-        case "confirmation":
-          return inc.confirmation.location
-            ? [{ ref: inc.confirmation.location, kind: "model", label: "confirmed (simulated)" }]
-            : [];
         case "decision": {
           const t = st.choice ? inc.choices[st.choice].intervention.target : null;
           return t

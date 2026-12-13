@@ -151,7 +151,7 @@ export type Confirmation = {
 };
 
 export type PlanSummary = {
-  recommendation: { kind: string; target: ComponentRef | null; reason: string; verdict: string };
+  recommendation: { kind: string; target: ComponentRef | null; reason: string; verdict: string | null };
   ranked: {
     rank: number | null;
     kind: string;
@@ -176,7 +176,8 @@ export type OperatorIncident = {
   nominal: { pressure: Map<ComponentRef, Series>; flow: Map<ComponentRef, Series> };
   diagnosis: Diagnosis;
   investigation: Investigation;
-  measurement: Measurement;
+  /** null when Core's investigation recommended no gauge (no measurement was taken) */
+  measurement: Measurement | null;
   confirmation: Confirmation;
   plan: PlanSummary;
   choices: Record<ChoiceId, { policy: string; intervention: Intervention; from: string; prov: Provenance }>;

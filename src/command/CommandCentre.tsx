@@ -5,13 +5,66 @@ import { NetworkScene } from "../scene/NetworkScene";
 import { LAYOUT } from "../scene/layout";
 import { COLORS, STATES } from "../scene/palette";
 import { Onboarding } from "../shell/Shell";
+import { FAULTS } from "../lab/faults";
+import { stageMarkers } from "../player/stageMarkers";
+import { useScenario } from "../scenario/ScenarioContext";
 import { Prov } from "../ui/Prov";
+import { Workstation } from "../ui/Workstation";
 
 const NO_TINT = new Map<ComponentRef, string>();
 
 /** Home: the 3D twin of Net1 (Core's reference network) before any scenario exists. Phase 1 scope: explore, select,
  * inspect. Scenario state colours, telemetry replay and flow playback attach here once scenarios exist (phases 2–4). */
 export function CommandCentre({ network }: { network: Network }) {
+  const { active } = useScenario();
+  return active ? <ScenarioCommand /> : <ReferenceCommand network={network} />;
+}
+
+/** With a scenario: Core's telemetry on the 3D twin (observed vs Core's nominal model), the AI's hypotheses, and the
+ * injected fault only when the judge asks for it. */
+function ScenarioCommand() {
+  const { active: s, showTruth, setShowTruth } = useScenario();
+  const inc = s!.incident;
+  const markers = [
+    ...stageMarkers(inc, "diagnosis"),
+    ...(showTruth && s!.truth.truth.location
+      ? [{ ref: s!.truth.truth.location, kind: "truth" as const, label: "injected fault" }]
+      : []),
+  ];
+  return (
+    <main className="screen workspace" aria-label="Command Centre">
+      <Workstation
+        key={s!.sha256}
+        incident={inc}
+        markers={markers}
+        revealed={showTruth ? s!.truth : null}
+        side={
+          <section className="panel">
+            <h2>{FAULTS[s!.spec.event_class]?.label ?? s!.spec.event_class} scenario</h2>
+            <p>
+              AI diagnosis: <b data-testid="cc-status">{inc.diagnosis.status}</b>
+              {inc.diagnosis.hypotheses[0] && ` · top hypothesis ${inc.diagnosis.hypotheses[0].label}`}
+            </p>
+            <label className="truth-toggle">
+              <input type="checkbox" checked={showTruth} onChange={(e) => setShowTruth(e.target.checked)} />{" "}
+              Show the injected fault (simulator truth)
+            </label>
+            <p>
+              <a className="button primary" href="#/investigation">
+                Investigate
+              </a>{" "}
+              <a className="button" href="#/interventions">
+                Interventions
+              </a>
+            </p>
+          </section>
+        }
+      />
+    </main>
+  );
+}
+
+function ReferenceCommand({ network }: { network: Network }) {
   const [selected, setSelected] = useState<ComponentRef | null>(null);
   const [hovered, setHovered] = useState<ComponentRef | null>(null);
   const [labels, setLabels] = useState(true);

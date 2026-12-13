@@ -10,8 +10,6 @@ export const ROUTES = [
   { id: "exercise", label: "Operator Exercise", phase: 0 },
 ] as const;
 export type RouteId = (typeof ROUTES)[number]["id"];
-/** Phases built so far; later routes render an explicit "not built yet" page. */
-export const BUILT_PHASE = 1;
 
 const current = (): RouteId => {
   const h = location.hash.replace(/^#\/?/, "");
