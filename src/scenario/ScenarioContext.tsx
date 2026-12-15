@@ -5,46 +5,32 @@ import {
   loadLibraryScenario,
   loadManifest,
   ScenarioError,
-  verifyScenarioBytes,
   type LibraryManifest,
   type LoadedScenario,
 } from "./loadScenario";
 import type { RemRun } from "./remediation";
-import { loadLibrarySim, loadSimManifest, verifySimBytes, type SimState } from "./sim";
+import type { SimState } from "./sim";
 
-/** Core's full hydraulic state for the active scenario and Core's nominal model (library/sim). Loaded after the
- * scenario; a failure is shown, never papered over: the 3D view then falls back to the flow meters only. */
+/** The active library scenario's hydraulic states: Main's nominal model and (simulator truth) the scenario's true
+ * network. Both come from the verified package; `scenario` is shown only when the user asks for the fault. */
 export type SimLoad = { scenario: SimState | null; nominal: SimState | null; error: string | null };
-const simExpect = (s: LoadedScenario, key: string) => ({
-  key,
-  time_s: s.incident.time_s,
-  links: s.incident.network.links.map((l) => l.id),
-  junctions: s.incident.network.nodes.filter((n) => n.type === "junction").map((n) => n.id),
-  commit: s.coreCommit,
-});
 
 export const LIBRARY_ROOT = ROOT_TXT.trim();
-const ACTIVE_KEY = "aquascope3d.active.v1";
+const ACTIVE_KEY = "aquascope3d.active.v2";
 
-/** How the active scenario came to exist. "failed" keeps the error visible instead of silently falling back. */
+/** How the active scenario came to exist. "failed" keeps the error visible instead of silently falling back.
+ * Live runs belong to the twin's live session (src/live), never to this recorded-scenario context. */
 export type Execution =
   | { kind: "library"; key: string }
-  | { kind: "live"; jobSeconds: number; steps: { name: string; seconds: number }[] }
-  | { kind: "failed"; source: "library" | "live"; error: string; checks?: ScenarioError["checks"] };
+  | { kind: "failed"; source: "library"; error: string; checks?: ScenarioError["checks"] };
 
-/** The operator's decision on one candidate. Results appear only after an approval, from Core. */
+/** The operator's decision on one candidate. Results appear only after an approval, from Main's recorded run. */
 export type Decision = {
   key: string;
   intervention: Intervention;
   verdict: "approved" | "rejected";
   at: string;
-  /** library: the pre-generated Core run; live: the run Core executed after this approval */
-  result: {
-    source: "library" | "live";
-    run: RemRun;
-    seconds?: number;
-    steps?: { name: string; seconds: number }[];
-  } | null;
+  result: { source: "library"; run: RemRun } | null;
   error?: string;
 };
 
@@ -59,13 +45,6 @@ type Ctx = {
   showTruth: boolean;
   setShowTruth: (b: boolean) => void;
   loadFromLibrary: (key: string, opts?: { showTruth?: boolean }) => Promise<void>;
-  acceptLive: (
-    bytes: Uint8Array,
-    job: { seconds: number; steps: { name: string; seconds: number }[] },
-    simBytes?: Uint8Array | null,
-    opts?: { showTruth?: boolean },
-  ) => Promise<void>;
-  liveFailed: (error: string) => void;
   decide: (d: Decision) => void;
   clear: () => void;
 };
@@ -90,45 +69,9 @@ export function ScenarioProvider({
   const [loading, setLoading] = useState<string | null>(null);
   const [decisions, setDecisions] = useState<Decision[]>([]);
   const [showTruth, setShowTruth] = useState(false);
-  // keyed by the scenario it belongs to, so a stale result never shows against a newer scenario
-  const [simFor, setSim] = useState<SimLoad & { for: LoadedScenario | null }>({
-    for: null,
-    scenario: null,
-    nominal: null,
-    error: null,
-  });
-  const sim: SimLoad =
-    simFor.for === active && active ? simFor : { scenario: null, nominal: null, error: null };
-  const [liveSim, setLiveSim] = useState<Uint8Array | null>(null);
-
-  useEffect(() => {
-    if (!active) return;
-    let stop = false;
-    void (async () => {
-      try {
-        const m = await loadSimManifest((u) => fetch(u, { cache: "no-store" }));
-        const nominal = await loadLibrarySim(m, simExpect(active, "nominal"));
-        const scenario =
-          active.mode === "live"
-            ? liveSim
-              ? await verifySimBytes(liveSim, simExpect(active, active.key))
-              : null
-            : await loadLibrarySim(m, simExpect(active, active.key));
-        if (!stop)
-          setSim({
-            for: active,
-            scenario,
-            nominal,
-            error: scenario ? null : "Core's live run returned no full hydraulic state",
-          });
-      } catch (e) {
-        if (!stop) setSim({ for: active, scenario: null, nominal: null, error: (e as Error).message });
-      }
-    })();
-    return () => {
-      stop = true;
-    };
-  }, [active, liveSim]);
+  const sim: SimLoad = active
+    ? { scenario: active.truthState, nominal: active.nominal, error: null }
+    : { scenario: null, nominal: null, error: null };
 
   const reset = (s: LoadedScenario | null, e: Execution | null) => {
     setActive(s);
@@ -141,10 +84,14 @@ export function ScenarioProvider({
       if (!m) return;
       setLoading(key);
       try {
-        const s = await loadLibraryScenario(m, key);
+        const s = await loadLibraryScenario(m, key, (u) => fetch(u, { cache: "no-store" }));
         reset(s, { kind: "library", key });
         if (opts?.showTruth) setShowTruth(true);
-        storage.setItem(ACTIVE_KEY, key);
+        try {
+          storage.setItem(ACTIVE_KEY, key);
+        } catch {
+          /* storage unavailable: the scenario simply is not restored after a reload */
+        }
       } catch (e) {
         reset(null, {
           kind: "failed",
@@ -152,7 +99,11 @@ export function ScenarioProvider({
           error: (e as Error).message,
           checks: e instanceof ScenarioError ? e.checks : [],
         });
-        storage.removeItem(ACTIVE_KEY);
+        try {
+          storage.removeItem(ACTIVE_KEY);
+        } catch {
+          /* ignore */
+        }
       } finally {
         setLoading(null);
       }
@@ -163,34 +114,18 @@ export function ScenarioProvider({
     loadManifest(LIBRARY_ROOT, (u) => fetch(u, { cache: "no-store" }))
       .then((m) => {
         setManifest(m);
-        const k = storage.getItem(ACTIVE_KEY); // reload restores a library scenario; live results are not kept
+        let k: string | null = null;
+        try {
+          k = storage.getItem(ACTIVE_KEY); // reload restores a library scenario
+        } catch {
+          k = null;
+        }
         if (k && m.scenarios.some((s) => s.key === k)) void loadFromLibrary(k, m);
       })
       .catch((e: Error) => setManifestError(e.message));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, at start
   }, []);
 
-  const acceptLive = async (
-    bytes: Uint8Array,
-    job: { seconds: number; steps: { name: string; seconds: number }[] },
-    simBytes?: Uint8Array | null,
-    opts?: { showTruth?: boolean },
-  ) => {
-    try {
-      const s = await verifyScenarioBytes(bytes, "live");
-      setLiveSim(simBytes ?? null);
-      reset(s, { kind: "live", jobSeconds: job.seconds, steps: job.steps });
-      if (opts?.showTruth) setShowTruth(true);
-      storage.removeItem(ACTIVE_KEY);
-    } catch (e) {
-      reset(null, {
-        kind: "failed",
-        source: "live",
-        error: (e as Error).message,
-        checks: e instanceof ScenarioError ? e.checks : [],
-      });
-    }
-  };
   return (
     <C.Provider
       value={{
@@ -204,12 +139,14 @@ export function ScenarioProvider({
         showTruth,
         setShowTruth,
         loadFromLibrary: (k, opts) => loadFromLibrary(k, manifest, opts),
-        acceptLive,
-        liveFailed: (error) => reset(null, { kind: "failed", source: "live", error }),
         decide: (d) => setDecisions((ds) => [...ds.filter((x) => x.key !== d.key), d]),
         clear: () => {
           reset(null, null);
-          storage.removeItem(ACTIVE_KEY);
+          try {
+            storage.removeItem(ACTIVE_KEY);
+          } catch {
+            /* ignore */
+          }
         },
       }}
     >

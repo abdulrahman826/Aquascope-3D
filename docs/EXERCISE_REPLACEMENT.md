@@ -53,3 +53,18 @@ Conditions the incident had to meet, so that the exercise teaches what it did be
   - The exercise's scenario id, seed and nonce appear in no evidence file. This check needs the local reveal and the
     private inputs, and it reports a skip when they are absent.
   - The original evidence files still match the SHA-256 values in `evidence/benchmark/provenance.json`.
+
+## Second replacement: Incident C (2026-12-15)
+
+Incident B was a contract 1.0 package from the retired interim extractor at Core `c569ccc`. Its leak model gave the
+leaking pipe twice its length (AquaScope Main `docs/audit/P1_HYDRAULIC_ROOT_CAUSE.md`), and the app now accepts
+contract 2.0 only. It moved to `retired/incident-b/`.
+
+**Incident C** (`packages/incident-c`) was produced by AquaScope Main's own exporter (`scripts/export_package.py`), under
+the corrected hydraulic model `aquascope-hyd-2`. It was chosen with the **same four conditions** as Incident B, by a
+search over abrupt leaks with seeds from 7,000,101 upward. That range is above every benchmark seed and apart from the
+Scenario Library (8,000,001+) and live sessions (9,000,001+). The first candidate meeting all four was taken. Main
+refuses to export it if its scenario id or seed appears in any of Main's committed data files (the reveal's `evaluation`
+section records the scan).
+
+The true spec and nonce are in `private/incident-c.inputs.json` (git-ignored) and in the reveal's `truth.json` only.

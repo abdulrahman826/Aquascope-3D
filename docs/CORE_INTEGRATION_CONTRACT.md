@@ -1,3 +1,5 @@
+> **SUPERSEDED (2026-12-15)** by AquaScope Main's `docs/integration/AQUASCOPE_CONTRACT_2.0.md` (the single authoritative integration specification). AquaScope Main now produces every package and serves live sessions; this app imports contract 2.0 only. Kept unchanged below for the record.
+
 # What AquaScope 3D needs from AquaScope Main (Core)
 
 This is for the Core developer. AquaScope 3D does not modify Core.

@@ -1522,6 +1522,7 @@ details.legend:not([open]) {
 .twin-strip,
 .twin-explorer,
 .twin-inspect,
+.live-panel,
 .twin-show {
   position: absolute;
   z-index: 5;
@@ -1915,4 +1916,123 @@ details.legend:not([open]) {
   margin-left: 8px;
   padding: 1px 8px;
   font-size: 12px;
+}
+
+/* ---- live incident panel (AquaScope Main session): left column under the explorer; the explorer menu overlays it */
+.twin-explorer[open] {
+  z-index: 7;
+}
+.live-panel {
+  top: 112px;
+  left: 12px;
+  width: 372px;
+  max-height: calc(100% - 200px);
+  overflow: auto;
+  padding: 10px 14px 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  animation: fade-in var(--t-med) var(--ease) both;
+}
+.live-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.live-panel h3 {
+  margin: 12px 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.live-panel p {
+  margin: 6px 0;
+}
+.live-panel .k {
+  color: var(--muted);
+  margin-right: 4px;
+}
+.live-panel .author {
+  border-left: 3px solid var(--truth);
+  padding-left: 8px;
+}
+.live-panel .live-run {
+  border-left: 3px solid var(--observed);
+  padding: 4px 8px;
+  background: var(--panel2);
+  border-radius: 4px;
+}
+.live-panel .gate {
+  color: var(--model);
+}
+.live-panel .decision {
+  border: 1px solid var(--line);
+  border-left-width: 4px;
+  border-radius: 6px;
+  padding: 6px 10px;
+  margin: 8px 0;
+  background: var(--panel2);
+}
+.live-panel .decision b {
+  display: block;
+  font-size: 16px;
+  margin: 2px 0;
+}
+.live-panel .decision.act {
+  border-left-color: var(--ok);
+}
+.live-panel .decision.inv {
+  border-left-color: var(--model);
+}
+.live-panel .decision.abs {
+  border-left-color: var(--steel);
+}
+.live-panel ul.actions {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0;
+}
+.live-panel ul.actions li {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.live-panel .opform {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+}
+.live-panel .reveal form {
+  display: flex;
+  gap: 6px;
+}
+.live-panel .reveal input {
+  flex: 1;
+}
+.live-panel .truth b {
+  color: var(--truth);
+}
+.live-panel .warn {
+  color: var(--warn);
+}
+.live-panel table.outcomes {
+  font-size: 12px;
+  width: 100%;
+}
+.twin-strip .onset.decision {
+  background: var(--model);
+}
+.ui-hidden .live-panel {
+  display: none;
+}
+@media (max-width: 900px) {
+  .live-panel {
+    top: auto;
+    bottom: 76px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-height: 45%;
+  }
 }

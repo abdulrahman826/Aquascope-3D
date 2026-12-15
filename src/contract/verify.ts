@@ -5,6 +5,7 @@ import { MAX_FILE_BYTES, NAME, RESERVED, fileSetProblem, sectionNameProblem } fr
 import type { Registry } from "./registry";
 import {
   OPERATOR_SECTIONS,
+  OPTIONAL_REVEAL_SECTIONS,
   REVEAL_SECTIONS,
   SUPPORTED_MAJOR,
   errorsOf,
@@ -78,6 +79,7 @@ const REVEAL_FILE_NAMES = new Set([
   "verification.json",
   "counterfactuals.json",
   "evaluation.json",
+  "remediation.json",
   "link.json",
 ]);
 const SCENARIO_ID_SHAPE = /^[a-z_]+-[0-9a-f]{10}$/;
@@ -106,6 +108,9 @@ export type VerifiedOperator = {
   operatorRoot: string;
   revealCommitment: string;
   incident: OperatorIncident;
+  /** the verified section envelopes (schema-checked), e.g. for nominal.data.full_state */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- envelopes are schema-validated JSON
+  sections: Record<string, any>;
 };
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- parsed JSON is checked by schema before typed use */
@@ -224,6 +229,7 @@ export async function verifyOperatorFiles(
     operatorRoot: rOp,
     revealCommitment: core.reveal_commitment.value,
     incident: incident!,
+    sections,
   }));
 }
 
@@ -233,6 +239,17 @@ export async function verifyRevealFiles(
   op: VerifiedOperator,
   supplied: SuppliedFile[],
 ): Promise<Result<Revealed>> {
+  const r = await verifyReveal(op, supplied);
+  return r.ok ? { ok: true, checks: r.checks, value: r.value.revealed } : r;
+}
+
+export type VerifiedReveal = { revealed: Revealed; sections: Record<string, any> };
+
+/** Reveal verification (L5) returning the domain model and the verified section envelopes. */
+export async function verifyReveal(
+  op: VerifiedOperator,
+  supplied: SuppliedFile[],
+): Promise<Result<VerifiedReveal>> {
   const r = new Runner();
   const files: Record<string, Uint8Array> = {};
   const parsed: Record<string, any> = {};
@@ -314,7 +331,8 @@ export async function verifyRevealFiles(
       const env = parsed[e.file];
       need(validators.section(env), `${e.file}: ${errorsOf(validators.section)}`);
       need(
-        `${env.section}.json` === e.file && (REVEAL_SECTIONS as readonly string[]).includes(env.section),
+        `${env.section}.json` === e.file &&
+          ([...REVEAL_SECTIONS, ...OPTIONAL_REVEAL_SECTIONS] as readonly string[]).includes(env.section),
         `${e.file} is not a reveal section`,
       );
       need(env.aquascope_commit === op.incident.core.commit, `${e.file} is from a different Core commit`);
@@ -327,5 +345,5 @@ export async function verifyRevealFiles(
   await r.step("rv.meaning", "L5", "Reveal references resolve and match the operator choices", () => {
     revealed = normaliseReveal(op.incident, sections);
   });
-  return r.result(() => revealed!);
+  return r.result(() => ({ revealed: revealed!, sections }));
 }

@@ -10,6 +10,7 @@ const REVEAL_ONLY_NAMES = new Set([
   "verification.json",
   "counterfactuals.json",
   "evaluation.json",
+  "remediation.json",
 ]);
 
 function walk(dir) {
@@ -37,10 +38,15 @@ export function checkDist(distDir, packagesDir) {
   }
   for (const f of files) {
     const rel = path.relative(distDir, f).split(path.sep);
-    if (rel.includes("reveal")) problems.push(`reveal path in build: ${rel.join("/")}`);
+    // The Scenario Library (library/packages/<key>/reveal/) is a published demonstration set whose truth the app
+    // shows on request; it is the ONLY place a reveal path may ship. Exercise packages never ship their reveal.
+    const libraryReveal =
+      rel[0] === "library" && rel[1] === "packages" && rel[3] === "reveal" && rel.length === 5;
+    if (rel.includes("reveal") && !libraryReveal) problems.push(`reveal path in build: ${rel.join("/")}`);
     if (rel[0] === "packages" && rel[2] !== "operator")
       problems.push(`non-operator package path: ${rel.join("/")}`);
-    if (REVEAL_ONLY_NAMES.has(rel.at(-1))) problems.push(`reveal-only file name in build: ${rel.join("/")}`);
+    if (REVEAL_ONLY_NAMES.has(rel.at(-1)) && !libraryReveal)
+      problems.push(`reveal-only file name in build: ${rel.join("/")}`);
     const bytes = fs.readFileSync(f);
     if (revealHashes.has(sha(bytes))) problems.push(`reveal file bytes found in build: ${rel.join("/")}`);
     const text = bytes.toString("latin1");

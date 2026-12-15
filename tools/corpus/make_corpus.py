@@ -2,8 +2,8 @@
   py -3.12 -I tools/corpus/make_corpus.py"""
 import json, random, struct, sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "extract-interim"))
-from canonical import Rejected, _num, encode, parse  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from canonical_ref import Rejected, _num, encode, parse  # noqa: E402
 
 rng = random.Random(20261212)
 B = 2**53

@@ -31,7 +31,7 @@ describe("measurement warning (synthetic fixture with Core's warning)", () => {
       fs.readdirSync(`${PKG}/operator`).map(async (f) => sha256Hex(fs.readFileSync(`${PKG}/operator/${f}`))),
     );
     const fx = await warningPackage();
-    const r = await verifyOperatorFiles(fx.files, fx.registry, "incident-b");
+    const r = await verifyOperatorFiles(fx.files, fx.registry, "incident-c");
     expect(r.ok, r.ok ? "" : r.error).toBe(true);
     if (!r.ok) return;
     const m = r.value.incident.measurement!;
@@ -39,7 +39,7 @@ describe("measurement warning (synthetic fixture with Core's warning)", () => {
     expect(m.consistent).toBe(false);
     expect(Math.min(...m.zScores.map(Math.abs))).toBeGreaterThan(3);
     // the build's registry does not accept the fixture, and the real package files are unchanged
-    expect((await verifyOperatorFiles(fx.files, REGISTRY, "incident-b")).ok).toBe(false);
+    expect((await verifyOperatorFiles(fx.files, REGISTRY, "incident-c")).ok).toBe(false);
     const after = await Promise.all(
       fs.readdirSync(`${PKG}/operator`).map(async (f) => sha256Hex(fs.readFileSync(`${PKG}/operator/${f}`))),
     );
@@ -48,7 +48,7 @@ describe("measurement warning (synthetic fixture with Core's warning)", () => {
 
   it("renders the exact warning text in a distinct alert block, alongside the note", async () => {
     const fx = await warningPackage();
-    const r = await verifyOperatorFiles(fx.files, fx.registry, "incident-b");
+    const r = await verifyOperatorFiles(fx.files, fx.registry, "incident-c");
     if (!r.ok) throw new Error(r.error);
     const html = render(r.value.incident);
     const block = alertBlock(html);
@@ -61,14 +61,14 @@ describe("measurement warning (synthetic fixture with Core's warning)", () => {
 
   it("writes the rendered fixture panel for the real-browser check (tests/e2e/p4-warning-visual.spec.ts)", async () => {
     const fx = await warningPackage();
-    const r = await verifyOperatorFiles(fx.files, fx.registry, "incident-b");
+    const r = await verifyOperatorFiles(fx.files, fx.registry, "incident-c");
     if (!r.ok) throw new Error(r.error);
     fs.mkdirSync("test-results", { recursive: true });
     fs.writeFileSync("test-results/warning-panel.html", render(r.value.incident));
   });
 
   it("no warning (the real package): a plain statement, no alert, note still shown", async () => {
-    const r = await verifyOperatorFiles(readDir(`${PKG}/operator`), REGISTRY, "incident-b");
+    const r = await verifyOperatorFiles(readDir(`${PKG}/operator`), REGISTRY, "incident-c");
     if (!r.ok) throw new Error(r.error);
     expect(r.value.incident.measurement!.warning).toBeNull();
     const html = render(r.value.incident);
@@ -83,7 +83,7 @@ describe("measurement warning (synthetic fixture with Core's warning)", () => {
       const p = await repackOperator(readDir(`${PKG}/operator`), (s) =>
         mut(s["measurement.json"].data.measurement),
       );
-      const r = await verifyOperatorFiles(p.files, p.registry, "incident-b");
+      const r = await verifyOperatorFiles(p.files, p.registry, "incident-c");
       expect(r.ok).toBe(false);
       const c = r.checks.find((x) => x.status === "fail")!;
       expect(c.id).toBe("op.meaning");

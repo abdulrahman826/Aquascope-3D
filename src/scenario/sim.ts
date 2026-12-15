@@ -1,105 +1,76 @@
-import SIM_ROOT_TXT from "../../library/sim/ROOT.txt?raw";
-import { parseCanonical } from "../contract/canonical";
-import { sha256Hex } from "../contract/sha256";
-import { linkRef, nodeRef, type ComponentRef, type Provenance } from "../domain/types";
+import { linkRef, nodeRef, type ComponentRef, type Network, type Provenance } from "../domain/types";
 
-/** Core's full clean hydraulic state for one 72 h scenario (or Core's nominal model): every pipe and the pump, every
- * junction. Produced by tools/core-export from aquascope.simulation.hydraulic_run, the same run as the package's
- * hidden state (checked at export). A simulation, never telemetry: what sensors saw is in the scenario package. */
+/** A full hydraulic state over the 72 h scenario time axis: flow in every pipe and the pump, pressure at every junction.
+ * Two sources, both from AquaScope Main's contract 2.0 sections (never computed here):
+ *  - model_output: Main's nominal model of the NORMAL network (operator section `nominal`, data.full_state)
+ *  - simulator_truth: the scenario's hidden true network (reveal section `truth`, data.hidden_state), shown only
+ *    after the authorised reveal or, for the Scenario Library, on explicit request.
+ * A simulation, never telemetry: what the instruments saw is the `observed` section. */
 export type SimState = {
   key: string;
   kind: "simulator_truth" | "model_output";
   time_s: number[];
   flow: Map<ComponentRef, number[]>;
   pressure: Map<ComponentRef, number[]>;
+  /** the leak's actual outflow (L/s) per sample, from Main; null when the scenario has no leak or Main gave none */
+  leakFlow: number[] | null;
   prov: Provenance;
 };
-type SimManifest = {
-  aquascope_commit: string;
-  library_manifest_sha256: string;
-  files: { file: string; key: string; sha256: string; bytes: number }[];
-};
 
-export const SIM_ROOT = SIM_ROOT_TXT.trim();
-type Fetcher = (url: string) => Promise<Response>;
-const get = async (f: Fetcher, url: string) => {
-  const r = await f(url);
-  if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
-  return new Uint8Array(await r.arrayBuffer());
-};
-
-export async function loadSimManifest(f: Fetcher = fetch, root = SIM_ROOT): Promise<SimManifest> {
-  const b = await get(f, "library/sim/manifest.json");
-  const h = await sha256Hex(b);
-  if (h !== root)
-    throw new Error(`simulation manifest ${h.slice(0, 12)}… is not the one built into this app`);
-  return parseCanonical(b) as SimManifest;
-}
-
-/* eslint-disable @typescript-eslint/no-explicit-any -- parsed JSON is checked field by field below */
-/** Checks one sidecar against the scenario it belongs to; throws with the reason instead of drawing doubtful data. */
-export function parseSim(
-  doc: any,
-  expect: { key: string; time_s: number[]; links: string[]; junctions: string[]; commit: string },
+/* eslint-disable @typescript-eslint/no-explicit-any -- section data is schema-validated before it reaches here */
+function build(
+  key: string,
+  kind: SimState["kind"],
+  time_s: number[],
+  flow: Record<string, any>,
+  pressure: Record<string, any>,
+  leak: any,
+  network: Network,
+  prov: Provenance,
 ): SimState {
   const need = (c: unknown, m: string) => {
-    if (!c) throw new Error(`simulation ${expect.key}: ${m}`);
+    if (!c) throw new Error(`hydraulic state ${key}: ${m}`);
   };
-  need(doc?.schema === "aquascope.sim" && /^1\./.test(doc.schema_version), "unsupported schema");
-  need(doc.key === expect.key, `file is for ${doc.key}`);
-  need(doc.aquascope_commit === expect.commit, "from another Core commit");
-  need(doc.units?.flow === "L/s" && doc.units?.pressure === "m", "unexpected units");
-  need(
-    doc.time_s.length === expect.time_s.length &&
-      doc.time_s.every((t: number, i: number) => t === expect.time_s[i]),
-    "time axis differs from the scenario's",
-  );
-  const flow = new Map<ComponentRef, number[]>();
-  for (const id of expect.links) {
-    const v = doc.flow_L_s[id];
-    need(
-      Array.isArray(v) && v.length === doc.time_s.length && v.every(Number.isFinite),
-      `no flow for link ${id}`,
-    );
-    flow.set(linkRef(id), v);
+  const n = time_s.length;
+  const f = new Map<ComponentRef, number[]>();
+  for (const l of network.links) {
+    const v = flow?.[l.id];
+    need(Array.isArray(v) && v.length === n && v.every(Number.isFinite), `no complete flow for link ${l.id}`);
+    f.set(linkRef(l.id), v);
   }
-  const pressure = new Map<ComponentRef, number[]>();
-  for (const id of expect.junctions) {
-    const v = doc.pressure_m[id];
-    need(Array.isArray(v) && v.length === doc.time_s.length, `no pressure for junction ${id}`);
-    pressure.set(nodeRef(id), v);
+  const p = new Map<ComponentRef, number[]>();
+  for (const j of network.nodes.filter((x) => x.type === "junction")) {
+    const v = pressure?.[j.id];
+    need(Array.isArray(v) && v.length === n, `no pressure for junction ${j.id}`);
+    p.set(nodeRef(j.id), v);
   }
-  return {
-    key: doc.key,
-    kind: doc.classification === "model_output" ? "model_output" : "simulator_truth",
-    time_s: doc.time_s,
-    flow,
-    pressure,
-    prov: { section: `sim/${doc.key}`, pointer: "/flow_L_s", source: doc.function },
-  };
+  const leakFlow = Array.isArray(leak) && leak.length === n && leak.every(Number.isFinite) ? leak : null;
+  return { key, kind, time_s, flow: f, pressure: p, leakFlow, prov };
 }
 
-export async function verifySimBytes(
-  bytes: Uint8Array,
-  expect: Parameters<typeof parseSim>[1],
-  entry?: { sha256: string; bytes: number },
-): Promise<SimState> {
-  if (entry) {
-    const h = await sha256Hex(bytes);
-    if (h !== entry.sha256 || bytes.length !== entry.bytes)
-      throw new Error(`simulation ${expect.key}: bytes differ from the simulation manifest`);
-  }
-  return parseSim(parseCanonical(bytes), expect);
+/** Main's nominal model (normal network) from the operator `nominal` section envelope. */
+export function simFromNominal(nominalEnv: any, network: Network, time_s: number[]): SimState {
+  const fs = nominalEnv?.data?.full_state;
+  if (!fs) throw new Error("this package has no nominal full state (contract 2.0 nominal.data.full_state)");
+  if (fs.time_s.length !== time_s.length || fs.time_s.some((t: number, i: number) => t !== time_s[i]))
+    throw new Error("nominal full state is on another time axis");
+  return build("nominal", "model_output", time_s, fs.flow_L_s, fs.pressure_m, null, network, {
+    section: "nominal",
+    pointer: "/data/full_state",
+    source: fs.function ?? "aquascope.simulation.nominal()",
+  });
 }
 
-export async function loadLibrarySim(
-  m: SimManifest,
-  expect: Parameters<typeof parseSim>[1],
-  f: Fetcher = fetch,
-): Promise<SimState> {
-  const e = m.files.find((x) => x.key === expect.key);
-  if (!e) throw new Error(`no simulation file for ${expect.key}`);
-  return verifySimBytes(await get(f, `library/sim/${e.file}`), expect, e);
+/** The scenario's hidden true network from the reveal `truth` section envelope (simulator truth). */
+export function simFromTruth(truthEnv: any, network: Network, time_s: number[], key: string): SimState {
+  const hs = truthEnv?.data?.hidden_state;
+  if (!hs?.flow)
+    throw new Error("this reveal has no full flow state (contract 2.0 truth.data.hidden_state.flow)");
+  return build(key, "simulator_truth", time_s, hs.flow, hs.pressure, hs.leak_flow_L_s, network, {
+    section: "truth",
+    pointer: "/data/hidden_state",
+    source: "aquascope.simulation.run_scenario()['hidden_state']",
+  });
 }
 
 /** Visual speed scale for one state: its largest |flow| over the whole run, so the same flow always looks the same. */

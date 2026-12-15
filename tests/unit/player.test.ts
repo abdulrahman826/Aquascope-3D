@@ -118,7 +118,7 @@ describe("player state machine", () => {
 });
 
 describe("session record persistence", () => {
-  const PKGID = "incident-b",
+  const PKGID = "incident-c",
     ROOT = "a".repeat(64);
   it("none, valid, and every kind of invalid record", () => {
     const s = new MemStorage();
@@ -171,7 +171,7 @@ describe("session record persistence", () => {
 
 describe.runIf(HAS_REVEAL)("trust receipt — needs the local, git-ignored reveal", () => {
   it("is schema-valid canonical JSON whose hash, wording and outcome pointers check out", async () => {
-    const op = await verifyOperatorFiles(readDir(`${PKG}/operator`), REGISTRY, "incident-b");
+    const op = await verifyOperatorFiles(readDir(`${PKG}/operator`), REGISTRY, "incident-c");
     if (!op.ok) throw new Error(op.error);
     const RV = readDir(`${PKG}/reveal`);
     const rv = await verifyRevealFiles(
@@ -179,7 +179,7 @@ describe.runIf(HAS_REVEAL)("trust receipt — needs the local, git-ignored revea
       Object.entries(RV).map(([name, bytes]) => ({ name, bytes })),
     );
     if (!rv.ok) throw new Error(rv.error);
-    const rec = lock(newRecord("incident-b", op.value.operatorRoot), "act_now");
+    const rec = lock(newRecord("incident-c", op.value.operatorRoot), "act_now");
     const b = await buildReceipt({
       incident: op.value.incident,
       revealed: rv.value,
@@ -221,14 +221,14 @@ describe.runIf(HAS_REVEAL)("trust receipt — needs the local, git-ignored revea
 describe("reveal loader requires the lock token", () => {
   it("refuses a forged or missing token before reading any file", async () => {
     const { loadReveal } = await import("../../src/reveal/revealLoader");
-    const op = await verifyOperatorFiles(readDir(`${PKG}/operator`), REGISTRY, "incident-b");
+    const op = await verifyOperatorFiles(readDir(`${PKG}/operator`), REGISTRY, "incident-c");
     if (!op.ok) throw new Error(op.error);
     let read = false;
     const spy = {
       name: "truth.json",
       arrayBuffer: async () => ((read = true), new ArrayBuffer(0)),
     } as unknown as File;
-    const forged = Object.freeze({ packageId: "incident-b", choice: "act_now" });
+    const forged = Object.freeze({ packageId: "incident-c", choice: "act_now" });
     await expect(loadReveal(forged, op.value, [spy])).rejects.toThrow(/without a decision lock/);
     await expect(loadReveal(null as never, op.value, [spy])).rejects.toThrow(/without a decision lock/);
     await expect(loadReveal(issueLockToken("other-package", "act_now"), op.value, [spy])).rejects.toThrow(

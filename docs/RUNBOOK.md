@@ -1,49 +1,46 @@
 # Runbook
 
-## Regenerate the exercise package (needs the isolated Core copy and its virtualenv; Core is not modified)
+AquaScope Main (the sibling repository `aquascope`) produces every package this app shows and serves the live sessions.
+The authoritative contract is Main's `docs/integration/AQUASCOPE_CONTRACT_2.0.md`; the end-to-end operating guide is Main's
+`AQUASCOPE_INTEGRATION_GUIDE.md` and `AQUASCOPE_DEMO_RUNBOOK.md`.
+
+## Run with AquaScope Main (live)
 
 ```
-py -3.12 -I tools/extract-interim/extract.py export --inputs private/incident-b.inputs.json --core-repo C:/Users/rehan/aquascope-core-copy --core-python C:/Users/rehan/aquascope-core-copy/backend/.venv/Scripts/python.exe --out packages/incident-b --replace
-py -3.12 -I tools/extract-interim/extract.py verify --package packages/incident-b --registry registry/ROOTS.txt
+# terminal 1 — AquaScope Main (loopback only)
+cd ..\aquascope\backend
+.venv\Scripts\python -m aquascope.serve --port 8077
+
+# terminal 2 — AquaScope 3D
+npm install
+npm run build
+npm run preview          # http://localhost:4173 ; /api is proxied to http://127.0.0.1:8077
 ```
 
-`private/incident-b.inputs.json` (git-ignored) holds the true spec and the nonce. Without it the same package cannot be
-regenerated; a new `init` produces a new nonce, therefore new roots that must be re-registered in `registry/ROOTS.txt`.
-`packages/*/reveal/` is git-ignored: real reveal files are never committed.
+`AQUASCOPE_MAIN_URL` changes where `npm run dev` / `npm run preview` proxy `/api`. Without Main the app works offline
+from the shipped Scenario Library and the Operator Exercise; live actions say Main is not running and simulate nothing.
+The facilitator reveal key is in Main's `backend/data/live/reveal_key.txt` (or `AQUASCOPE_REVEAL_KEY`).
 
-## Regenerate the Scenario Library (isolated Core copy; Core is not modified)
-
-```
-npm run library -- C:/Users/rehan/aquascope-core-copy --workers 4
-```
-
-Checks the copy is at c569ccc with unmodified source, runs `tools/core-export/scenario_runner.py` in the copy's own
-virtualenv, and writes `library/scenarios/*.json`, `library/manifest.json` and `library/ROOT.txt` (the root embedded in
-the build). Raw Core output is cached in `.cache/library-raw/` (git-ignored); delete it to force a full re-run
-(about 4 minutes). Re-assembling the same raw results is byte-identical.
-
-Then regenerate Core's full hydraulic state for every library scenario (about 10 s):
+## Regenerate the exercise package (AquaScope Main's exporter)
 
 ```
-py -3.12 -I tools/core-export/build_library.py C:/Users/rehan/aquascope-core-copy --sim
+cd ..\aquascope\backend
+.venv\Scripts\python scripts\export_package.py export --inputs ..\private\incident-c.inputs.json --out ..\..\Aquascope-3D\packages\incident-c --replace
 ```
 
-Writes `library/sim/*.json`, `library/sim/manifest.json` and `library/sim/ROOT.txt`. Each file is Core's clean
-hydraulic run (`aquascope.simulation.hydraulic_run`, called exactly as `run_scenario` calls it) and is refused unless its
-pressures match the package's own hidden state. The scenario packages are not touched.
+Then put the printed `operator_root` and `reveal_commitment` on the `incident-c` line of `registry/ROOTS.txt`.
+`private/incident-c.inputs.json` (git-ignored, also copied to this repo's `private/`) holds the true spec and the nonce;
+the same inputs re-export byte-identical packages. How the incident was chosen: `docs/EXERCISE_REPLACEMENT.md`.
 
-## Live Core (optional, local only)
+## Regenerate the Scenario Library (AquaScope Main's exporter, about 65 s)
 
 ```
-$env:AQUASCOPE_CORE_COPY = "C:/Users/rehan/aquascope-core-copy"; npm run live
+cd ..\aquascope\backend
+.venv\Scripts\python scripts\export_package.py library --out ..\..\Aquascope-3D\library
 ```
 
-Starts `scripts/live-server.mjs` on 127.0.0.1:8787; `npm run dev` and `npm run preview` proxy `/live` to it. Without
-it the app works offline from the library and the Live option is disabled. One job at a time; 240 s timeout
-(`AQUASCOPE_LIVE_TIMEOUT_MS`); requests are validated against Core's exported capabilities, results by the app.
-This is what **Introduce leak** uses (select a pipe in the Command Centre): one real Core run, about 15 s, returning the
-scenario and its full hydraulic state. Without the proxy the dialog says Core is not running and offers Core's
-pre-generated run for the same pipe and size.
+Writes 98 contract-2.0 packages (`library/packages/<key>/{operator,reveal}`; the reveal includes Main's remediation
+runs), `library/manifest.json` and `library/ROOT.txt` (embedded in the build). Rebuild the app afterwards.
 
 ## Rebuild the 3D component models (Blender, headless)
 
@@ -73,9 +70,13 @@ to `docs/screenshots/`. Results and their limits: `docs/VISUAL_REPORT.md`.
 
 ```
 npm run lint; npm run typecheck; npm test; npm run build; npm run test:e2e
-py -3.12 -I tools/extract-interim/test_extract.py
-npm run corpus   # regenerates the Python corpus, then checks the TypeScript implementation against it
+npm run test:joint   # REAL AquaScope Main (started and stopped by the tests on 127.0.0.1:8079) + this build
+npm run corpus       # regenerates the Python corpus, then checks the TypeScript implementation against it
+node scripts/perf-live.mjs high docs/perf/live-high.json 16   # live-journey performance (preview + Main running)
 ```
+
+`npm run test:e2e` intercepts `/api/live` in a few tests to simulate Main being absent or failing (labelled SYNTHETIC in
+the specs); every real-Main behaviour is tested by `npm run test:joint`.
 
 ## Run a session (facilitator mode)
 
@@ -85,14 +86,14 @@ npm run build
 npm run preview          # http://localhost:4173
 ```
 
-1. **Load.** The app fetches the operator package (`packages/incident-b/operator/*`, deployed with the build) and verifies
+1. **Load.** The app fetches the operator package (`packages/incident-c/operator/*`, deployed with the build) and verifies
    it against the registry embedded in the build (L0–L4). A rejected package shows its failed check and nothing else.
-2. **Start.** The facilitator types `RESET incident-b` and starts a session. This is a deliberate-action guard, not
+2. **Start.** The facilitator types `RESET incident-c` and starts a session. This is a deliberate-action guard, not
    authentication. Any previous session record is archived in `localStorage` (`aquascope3d.archive.v1`) first.
 3. **Operator.** Diagnosis → Investigation → Measurement → Confirmation → Decision. The 3D view, inspector and the 72 h
    telemetry timeline are available throughout. Lock one of Act now / Investigate, then act / Abstain.
 4. **Reveal.** After the lock a file input appears. The facilitator selects **all 7** files from
-   `packages/incident-b/reveal/` (kept outside the build, git-ignored). They are verified against the commitment fixed
+   `packages/incident-c/reveal/` (kept outside the build, git-ignored). They are verified against the commitment fixed
    before the decision (L5). Wrong or missing files are rejected; the decision stays locked and the facilitator can retry.
    Reveal files are never stored; after a reload they must be selected again.
 5. **Receipt.** In the simulator view, _Create Trust Receipt_, then _Download Trust Receipt_. The receipt is canonical

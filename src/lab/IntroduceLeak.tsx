@@ -1,32 +1,31 @@
 import { useEffect, useRef, useState } from "react";
 import type { ComponentRef } from "../domain/types";
-import { liveHealth, liveRun, type JobStatus, type LiveHealth } from "../scenario/liveClient";
+import { useLive } from "../live/LiveContext";
+import { mainCapabilities, mainHealth, type MainHealth } from "../live/mainClient";
+import { capabilitiesFromMain, type Capabilities } from "../scenario/loadScenario";
 import { useScenario } from "../scenario/ScenarioContext";
 import { clock } from "../ui/format";
-import { ExecutionStatus } from "./ExecutionStatus";
 
-/** The three presets are Core severities (0–1) the Scenario Library already uses; Core alone turns a severity into
- * a physical leak size and reports it with the result. */
+/** The three presets are Main severities (0–1); Main alone turns a severity into a physical leak size and reports it
+ * (in the reveal). */
 export const LEAK_PRESETS = [
-  { id: "low", label: "Small", severity: 0.2, text: "a slow leak; Core may find it hard to detect" },
+  { id: "low", label: "Small", severity: 0.2, text: "a slow leak; Main may find it hard to detect" },
   { id: "medium", label: "Medium", severity: 0.5, text: "a clear leak" },
   { id: "high", label: "Large", severity: 0.8, text: "a burst-sized leak" },
 ] as const;
 type PresetId = (typeof LEAK_PRESETS)[number]["id"];
-/** model mismatch for introduced leaks: the library's level, so results compare with its scenarios */
+/** model mismatch for introduced leaks: one of Main's benchmark levels (Main accepts 0, 0.05, 0.15) */
 const MISMATCH = 0.05;
 
-export type Phase = "waiting" | "running" | "completed" | "failed" | "unavailable";
-
-/** Start time Core accepts for "at the selected time": within Core's range and on its report step, else null. */
+/** Start time Main accepts for "at the selected time": within Main's range and on its report step, else null. */
 export function startAt(t_s: number | null, range: number[] | undefined, step: number): number | null {
   if (t_s === null || !range || range.length < 2 || !(step > 0)) return null;
   const s = Math.round(t_s / step) * step;
   return s >= range[0]! && s <= range[1]! ? s : null;
 }
 
-/** "Introduce leak" for one pipe: a real AquaScope Core run through the local live proxy. Without the proxy, Core's
- * pre-generated run for the same pipe and size is offered instead, labelled as such; nothing is simulated here. */
+/** "Introduce leak" for one pipe: a real AquaScope Main run (live session API). Without Main, Main's pre-generated
+ * library run for the same pipe and size is offered instead, labelled as such; nothing is simulated here. */
 export function IntroduceLeak({
   pipe,
   time_s,
@@ -38,27 +37,30 @@ export function IntroduceLeak({
   onClose: () => void;
 }) {
   const sc = useScenario();
+  const live = useLive();
   const id = pipe.slice(5);
-  const cap = sc.manifest?.capabilities;
-  const [health, setHealth] = useState<LiveHealth | null | undefined>(undefined);
+  const [health, setHealth] = useState<MainHealth | null | undefined>(undefined);
+  const [cap, setCap] = useState<Capabilities | null>(sc.manifest?.capabilities ?? null);
   const [preset, setPreset] = useState<PresetId>("medium");
-  const [when, setWhen] = useState<"core" | "selected">("core");
-  const [phase, setPhase] = useState<Phase>("waiting");
-  const [job, setJob] = useState<JobStatus | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [when, setWhen] = useState<"main" | "selected">("main");
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    void liveHealth().then((h) => {
+    void mainHealth().then(async (h) => {
       setHealth(h);
-      if (!h) setPhase("unavailable");
+      if (h)
+        try {
+          setCap(capabilitiesFromMain(await mainCapabilities()));
+        } catch {
+          /* keep the library's copy of Main's capabilities */
+        }
     });
     box.current?.focus();
   }, []);
   useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && phase !== "running" && onClose();
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
-  }, [phase, onClose]);
+  }, [onClose]);
 
   const valid = cap?.valid_locations.abrupt_leak?.includes(id) ?? false;
   const p = LEAK_PRESETS.find((x) => x.id === preset)!;
@@ -69,32 +71,22 @@ export function IntroduceLeak({
     (s) => s.event_class === "abrupt_leak" && s.location === id && s.severity_label === preset,
   );
 
-  const run = async () => {
+  const run = () => {
     if (!health || !valid) return;
-    setPhase("running");
-    setError(null);
-    setJob(null);
-    try {
-      const { status, bytes, sim } = await liveRun(
-        {
-          event_class: "abrupt_leak",
-          location: id,
-          severity: p.severity,
-          mismatch: MISMATCH,
-          ...(when === "selected" && start !== null ? { start_time: start } : {}),
-        },
-        health,
-        setJob,
-      );
-      await sc.acceptLive(bytes, { seconds: status.seconds ?? 0, steps: status.steps }, sim, {
-        showTruth: true,
-      });
-      setPhase("completed");
-      onClose();
-    } catch (e) {
-      setPhase("failed");
-      setError((e as Error).message);
-    }
+    const request = {
+      event_class: "abrupt_leak",
+      location: id,
+      severity: p.severity,
+      mismatch: MISMATCH,
+      ...(when === "selected" && start !== null ? { start_time: start } : {}),
+    };
+    sc.clear(); // the live session replaces any library scenario on the twin
+    void live.start(request, {
+      label: `a ${p.label.toLowerCase()} leak on pipe ${id}${when === "selected" && start !== null ? ` from ${clock(start)}` : ""}`,
+      request,
+    });
+    onClose();
+    window.location.assign("#/"); // the live journey (observe, investigate, decide, outcome) runs in the 3D twin
   };
 
   return (
@@ -107,22 +99,22 @@ export function IntroduceLeak({
         ref={box}
         tabIndex={-1}
         data-testid="introduce-leak"
-        data-phase={phase}
+        data-phase={health === undefined ? "checking" : health ? "ready" : "unavailable"}
       >
         <h2 id="leak-title">Introduce a leak on pipe {id}</h2>
         <p>
-          AquaScope Core simulates EPANET Net1 for 72 hours with a leak on this pipe, then runs its own
-          detection and diagnosis from the network's 6 sensors, without being told where the leak is. This app
-          draws the result; it calculates nothing itself.
+          AquaScope Main simulates EPANET Net1 for 72 hours with a leak on this pipe, then works only from the
+          network's 6 sensors, without being told where the leak is. This app draws the result; it calculates
+          nothing itself.
         </p>
-        {!valid && (
+        {!valid && cap && (
           <p className="block warn" role="alert">
-            Core does not accept a leak on pipe {id}
+            Main does not accept a leak on pipe {id}
             {id === "110" ? " (the tank riser)" : ""}. Leak pipes:{" "}
-            {cap?.valid_locations.abrupt_leak?.join(", ")}.
+            {cap.valid_locations.abrupt_leak?.join(", ")}.
           </p>
         )}
-        <fieldset className="seg" aria-label="Leak size" disabled={phase === "running"}>
+        <fieldset className="seg" aria-label="Leak size">
           <legend>Leak size</legend>
           {LEAK_PRESETS.map((x) => (
             <label key={x.id}>
@@ -134,16 +126,16 @@ export function IntroduceLeak({
               />{" "}
               <b>{x.label}</b>{" "}
               <small>
-                Core severity {x.severity}: {x.text}
+                Main severity {x.severity}: {x.text}
               </small>
             </label>
           ))}
         </fieldset>
-        <fieldset className="seg" aria-label="Start time" disabled={phase === "running" || !health}>
+        <fieldset className="seg" aria-label="Start time" disabled={!health}>
           <legend>Start time</legend>
           <label>
-            <input type="radio" name="leak-when" checked={when === "core"} onChange={() => setWhen("core")} />{" "}
-            Let Core choose{" "}
+            <input type="radio" name="leak-when" checked={when === "main"} onChange={() => setWhen("main")} />{" "}
+            Let Main choose{" "}
             <small>
               between {range ? `${clock(range[0]!)} and ${clock(range[1]!)}` : "its limits"}, from the run's
               seed
@@ -163,49 +155,42 @@ export function IntroduceLeak({
                 ? clock(start)
                 : time_s === null
                   ? "open a scenario to pick a time on its timeline"
-                  : `${clock(time_s)} is outside Core's range`}
+                  : `${clock(time_s)} is outside Main's range`}
             </small>
           </label>
         </fieldset>
         <p className="foot">
-          Core turns the severity into a physical leak size and reports it with the result. Model mismatch{" "}
-          {MISMATCH}, sensor noise 0.1 m, new seed (9,000,000+, never a benchmark case).
+          Model mismatch {MISMATCH}, sensor noise 0.1 m. Main draws a fresh seed (9,000,001+, never a
+          benchmark case).
         </p>
 
         <div className="lifecycle" aria-live="polite" data-testid="leak-phase">
           <b>
-            {phase === "waiting" && "Ready: nothing has been sent to Core."}
-            {phase === "running" && "Core is running the simulation…"}
-            {phase === "completed" && "Core finished; loading its result."}
-            {phase === "failed" && "Core's run failed. Nothing was loaded."}
-            {phase === "unavailable" &&
-              (health === undefined ? "Checking for AquaScope Core…" : "AquaScope Core is not running here.")}
+            {health === undefined
+              ? "Checking for AquaScope Main…"
+              : health
+                ? "Ready: nothing has been sent to Main."
+                : "AquaScope Main is not running here."}
           </b>
-          {phase === "running" && <ExecutionStatus job={job} />}
-          {error && (
-            <p role="alert" className="block fail">
-              {error}
-            </p>
-          )}
         </div>
 
-        {phase === "unavailable" && health === null && (
+        {health === null && (
           <div className="block">
             <p>
-              A new simulation needs the local Core proxy (<code>npm run live</code>, see the runbook).
+              A new simulation needs AquaScope Main (<code>python -m aquascope.serve</code>, see the runbook).
               Without it, nothing new can be simulated.
             </p>
             {lib ? (
               <p>
-                Core has already simulated a <b>{p.label.toLowerCase()}</b> leak on pipe {id} for the Scenario
-                Library (start time chosen by Core).{" "}
+                Main has already simulated a <b>{p.label.toLowerCase()}</b> leak on pipe {id} for the Scenario
+                Library (start time chosen by Main).{" "}
                 <button
                   type="button"
                   className="primary"
                   disabled={sc.loading !== null}
                   onClick={() => void sc.loadFromLibrary(lib.key, { showTruth: true }).then(onClose)}
                 >
-                  Load Core's pre-generated run
+                  Load Main's pre-generated run
                 </button>
               </p>
             ) : (
@@ -215,18 +200,12 @@ export function IntroduceLeak({
         )}
 
         <div className="modal-actions">
-          <button type="button" onClick={onClose} disabled={phase === "running"}>
-            {phase === "running" ? "Waiting for Core…" : "Cancel"}
+          <button type="button" onClick={onClose}>
+            Cancel
           </button>
           {health && (
-            <button
-              type="button"
-              className="primary"
-              disabled={!valid || phase === "running"}
-              onClick={() => void run()}
-              data-testid="leak-run"
-            >
-              {phase === "failed" ? "Try again" : "Run on AquaScope Core"}
+            <button type="button" className="primary" disabled={!valid} onClick={run} data-testid="leak-run">
+              Run on AquaScope Main
             </button>
           )}
         </div>

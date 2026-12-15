@@ -185,7 +185,7 @@ test.describe("with the local reveal files", () => {
     const dl = page.waitForEvent("download");
     await tabTo(page, page.getByRole("button", { name: "Download Trust Receipt" }));
     await page.keyboard.press("Enter");
-    expect((await dl).suggestedFilename()).toMatch(/^trust-receipt-incident-b-[0-9a-f]{8}\.json$/);
+    expect((await dl).suggestedFilename()).toMatch(/^trust-receipt-incident-c-[0-9a-f]{8}\.json$/);
   });
 });
 

@@ -5,3 +5,4 @@
 packages/** -text
 registry/** -text
 evidence/** -text
+library/** -text

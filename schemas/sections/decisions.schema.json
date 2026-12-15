@@ -396,6 +396,9 @@
               },
               "required": ["kind", "target"],
               "additionalProperties": false
+            },
+            "description": {
+              "type": "string"
             }
           },
           "required": ["policy", "intervention_from", "intervention"],
@@ -429,6 +432,9 @@
               },
               "required": ["kind", "target"],
               "additionalProperties": false
+            },
+            "description": {
+              "type": "string"
             }
           },
           "required": ["policy", "intervention_from", "intervention"],
@@ -462,6 +468,9 @@
               },
               "required": ["kind", "target"],
               "additionalProperties": false
+            },
+            "description": {
+              "type": "string"
             }
           },
           "required": ["policy", "intervention_from", "intervention"],
@@ -470,7 +479,131 @@
       },
       "required": ["act_now", "investigate", "abstain"],
       "additionalProperties": false
+    },
+    "decision": {
+      "type": "object",
+      "description": "Main's single recommendation (contract 2.0 R1): derived by aquascope.engine.decision from Main's own outputs",
+      "properties": {
+        "kind": {
+          "enum": ["act_now", "investigate", "abstain"]
+        },
+        "summary": {
+          "type": "string"
+        },
+        "plan_recommendation": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string"
+            },
+            "target": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": ["kind", "target", "reason"]
+        },
+        "field_tasks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "target": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "description": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": ["kind", "target", "description"]
+          }
+        },
+        "uncertainty": {
+          "type": "object",
+          "properties": {
+            "diagnosis_status": {
+              "type": "string"
+            },
+            "leading_hypotheses": {
+              "type": "array"
+            },
+            "confirmation_status": {
+              "type": "string"
+            }
+          },
+          "required": ["diagnosis_status", "leading_hypotheses", "confirmation_status"]
+        },
+        "rule": {
+          "type": "string"
+        }
+      },
+      "required": ["kind", "summary", "plan_recommendation", "field_tasks", "uncertainty", "rule"]
+    },
+    "automatic": {
+      "type": "object",
+      "description": "the automatic pipeline's confirmation, plan recommendation and decision, kept when a named operator confirmed the fault"
+    },
+    "operator_confirmation": {
+      "type": "object",
+      "properties": {
+        "operator_id": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "at_utc": {
+          "type": "string"
+        },
+        "event_class": {
+          "type": "string"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["operator_id", "note", "at_utc", "event_class", "location"]
     }
   },
-  "required": ["diagnosis", "investigation", "confirmation", "plan", "choices"]
+  "required": ["diagnosis", "investigation", "confirmation", "plan", "choices", "decision"]
 }

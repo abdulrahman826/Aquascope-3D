@@ -20,7 +20,7 @@ import trustReceipt from "../../schemas/trust-receipt.schema.json";
 const ajv = new Ajv2020({ allErrors: true, strict: true, allowUnionTypes: true });
 const c = (s: object) => ajv.compile(s);
 
-export const SUPPORTED_MAJOR = 1;
+export const SUPPORTED_MAJOR = 2;
 export const validators = {
   operatorCore: c(operatorCore),
   revealCore: c(revealCore),
@@ -44,6 +44,8 @@ export const sectionData: Record<string, ValidateFunction> = {
 };
 export const OPERATOR_SECTIONS = ["network", "observed", "nominal", "decisions", "measurement"] as const;
 export const REVEAL_SECTIONS = ["truth", "verification", "counterfactuals", "evaluation"] as const;
+/** Contract 2.0: recorded packages (the Scenario Library) may add Main's remediation runs to the reveal. */
+export const OPTIONAL_REVEAL_SECTIONS = ["remediation"] as const;
 
 export function errorsOf(v: ValidateFunction): string {
   return (v.errors ?? []).map((e) => `${e.instancePath || "/"} ${e.message ?? ""}`).join("; ");

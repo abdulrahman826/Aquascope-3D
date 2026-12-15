@@ -91,16 +91,18 @@ export type OperatorCore = {
   reveal_commitment: { value: string };
 };
 
-export function normaliseOperator(
-  core: OperatorCore,
-  operatorRoot: string,
-  s: Record<string, Env>,
-): OperatorIncident {
+/** The observation part of a package (network, telemetry, nominal model at the sensors): everything an operator
+ * sees before any diagnosis. Shared by the full operator package and a live session's observation stage. */
+export function normaliseObservation(s: Record<string, Env>): {
+  network: Network;
+  time_s: number[];
+  observed: OperatorIncident["observed"];
+  nominal: OperatorIncident["nominal"];
+  R: RefResolver;
+} {
   const net = s.network!.data,
     obs = s.observed!.data,
-    nom = s.nominal!.data,
-    dec = s.decisions!.data;
-  const meas = s.measurement!.data.measurement;
+    nom = s.nominal!.data;
   const R = new RefResolver(net);
   const network: Network = {
     networkId: net.network_id,
@@ -186,6 +188,18 @@ export function normaliseOperator(
   for (const id of net.sensors.flow)
     if (!observed.flow.has(linkRef(id))) throw new NormaliseError(`no telemetry for flow sensor ${id}`);
 
+  return { network, time_s: time, observed, nominal, R };
+}
+
+export function normaliseOperator(
+  core: OperatorCore,
+  operatorRoot: string,
+  s: Record<string, Env>,
+): OperatorIncident {
+  const { network, time_s: time, observed, nominal, R } = normaliseObservation(s);
+  const obs = s.observed!.data,
+    dec = s.decisions!.data;
+  const meas = s.measurement!.data.measurement;
   const d = dec.diagnosis,
     det = d.detection;
   if (det.score.length !== time.length - 1)

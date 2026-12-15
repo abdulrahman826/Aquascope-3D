@@ -37,12 +37,10 @@ export function ScenarioBar({ route, children }: { route: RouteId; children?: Re
             <span className="k">Mode</span>{" "}
             <span data-testid="scenario-mode">
               {execution?.kind === "library"
-                ? `pre-generated · Core ${active!.coreCommit.slice(0, 7)}`
-                : execution?.kind === "live"
-                  ? `live · local Core copy ${active!.coreCommit.slice(0, 7)}`
-                  : execution?.kind === "failed"
-                    ? "last run failed"
-                    : "—"}
+                ? `pre-generated · Main ${active!.coreCommit.slice(0, 7)}`
+                : execution?.kind === "failed"
+                  ? "last library load failed"
+                  : "—"}
             </span>
           </span>
         </>

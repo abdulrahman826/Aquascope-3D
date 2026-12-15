@@ -2,9 +2,9 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 
-export const PKG_ID = "incident-b";
-export const REVEAL_DIR = path.resolve("packages/incident-b/reveal");
-export const OPERATOR_DIR = path.resolve("packages/incident-b/operator");
+export const PKG_ID = "incident-c";
+export const REVEAL_DIR = path.resolve("packages/incident-c/reveal");
+export const OPERATOR_DIR = path.resolve("packages/incident-c/operator");
 export const HAS_REVEAL = existsSync(REVEAL_DIR);
 export const revealFiles = () => readdirSync(REVEAL_DIR).map((f) => path.join(REVEAL_DIR, f));
 

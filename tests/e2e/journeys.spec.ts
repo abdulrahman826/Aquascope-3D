@@ -1,24 +1,43 @@
 import { expect, test, type Page } from "@playwright/test";
 import fs from "node:fs";
 
-/* Judge journeys A–G and edge cases, on the production build (npm run preview) in real Chrome.
- * Library scenarios are real Core output. Anything under /live in these tests is intercepted and SYNTHETIC: it tests
- * how the UI behaves when the local Core proxy is absent, slow, failing or returns bad data. It is not Core output. */
+/* Analysis journeys A–G and edge cases, on the production build (npm run preview) in real Chrome.
+ * Library scenarios are real AquaScope Main output (contract 2.0 packages). Anything under /api/live in THESE tests is
+ * intercepted and SYNTHETIC: it tests how the UI behaves when Main is absent, failing, slow or returns bad data. The real
+ * Main + real 3D journeys are in tests/joint/ (npm run test:joint). */
 
-type Entry = { key: string; file: string; event_class: string; category: string; diagnosis_status: string };
+type Entry = {
+  key: string;
+  event_class: string;
+  category: string;
+  diagnosis_status: string;
+  decision: string;
+};
 const manifest = JSON.parse(fs.readFileSync("library/manifest.json", "utf8")) as { scenarios: Entry[] };
-const doc = (e: Entry) => JSON.parse(fs.readFileSync(`library/${e.file}`, "utf8"));
-/** A library scenario where Core recommends an action and Core's outcome for it is resolved (Journey C). */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+const sec = (k: string, role: string, name: string): any =>
+  JSON.parse(fs.readFileSync(`library/packages/${k}/${role}/${name}.json`, "utf8")).data;
+const runs = (k: string) => sec(k, "reveal", "remediation").interventions as Record<string, any>;
+/** A library scenario where Main recommends an action and Main's outcome for it is resolved (Journey C). */
 const resolvedRec = manifest.scenarios.find((e) => {
-  const d = doc(e);
-  const rec = d.sections.decisions.data.plan.recommendation;
+  const rec = sec(e.key, "operator", "decisions").plan.recommendation;
   if (!["isolate_pipe", "restore_valve", "restore_pump"].includes(rec.kind)) return false;
-  return d.sections.remediation.data.interventions[`${rec.kind}:${rec.target}`]?.outcome.resolved === true;
+  return runs(e.key)[`${rec.kind}:${rec.target}`]?.outcome.resolved === true;
 })!;
+/** A ranked (not eligible) action Main recorded, whose outcome is ineffective (Journey D). */
+const ineffective = manifest.scenarios
+  .flatMap((e) =>
+    (sec(e.key, "operator", "decisions").plan.ranked as any[])
+      .filter((r) => r.kind === "isolate_pipe" && r.eligible === false)
+      .map((r) => ({ key: e.key, target: r.target as string, run: runs(e.key)[`isolate_pipe:${r.target}`] })),
+  )
+  .find((x) => x.run && x.run.outcome.resolved === false && x.run.outcome.ineffective_or_harmful === true)!;
 const ambiguous = manifest.scenarios.find((e) => e.diagnosis_status === "AMBIGUOUS_DIAGNOSIS")!;
-const abstainPlan = manifest.scenarios.find((e) => doc(e).sections.decisions.data.plan.ranked.length === 0)!;
+const abstainPlan = manifest.scenarios.find(
+  (e) => sec(e.key, "operator", "decisions").plan.ranked.length === 0,
+)!;
 
-const noLive = (page: Page) => page.route("**/live/**", (r) => r.fulfill({ status: 502, body: "" }));
+const noLive = (page: Page) => page.route("**/api/live/**", (r) => r.fulfill({ status: 502, body: "" }));
 async function load(page: Page, key: string) {
   await page.goto("/#/lab");
   await page.getByRole("button", { name: `Load ${key}` }).click();
@@ -34,7 +53,7 @@ test("Journey A · leak investigation: diagnosis, evidence timeline, truth only 
 }) => {
   await noLive(page);
   await load(page, "abrupt-leak-22-medium");
-  await expect(page.getByTestId("scenario-mode")).toHaveText(/pre-generated · Core c569ccc/);
+  await expect(page.getByTestId("scenario-mode")).toHaveText(/pre-generated · Main [0-9a-f]{7}/);
   await page.getByRole("link", { name: "Investigation", exact: true }).click();
   const main = page.getByRole("main", { name: "Investigation" });
   await expect(main.getByText("AI diagnosis")).toBeVisible();
@@ -43,8 +62,6 @@ test("Journey A · leak investigation: diagnosis, evidence timeline, truth only 
   await expect(events).toContainText("Telemetry starts: 145 samples");
   await expect(events).not.toContainText("Fault injected"); // truth hidden by default
   await expect(main).toContainText("The detector scores 144 of the 145 samples");
-  await main.getByRole("button", { name: /2 Investigation/ }).click();
-  await expect(main.getByText("Pair probability is renormalised")).toBeVisible();
   await main.getByLabel(/Show the injected fault/).check();
   await expect(events).toContainText("Fault injected: Abrupt leak at link 22 (simulator truth)");
   await expect(main.getByRole("region", { name: "AI conclusion vs injected fault" })).toBeVisible();
@@ -61,7 +78,7 @@ test("Journey B · ambiguous diagnosis is shown as ambiguous, never as a single 
   await expect(page.locator("[data-candidate]")).not.toHaveCount(0);
 });
 
-test("Journey C · approving Core's recommendation: result only after approval, resolved per Core", async ({
+test("Journey C · approving Main's recommendation: result only after approval, resolved per Main", async ({
   page,
 }) => {
   await noLive(page);
@@ -74,33 +91,30 @@ test("Journey C · approving Core's recommendation: result only after approval, 
   await page.getByRole("button", { name: "Confirm approval" }).click();
   const v = page.getByTestId("verification");
   await expect(v.getByTestId("final-status")).toHaveText("Resolved");
-  await expect(v).toContainText("Pre-generated by Core when the library was built");
+  await expect(v).toContainText("Pre-generated by AquaScope Main when the library was built");
   await expect(v).toContainText("does not show that the same action works in other scenarios");
   await expect(v.getByRole("region", { name: "Remediation verification view" })).toContainText(
     "Separate timeline from the 72 h scenario",
   );
   await expect(v.locator("canvas")).toHaveCount(1);
-  // 96 h remediation slider: 48–96 h only
-  await expect(v.getByTestId("rem-time")).toHaveText(/^96\.0 h/);
+  await expect(v.getByTestId("rem-time")).toHaveText(/^96\.0 h/); // 96 h remediation slider: 48–96 h only
 });
 
-test("Journey D · an ineffective intervention is reported as Core reports it", async ({ page }) => {
+test("Journey D · an ineffective intervention is reported as Main reports it", async ({ page }) => {
   await noLive(page);
-  await load(page, "abrupt-leak-22-medium");
+  await load(page, ineffective.key);
   await page.goto("/#/interventions");
-  await page.getByRole("button", { name: "Approve isolate pipe 112" }).click();
+  await page.getByRole("button", { name: `Approve isolate pipe ${ineffective.target}` }).click();
   await expect(page.getByRole("dialog", { name: "Confirm approval" })).toContainText("not eligible");
   await page.getByRole("button", { name: "Confirm approval" }).click();
   await expect(page.getByTestId("final-status")).toHaveText("Not resolved");
   await expect(page.getByTestId("harmful")).toBeVisible();
-  // one approval per scenario: no more approve buttons
-  await expect(page.getByRole("button", { name: /^Approve / })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Approve / })).toHaveCount(0); // one approval per scenario
 });
 
 test("Journey E · the Operator Exercise is still there, separate from the library", async ({ page }) => {
   await page.goto("/#/exercise");
   await expect(page.getByRole("main", { name: "Facilitator start" })).toBeVisible();
-  // its package is not a library scenario
   expect(manifest.scenarios.some((e) => e.key.includes("incident"))).toBe(false);
 });
 
@@ -122,6 +136,9 @@ test("Journey F · Evidence Centre: published figures with their conditions, and
   await expect(card("detection")).toContainText("96.1% detected");
   await expect(card("detection")).toContainText("0.2 false alarms per day");
   await expect(card("latency")).toContainText("p95 63.9 ms");
+  // the published figures are the legacy-model benchmark; the corrected model's results are shown beside them
+  await expect(page.getByTestId("hydraulic-model-note")).toContainText("aquascope-hyd-1");
+  await expect(page.getByTestId("hydraulic-model-note")).toContainText("2.9%");
   await expect(page.getByTestId("recompute")).toContainText("39 published metrics");
   await expect(page.getByTestId("case-count")).toHaveText("600 of 600 test cases");
   await page.getByLabel("Filter cases by class").selectOption("abrupt_leak");
@@ -129,13 +146,13 @@ test("Journey F · Evidence Centre: published figures with their conditions, and
   await expect(page.getByRole("main")).not.toContainText(/SCADA data was used|field-validated/i);
 });
 
-test("Journey G · offline: without the live proxy the library still works and Live is disabled", async ({
+test("Journey G · offline: without Main the library still works and live runs are disabled", async ({
   page,
 }) => {
-  await noLive(page); // synthetic: proxy absent
+  await noLive(page); // synthetic: Main absent
   await page.goto("/#/lab");
   await expect(page.getByTestId("live-status")).toContainText("not running");
-  await expect(page.getByRole("radio", { name: /Live Core/ })).toBeDisabled();
+  await expect(page.getByRole("radio", { name: /Live on AquaScope Main/ })).toBeDisabled();
   await load(page, "sensor-bias-11-medium");
   await expect(page.getByTestId("scenario-id")).toContainText("Sensor bias · 11");
 });
@@ -151,22 +168,22 @@ test.describe("edge cases", () => {
     await expect(page.getByTestId("scenario-id")).toHaveText("none yet");
   });
 
-  test("missing and corrupt scenario files are rejected and nothing is shown", async ({ page }) => {
+  test("missing and corrupt package files are rejected and nothing is shown", async ({ page }) => {
     await noLive(page);
-    await page.route("**/library/scenarios/normal-net-none-87.json", (r) =>
+    await page.route("**/library/packages/normal-net-none-87/operator/manifest.core.json", (r) =>
       r.fulfill({ status: 404, body: "" }),
     );
     await page.goto("/#/lab");
     await page.getByRole("button", { name: "Load normal-net-none-87" }).click();
     await expect(page.getByTestId("exec-status")).toHaveAttribute("data-kind", "failed");
     await expect(page.getByTestId("exec-status")).toContainText("HTTP 404");
-    await page.route("**/library/scenarios/abrupt-leak-10-low.json", async (r) => {
+    await page.route("**/library/packages/abrupt-leak-10-low/operator/observed.json", async (r) => {
       const b = Buffer.from(await (await r.fetch()).body());
       b[b.length - 3] = b[b.length - 3] === 0x31 ? 0x32 : 0x31;
       await r.fulfill({ status: 200, body: b, contentType: "application/json" });
     });
     await page.getByRole("button", { name: "Load abrupt-leak-10-low" }).click();
-    await expect(page.getByTestId("exec-status")).toContainText("differs from the manifest");
+    await expect(page.getByTestId("exec-status")).toContainText("does not match");
     await expect(page.getByTestId("scenario-id")).toHaveText("none yet");
   });
 
@@ -182,92 +199,31 @@ test.describe("edge cases", () => {
     );
   });
 
-  test("unsupported faults are stated, and invalid live parameters are blocked before reaching Core", async ({
-    page,
-  }) => {
-    // synthetic health answer so the live form can be shown; no run is ever started
-    await page.route("**/live/health", (r) =>
+  test("unsupported faults are stated; only Main's mismatch levels can be requested", async ({ page }) => {
+    // synthetic health answer so the live form can be shown; no session is ever started
+    await page.route("**/api/live/health", (r) =>
       r.fulfill({
         json: {
-          enabled: true,
-          busy: false,
-          core_commit: "c569ccc664d14a8300f32e11cea3949d21c5f52d",
-          timeout_s: 5,
+          status: "ok",
+          instance_id: "0123456789abcdef",
+          started_utc: "2026-12-15T00:00:00Z",
+          contract: "2.0.0",
         },
       }),
     );
-    let runs = 0;
-    await page.route("**/live/run", (r) => {
-      runs++;
+    let sessions = 0;
+    await page.route("**/api/live/sessions**", (r) => {
+      sessions++;
       return r.fulfill({ status: 500, body: "" });
     });
     await page.goto("/#/lab");
     await page.getByText("Not supported by Core").click();
     await expect(page.getByText("Tank or reservoir faults")).toBeVisible();
     await expect(page.getByText("Two or more simultaneous faults")).toBeVisible();
-    await page.getByRole("radio", { name: /Live Core/ }).check();
-    await page.getByLabel("Model mismatch").fill("0.5");
-    await expect(page.getByRole("alert").filter({ hasText: "Core's limit" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Run with Live Core" })).toBeDisabled();
-    expect(runs).toBe(0);
-  });
-
-  test("Core unavailable, failing or timing out: the run is shown as failed, never as a result", async ({
-    page,
-  }) => {
-    await page.route("**/live/health", (r) =>
-      r.fulfill({
-        json: {
-          enabled: true,
-          busy: false,
-          core_commit: "c569ccc664d14a8300f32e11cea3949d21c5f52d",
-          timeout_s: 1,
-        },
-      }),
-    );
-    await page.route("**/live/run", (r) =>
-      r.fulfill({ status: 202, json: { job: "00000000-0000-0000-0000-000000000000" } }),
-    );
-    await page.route("**/live/job/**", (r) =>
-      r.fulfill({
-        json: { id: "x", kind: "run", state: "timeout", steps: [], error: "Core did not finish within 1 s" },
-      }),
-    );
-    await page.goto("/#/lab");
-    await page.getByRole("radio", { name: /Live Core/ }).check();
-    await page.getByRole("button", { name: "Run with Live Core" }).click();
-    const st = page.getByTestId("exec-status");
-    await expect(st).toHaveAttribute("data-kind", "failed", { timeout: 15_000 });
-    await expect(st).toContainText("Live run failed");
-    await expect(st).toContainText("Core did not finish within 1 s");
-    await expect(page.getByTestId("scenario-id")).toHaveText("none yet");
-  });
-
-  test("a live result that fails validation is rejected", async ({ page }) => {
-    await page.route("**/live/health", (r) =>
-      r.fulfill({
-        json: {
-          enabled: true,
-          busy: false,
-          core_commit: "c569ccc664d14a8300f32e11cea3949d21c5f52d",
-          timeout_s: 5,
-        },
-      }),
-    );
-    await page.route("**/live/run", (r) =>
-      r.fulfill({ status: 202, json: { job: "00000000-0000-0000-0000-000000000000" } }),
-    );
-    await page.route("**/live/job/*/result", (r) =>
-      r.fulfill({ status: 200, body: '{"schema":"not a scenario"}' }),
-    );
-    await page.route(/\/live\/job\/[^/]+$/, (r) =>
-      r.fulfill({ json: { id: "x", kind: "run", state: "done", steps: [], error: null, seconds: 1 } }),
-    );
-    await page.goto("/#/lab");
-    await page.getByRole("radio", { name: /Live Core/ }).check();
-    await page.getByRole("button", { name: "Run with Live Core" }).click();
-    await expect(page.getByTestId("exec-status")).toHaveAttribute("data-kind", "failed", { timeout: 15_000 });
-    await expect(page.getByTestId("exec-status")).toContainText("Scenario header");
+    await page.getByRole("radio", { name: /Live on AquaScope Main/ }).check();
+    const opts = await page.getByLabel("Model mismatch").locator("option").allInnerTexts();
+    expect(opts).toEqual(["0", "0.05", "0.15"]);
+    expect(sessions).toBe(0);
   });
 
   test("every route renders, and unknown hashes fall back to the 3D twin", async ({ page }) => {

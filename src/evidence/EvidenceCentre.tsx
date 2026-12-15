@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import ev from "../../evidence/benchmark/core_evaluation.json";
 import recomputed from "../../evidence/benchmark/recomputed.json";
 import rem from "../../evidence/benchmark/remediation/fresh_test_evaluation.json";
+import hyd from "../../evidence/benchmark/hydraulic_model_comparison.json";
 import remCheck from "../../evidence/benchmark/remediation/recomputed_remediation.json";
 import { FAULTS } from "../lab/faults";
 
@@ -164,6 +165,7 @@ export function EvidenceCentre() {
           <b>Scope:</b> {ev.disclaimer} No field validation, no SCADA data, one network (Net1). {rem.disclaimer}
         </p>
       </section>
+      <HydraulicModelNote />
       <section className="cards" aria-label="Headline results">
         {CARDS.map((c) => (
           <article key={c.id} className="panel card" data-testid={`card-${c.id}`}>
@@ -236,5 +238,69 @@ export function EvidenceCentre() {
         <Cases />
       </section>
     </main>
+  );
+}
+
+const p1 = (x: number) => `${(x * 100).toFixed(1)}%`;
+const f3 = (x: number) => x.toFixed(3);
+
+/** The published figures above were produced with AquaScope Main's legacy hydraulic model, whose leak placement
+ * doubled the leaking pipe's length. Main re-evaluated the same frozen models under the corrected model; both are
+ * shown, from Main's own summary file (with source hashes), never adjusted here. */
+function HydraulicModelNote() {
+  const a = hyd.legacy_hyd1,
+    b = hyd.corrected_hyd2;
+  const rows: [string, string, string][] = [
+    ["Classification macro-F1 (random forest)", f3(a.rf_macro_f1), f3(b.rf_macro_f1)],
+    ["Calibration ECE", f3(a.rf_ece), f3(b.rf_ece)],
+    ["Leak localisation top-1 / top-3 (n = 120)", `${p1(a.localisation_top1)} / ${p1(a.localisation_top3)}`, `${p1(b.localisation_top1)} / ${p1(b.localisation_top3)}`],
+    ["Event detection rate", p1(a.event_detection_rate), p1(b.event_detection_rate)],
+    ["False alarms per day", String(a.false_alarms_per_day), String(b.false_alarms_per_day)],
+    [
+      "Gated pipeline: ineffective or harmful (n = 240 hydraulic faults)",
+      p1(a.pipeline_ineffective_or_harmful_rate),
+      p1(b.pipeline_ineffective_or_harmful_rate),
+    ],
+    ["Gated pipeline: acts / resolves", `${p1(a.pipeline_intervention_rate)} / ${p1(a.pipeline_resolved_rate)}`, `${p1(b.pipeline_intervention_rate)} / ${p1(b.pipeline_resolved_rate)}`],
+    ["Act-at-once baseline: ineffective or harmful", p1(a.naive_ineffective_or_harmful_rate), p1(b.naive_ineffective_or_harmful_rate)],
+    ["Investigation confirmations correct", `${a.confirmations_correct}/${a.confirmations_n}`, `${b.confirmations_correct}/${b.confirmations_n}`],
+  ];
+  return (
+    <section className="panel block warn" aria-label="Hydraulic model" data-testid="hydraulic-model-note">
+      <h2>Which hydraulic model these figures come from</h2>
+      <p>
+        The figures below were published with Main's legacy hydraulic model <code>aquascope-hyd-1</code>. In it, placing
+        a leak doubled the leaking pipe's length, so leak scenarios differed from the normal network even before the
+        leak started. Main now simulates with the corrected model <code>aquascope-hyd-2</code> and re-evaluated the same
+        frozen models and policies on it. The re-evaluation has an honest regression: the gated pipeline is ineffective or
+        harmful in <b>{p1(b.pipeline_ineffective_or_harmful_rate)}</b> of hydraulic faults instead of 0%.
+      </p>
+      <table className="outcomes">
+        <thead>
+          <tr>
+            <th />
+            <th>Published (hyd-1)</th>
+            <th>Corrected model (hyd-2)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([k, x, y]) => (
+            <tr key={k}>
+              <td>{k}</td>
+              <td className="num">{x}</td>
+              <td className="num">{y}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="foot">
+        Wrong leak confirmations under the corrected model:{" "}
+        {hyd.corrected_wrong_leak_confirmations
+          .map((w) => `${w.n} × leak on pipe ${w.true_leak_pipe} confirmed at ${w.confirmed_location}`)
+          .join("; ")}
+        . The confirmation policy, re-selected on the validation split by the same pre-registered rule, is unchanged.
+        Source: Main <code>backend/data/benchmarks/hydraulic_model_comparison.json</code>.
+      </p>
+    </section>
   );
 }

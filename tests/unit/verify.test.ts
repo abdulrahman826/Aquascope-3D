@@ -20,7 +20,7 @@ const expectFail = (r: Result<unknown>, id: string, re: RegExp) => {
   const after = r.checks.slice(r.checks.indexOf(f) + 1);
   expect(after.every((c) => c.status === "not_run")).toBe(true);
 };
-const verifyOp = (files = OP, reg = REGISTRY) => verifyOperatorFiles(files, reg, "incident-b");
+const verifyOp = (files = OP, reg = REGISTRY) => verifyOperatorFiles(files, reg, "incident-c");
 
 describe("operator verification (L0–L4)", () => {
   it("accepts the real package with every check passing", async () => {
@@ -35,7 +35,7 @@ describe("operator verification (L0–L4)", () => {
       "op.registry",
       /not in the embedded registry/,
     );
-    const reg = parseRegistry(`incident-b ${"0".repeat(64)} ${"0".repeat(64)}\n`);
+    const reg = parseRegistry(`incident-c ${"0".repeat(64)} ${"0".repeat(64)}\n`);
     expectFail(await verifyOp(OP, reg), "op.registry", /not the registered/);
   });
   it("L0: modified section bytes, modified manifest, oversized file", async () => {
@@ -77,8 +77,8 @@ describe("operator verification (L0–L4)", () => {
     expectFail(await verifyOp({ ...OP, "network.json": bom }), "op.canonical", /byte-order mark/);
   });
   it("L1: unknown major version is refused with a clear message", async () => {
-    const { files, registry } = await repackOperator(OP, (_s, core) => (core.schema_version = "2.0.0"));
-    expectFail(await verifyOp(files, registry), "op.manifest", /unsupported package version 2.0.0/);
+    const { files, registry } = await repackOperator(OP, (_s, core) => (core.schema_version = "3.0.0"));
+    expectFail(await verifyOp(files, registry), "op.manifest", /unsupported package version 3.0.0/);
   });
   it("L2: section schema violations and reveal-only visibility", async () => {
     let p = await repackOperator(OP, (s) => delete s["observed.json"].data.units);
@@ -221,7 +221,7 @@ describe.runIf(HAS_REVEAL)("reveal verification (L5) — needs the local, git-ig
       readDir(`${PKG}/operator`),
       (_s, core) => (core.display_label = "Another incident"),
     );
-    const r2 = await verifyOperatorFiles(p.files, p.registry, "incident-b");
+    const r2 = await verifyOperatorFiles(p.files, p.registry, "incident-c");
     if (!r2.ok) throw new Error(r2.error);
     expectFail(await verifyRevealFiles(r2.value, files(RV)), "rv.link", /different operator package/);
   });
@@ -278,9 +278,9 @@ describe("operator loader", () => {
   it("fetches only operator files listed by the manifest, then verifies", async () => {
     const { loadOperatorPackage } = await import("../../src/contract/loadOperator");
     const log: string[] = [];
-    const r = await loadOperatorPackage("incident-b", REGISTRY, serve(OP, log));
+    const r = await loadOperatorPackage("incident-c", REGISTRY, serve(OP, log));
     expect(r.ok).toBe(true);
-    expect(log.every((u) => u.startsWith("packages/incident-b/operator/"))).toBe(true);
+    expect(log.every((u) => u.startsWith("packages/incident-c/operator/"))).toBe(true);
     expect(log.some((u) => u.includes("reveal"))).toBe(false);
     expect(log).toHaveLength(7);
   });
@@ -290,7 +290,7 @@ describe("operator loader", () => {
     core.sections.push({ file: "../reveal/truth.json", sha256: "0".repeat(64), bytes: 1 });
     const log: string[] = [];
     const r = await loadOperatorPackage(
-      "incident-b",
+      "incident-c",
       REGISTRY,
       serve({ ...OP, "manifest.core.json": enc(core) }, log),
     );
@@ -301,7 +301,7 @@ describe("operator loader", () => {
     const { loadOperatorPackage } = await import("../../src/contract/loadOperator");
     const { ["nominal.json"]: _x, ...rest } = OP;
     void _x;
-    const r = await loadOperatorPackage("incident-b", REGISTRY, serve(rest, []));
+    const r = await loadOperatorPackage("incident-c", REGISTRY, serve(rest, []));
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error).toMatch(/nominal.json: HTTP 404/);
   });

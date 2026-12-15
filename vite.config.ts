@@ -17,24 +17,26 @@ function git(cmd: string): string | null {
 const commit = git("rev-parse HEAD") ?? "uncommitted";
 const dirty = commit === "uncommitted" || (git("status --porcelain") ?? "x") !== "";
 
+const MAIN_URL = process.env.AQUASCOPE_MAIN_URL ?? "http://127.0.0.1:8077";
 const SAFE = /^(manifest\.core\.json|[a-z0-9][a-z0-9_-]{0,62}(\.json)?)$/;
 const PKG_DIR = path.resolve("packages");
 const LIB_DIR = path.resolve("library");
-const LIB_SAFE = /^(manifest\.json|(scenarios|sim)\/[a-z0-9-]{1,80}\.json)$/;
-/** library/manifest.json + library/scenarios/*.json (Core-generated Scenario Library) + library/sim/*.json (Core's
- * full hydraulic state per scenario), served and emitted as-is. */
-const libraryFiles = () =>
-  fs.existsSync(path.join(LIB_DIR, "manifest.json"))
-    ? [
-        "manifest.json",
-        ...fs.readdirSync(path.join(LIB_DIR, "scenarios")).map((f) => `scenarios/${f}`),
-        ...(fs.existsSync(path.join(LIB_DIR, "sim"))
-          ? fs.readdirSync(path.join(LIB_DIR, "sim")).map((f) => `sim/${f}`)
-          : []),
-      ]
-        .filter((f) => LIB_SAFE.test(f))
-        .map((f) => ({ rel: f, abs: path.join(LIB_DIR, f) }))
-    : [];
+const LIB_SAFE =
+  /^(manifest\.json|packages\/[a-z0-9][a-z0-9-]{0,62}\/(operator|reveal)\/(manifest\.core\.json|[a-z0-9][a-z0-9_-]{0,62}\.json))$/;
+/** library/manifest.json + library/packages/<key>/{operator,reveal}/*.json: the Scenario Library, AquaScope Main's
+ * contract 2.0 packages (demonstration scenarios whose truth is shown on request), served and emitted as-is. */
+const libraryFiles = () => {
+  if (!fs.existsSync(path.join(LIB_DIR, "manifest.json"))) return [];
+  const pk = path.join(LIB_DIR, "packages");
+  const rels = ["manifest.json"];
+  if (fs.existsSync(pk))
+    for (const key of fs.readdirSync(pk))
+      for (const role of ["operator", "reveal"]) {
+        const d = path.join(pk, key, role);
+        if (fs.existsSync(d)) for (const f of fs.readdirSync(d)) rels.push(`packages/${key}/${role}/${f}`);
+      }
+  return rels.filter((f) => LIB_SAFE.test(f)).map((f) => ({ rel: f, abs: path.join(LIB_DIR, f) }));
+};
 
 /** Serves/emits packages/<id>/operator/* only. Reveal folders are never served or emitted. */
 function operatorPackages(): Plugin {
@@ -92,12 +94,13 @@ export default defineConfig({
   plugins: [react(), operatorPackages()],
   appType: "mpa", // no SPA fallback: unknown URLs (e.g. reveal paths) return 404
   define: { __APP_COMMIT__: JSON.stringify(commit), __APP_DIRTY__: JSON.stringify(dirty) },
-  // /live is the optional local proxy to the isolated Core copy (scripts/live-server.mjs); absent → library mode only
+  // /api is AquaScope Main (live session API, loopback): same-origin through the dev/preview proxy, so the browser
+  // never needs CORS. AQUASCOPE_MAIN_URL overrides the default http://127.0.0.1:8077. Absent Main → recorded mode only.
   server: {
     fs: { deny: ["**/reveal/**", "**/private/**", ".env", ".env.*"] },
-    proxy: { "/live": "http://127.0.0.1:8787" },
+    proxy: { "/api": MAIN_URL },
   },
-  preview: { proxy: { "/live": "http://127.0.0.1:8787" } },
+  preview: { proxy: { "/api": MAIN_URL } },
   build: { assetsInlineLimit: 0, chunkSizeWarningLimit: 2000 },
   test: { include: ["tests/unit/**/*.test.ts"], environment: "node", testTimeout: 60000 },
 });

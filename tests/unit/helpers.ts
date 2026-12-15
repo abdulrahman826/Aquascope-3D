@@ -3,7 +3,7 @@ import { encodeCanonical, parseCanonical } from "../../src/contract/canonical";
 import { sha256Hex } from "../../src/contract/sha256";
 import { parseRegistry, type Registry } from "../../src/contract/registry";
 
-export const PKG = "packages/incident-b";
+export const PKG = "packages/incident-c";
 export const HAS_REVEAL = fs.existsSync(`${PKG}/reveal`);
 export const readDir = (d: string): Record<string, Uint8Array> =>
   Object.fromEntries(fs.readdirSync(d).map((f) => [f, new Uint8Array(fs.readFileSync(`${d}/${f}`))]));

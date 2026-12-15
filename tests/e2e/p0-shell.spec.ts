@@ -8,8 +8,8 @@ test("app shell loads and shows build identity", async ({ page }) => {
 
 test("reveal URLs and unknown paths return 404 on the production preview", async ({ request }) => {
   for (const u of [
-    "/packages/incident-b/reveal/manifest.core.json",
-    "/packages/incident-b/reveal/truth.json",
+    "/packages/incident-c/reveal/manifest.core.json",
+    "/packages/incident-c/reveal/truth.json",
     "/private/x.json",
     "/nope",
   ]) {

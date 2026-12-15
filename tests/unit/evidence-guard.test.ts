@@ -64,7 +64,7 @@ describe("published benchmark evidence", () => {
   });
 });
 
-const PRIVATE = "private/incident-b.inputs.json";
+const PRIVATE = "private/incident-c.inputs.json";
 const HAS_SECRETS = HAS_REVEAL && fs.existsSync(PRIVATE);
 const RETIRED_TRUTH = "retired/primary-leak/reveal/truth.json";
 

@@ -8,7 +8,7 @@ import {
   errorsOf,
 } from "../../src/contract/schemas";
 
-const P = "packages/incident-b";
+const P = "packages/incident-c";
 const read = (p: string) => JSON.parse(fs.readFileSync(p, "utf8"));
 const hasReveal = fs.existsSync(`${P}/reveal`);
 

@@ -1,3 +1,5 @@
+> **SUPERSEDED (2026-12-15)** by AquaScope Main's `docs/integration/AQUASCOPE_CONTRACT_2.0.md` (the single authoritative integration specification). AquaScope Main now produces every package and serves live sessions; this app imports contract 2.0 only. Kept unchanged below for the record.
+
 # AquaScope Scenario Package Contract — v1.0 draft 2 (for Core review; matches Blueprint v0.3.1 and the P1 implementation)
 
 **From:** AquaScope 3D (consumer) **To:** AquaScope Core (producer) **Status:** awaiting Core developer's acceptance

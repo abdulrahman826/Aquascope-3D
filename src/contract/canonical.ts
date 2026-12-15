@@ -1,4 +1,5 @@
-/** AquaScope Canonical JSON Profile (based on RFC 8785, stricter). Mirrors tools/extract-interim/canonical.py. */
+/** AquaScope Canonical JSON Profile (based on RFC 8785, stricter). Same algorithm as AquaScope Main's producer
+ * (backend/aquascope/contract/canonical.py) and tools/corpus/canonical_ref.py; tests/fixtures/canonical-corpus.json proves it. */
 export class CanonicalError extends Error {}
 
 export const MAX_SAFE = 2 ** 53 - 1;

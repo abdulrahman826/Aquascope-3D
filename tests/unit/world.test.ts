@@ -5,7 +5,7 @@ import { scatter, worldPlan } from "../../src/scene/world";
 import { PKG, REGISTRY, readDir } from "./helpers";
 
 const load = async () => {
-  const r = await verifyOperatorFiles(readDir(`${PKG}/operator`), REGISTRY, "incident-b");
+  const r = await verifyOperatorFiles(readDir(`${PKG}/operator`), REGISTRY, "incident-c");
   if (!r.ok) throw new Error(r.error);
   const net = r.value.incident.network;
   const L = computeLayout(net);

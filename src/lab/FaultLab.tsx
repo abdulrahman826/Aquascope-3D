@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { liveHealth, liveRun, type JobStatus, type LiveHealth } from "../scenario/liveClient";
+import { useLive } from "../live/LiveContext";
+import { mainHealth, type MainHealth } from "../live/mainClient";
 import { useScenario } from "../scenario/ScenarioContext";
 import { Checks } from "../ui/Checks";
 import { CATEGORY_TEXT, FAULTS, SEVERITY_TEXT, UNSUPPORTED } from "./faults";
@@ -9,20 +10,19 @@ type Source = "library" | "live";
 
 export function FaultLab() {
   const sc = useScenario();
+  const live = useLive();
   const m = sc.manifest;
   const [source, setSource] = useState<Source>("library");
-  const [health, setHealth] = useState<LiveHealth | null | undefined>(undefined);
+  const [health, setHealth] = useState<MainHealth | null | undefined>(undefined);
   const [cls, setCls] = useState("abrupt_leak");
   const [locPick, setLoc] = useState<string>("");
   const [sevPick, setSev] = useState("medium");
   const [liveSev, setLiveSev] = useState(0.5);
   const [liveMis, setLiveMis] = useState(0.05);
-  const [job, setJob] = useState<JobStatus | null>(null);
-  const [running, setRunning] = useState(false);
   const [filter, setFilter] = useState<{ category: string; cls: string }>({ category: "", cls: "" });
 
   useEffect(() => {
-    void liveHealth().then(setHealth);
+    void mainHealth().then(setHealth);
   }, []);
   const locs = m?.capabilities.valid_locations[cls] ?? [];
   const loc = locs.includes(locPick) ? locPick : (locs[0] ?? ""); // a location valid for the chosen fault type
@@ -49,27 +49,25 @@ export function FaultLab() {
 
   const liveProblems = [
     !(liveSev >= 0 && liveSev <= 1) && "Severity must be between 0 and 1.",
-    !(liveMis >= 0 && liveMis <= 0.3) && "Model mismatch must be between 0 and 0.3 (Core's limit).",
+    ![0, 0.05, 0.15].includes(liveMis) && "Model mismatch must be one of Main's levels: 0, 0.05 or 0.15.",
     cls !== "normal" && !locs.includes(loc) && "Choose a valid location.",
   ].filter(Boolean) as string[];
 
-  const runLive = async () => {
+  /** The live journey runs in the 3D twin: Main simulates, then the operator investigates and decides there. */
+  const runLive = () => {
     if (!health || liveProblems.length) return;
-    setRunning(true);
-    setJob(null);
-    try {
-      const { status, bytes } = await liveRun(
-        { event_class: cls, location: cls === "normal" ? null : loc, severity: liveSev, mismatch: liveMis },
-        health,
-        setJob,
-      );
-      await sc.acceptLive(bytes, { seconds: status.seconds ?? 0, steps: status.steps });
-    } catch (e) {
-      sc.liveFailed((e as Error).message);
-    } finally {
-      setRunning(false);
-      void liveHealth().then(setHealth);
-    }
+    const where = cls === "normal" ? "" : ` at ${FAULTS[cls]?.where ?? ""} ${loc}`;
+    const request = {
+      event_class: cls,
+      location: cls === "normal" ? null : loc,
+      severity: liveSev,
+      mismatch: liveMis,
+    };
+    void live.start(request, {
+      label: `${FAULTS[cls]?.label ?? cls}${where}, severity ${liveSev.toFixed(2)}`,
+      request,
+    });
+    window.location.assign("#/");
   };
 
   const rows = m.scenarios.filter(
@@ -104,13 +102,13 @@ export function FaultLab() {
               checked={source === "live"}
               onChange={() => setSource("live")}
             />{" "}
-            Live Core{" "}
+            Live on AquaScope Main{" "}
             <small data-testid="live-status">
               {health === undefined
                 ? "checking…"
                 : health
-                  ? `local Core copy ${health.core_commit.slice(0, 7)} is running${health.busy ? " (busy)" : ""}`
-                  : "not running: start it with npm run live (see RUNBOOK)"}
+                  ? `AquaScope Main is running (contract ${health.contract})`
+                  : "not running: start it with python -m aquascope.serve (see the runbook)"}
             </small>
           </label>
         </fieldset>
@@ -166,7 +164,7 @@ export function FaultLab() {
             ) : (
               <p className="block warn" data-testid="not-in-library">
                 The library has no scenario for {FAULTS[cls]?.label.toLowerCase()} at {FAULTS[cls]?.where}{" "}
-                {loc}. Pick one from the library below{health ? ", or run it with Live Core" : ""}.
+                {loc}. Pick one from the library below{health ? ", or run it live on AquaScope Main" : ""}.
               </p>
             )}
           </>
@@ -185,20 +183,22 @@ export function FaultLab() {
               />
             </label>
             <label className="field">
-              <span>Model mismatch (0–0.3)</span>
-              <input
-                type="number"
-                min={0}
-                max={0.3}
-                step={0.01}
+              <span>Model mismatch</span>
+              <select
                 value={liveMis}
                 onChange={(e) => setLiveMis(Number(e.target.value))}
                 aria-label="Model mismatch"
-              />
+              >
+                {[0, 0.05, 0.15].map((v) => (
+                  <option key={v} value={v}>
+                    {v}
+                  </option>
+                ))}
+              </select>
             </label>
             <p className="foot">
-              Core turns severity into physical parameters; it reports the exact values with the result. Start
-              time and seed are chosen by Core / the proxy (seeds 9,000,000+, never benchmark seeds).
+              Main turns severity into physical parameters and chooses the start time and the seed
+              (9,000,001+, never a benchmark case). The journey continues in the 3D twin.
             </p>
             {liveProblems.map((p) => (
               <p key={p} className="block warn" role="alert">
@@ -208,10 +208,10 @@ export function FaultLab() {
             <button
               type="button"
               className="primary"
-              disabled={running || !health || liveProblems.length > 0}
-              onClick={() => void runLive()}
+              disabled={!health || liveProblems.length > 0}
+              onClick={runLive}
             >
-              {running ? "Core is running…" : "Run with Live Core"}
+              Run live on AquaScope Main
             </button>
           </>
         )}
@@ -227,7 +227,7 @@ export function FaultLab() {
 
       <section className="panel lab-status" aria-label="Execution status">
         <h2>Execution status</h2>
-        <ExecutionStatus job={running ? job : null} />
+        <ExecutionStatus />
         {sc.execution?.kind === "failed" && sc.execution.checks && sc.execution.checks.length > 0 && (
           <Checks checks={sc.execution.checks} title="Scenario verification" />
         )}
@@ -237,8 +237,9 @@ export function FaultLab() {
         <header className="panel-h">
           <h2>Scenario Library · {m.scenarios.length} scenarios</h2>
           <span className="muted">
-            Demonstration scenarios generated by Core {m.aquascope_commit.slice(0, 7)} with seeds 8,000,001+;
-            none is a benchmark case.
+            Demonstration packages produced by AquaScope Main {m.aquascope_commit.slice(0, 7)}
+            {m.commit_dirty ? " (uncommitted working tree)" : ""} with seeds 8,000,001+, hydraulic model{" "}
+            {m.hydraulic_model}; none is a benchmark case.
           </span>
         </header>
         <div className="filters">

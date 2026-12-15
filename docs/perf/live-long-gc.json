@@ -1,0 +1,337 @@
+{
+ "gpu": "low",
+ "rounds": 16,
+ "loadMs": 1416,
+ "renderer": "ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "home": {
+  "fps": {
+   "frames": 361,
+   "avgFps": 60.06755520022826,
+   "low1Fps": 50.25125630398398,
+   "p95Ms": 18.69999998807907,
+   "maxMs": 20.30000001192093,
+   "renders": 573
+  },
+  "info": {
+   "drawCalls": 202,
+   "triangles": 188416,
+   "geometries": 46,
+   "textures": 7,
+   "programs": 22,
+   "pixelRatio": 1,
+   "frame": 573
+  },
+  "heapMB": 18.720084190368652
+ },
+ "sessions": [
+  {
+   "simulate_s": 0.527,
+   "investigate_s": 1.901,
+   "decision": "act_now",
+   "decide_s": 0.283,
+   "reveal_s": 0.077,
+   "revealed": {
+    "fps": {
+     "frames": 361,
+     "avgFps": 60.15563813276996,
+     "low1Fps": 46.51162787474059,
+     "p95Ms": 19,
+     "maxMs": 22.30000001192093,
+     "renders": 416
+    },
+    "info": {
+     "drawCalls": 142,
+     "triangles": 166128,
+     "geometries": 49,
+     "textures": 7,
+     "programs": 26,
+     "pixelRatio": 1,
+     "frame": 416
+    }
+   },
+   "after": {
+    "info": {
+     "drawCalls": 142,
+     "triangles": 166128,
+     "geometries": 0,
+     "textures": 0,
+     "programs": 15,
+     "pixelRatio": 1,
+     "frame": 422
+    },
+    "heapMB": 20.70488739013672
+   }
+  },
+  {
+   "simulate_s": 0.366,
+   "investigate_s": 1.882,
+   "decision": "investigate",
+   "decide_s": 0.121,
+   "after": {
+    "info": {
+     "drawCalls": 202,
+     "triangles": 188416,
+     "geometries": 0,
+     "textures": 0,
+     "programs": 12,
+     "pixelRatio": 1,
+     "frame": 179
+    },
+    "heapMB": 21.589380264282227
+   }
+  },
+  {
+   "simulate_s": 0.408,
+   "investigate_s": 1.088,
+   "decision": "investigate",
+   "decide_s": 0.132,
+   "after": {
+    "info": {
+     "drawCalls": 202,
+     "triangles": 188416,
+     "geometries": 0,
+     "textures": 0,
+     "programs": 12,
+     "pixelRatio": 1,
+     "frame": 118
+    },
+    "heapMB": 21.87683868408203
+   }
+  },
+  {
+   "simulate_s": 0.432,
+   "investigate_s": 1.402,
+   "decision": "investigate",
+   "decide_s": 0.132,
+   "after": {
+    "info": {
+     "drawCalls": 202,
+     "triangles": 188416,
+     "geometries": 0,
+     "textures": 0,
+     "programs": 12,
+     "pixelRatio": 1,
+     "frame": 151
+    },
+    "heapMB": 22.953824043273926
+   }
+  },
+  {
+   "simulate_s": 0.487,
+   "investigate_s": 2.095,
+   "decision": "investigate",
+   "decide_s": 0.131,
+   "after": {
+    "info": {
+     "drawCalls": 202,
+     "triangles": 188416,
+     "geometries": 1,
+     "textures": 0,
+     "programs": 12,
+     "pixelRatio": 1,
+     "frame": 178
+    },
+    "heapMB": 22.565683364868164
+   }
+  },
+  {
+   "simulate_s": 0.364,
+   "investigate_s": 0.866,
+   "decision": "investigate",
+   "decide_s": 0.134,
+   "after": {
+    "info": {
+     "drawCalls": 202,
+     "triangles": 188416,
+     "geometries": 1,
+     "textures": 0,
+     "programs": 12,
+     "pixelRatio": 1,
+     "frame": 119
+    },
+    "heapMB": 22.762763023376465
+   }
+  },
+  {
+   "simulate_s": 0.133,
+   "investigate_s": 1.623,
+   "decision": "investigate",
+   "decide_s": 0.125,
+   "after": {
+    "info": {
+     "drawCalls": 202,
+     "triangles": 188416,
+     "geometries": 1,
+     "textures": 0,
+     "programs": 12,
+     "pixelRatio": 1,
+     "frame": 149
+    },
+    "heapMB": 23.41924476623535
+   }
+  },
+  {
+   "simulate_s": 0.128,
+   "investigate_s": 2.087,
+   "decision": "investigate",
+   "decide_s": 0.133,
+   "after": {
+    "info": {
+     "drawCalls": 202,
+     "triangles": 188416,
+     "geometries": 1,
+     "textures": 0,
+     "programs": 12,
+     "pixelRatio": 1,
+     "frame": 178
+    },
+    "heapMB": 23.81108283996582
+   }
+  },
+  {
+   "simulate_s": 0.401,
+   "investigate_s": 1.849,
+   "decision": "act_now",
+   "decide_s": 0.263,
+   "after": {
+    "info": {
+     "drawCalls": 202,
+     "triangles": 188416,
+     "geometries": 0,
+     "textures": 0,
+     "programs": 12,
+     "pixelRatio": 1,
+     "frame": 186
+    },
+    "heapMB": 25.125425338745117
+   }
+  },
+  {
+   "simulate_s": 0.199,
+   "investigate_s": 2.04,
+   "decision": "investigate",
+   "decide_s": 0.141,
+   "after": {
+    "info": {
+     "drawCalls": 202,
+     "triangles": 188416,
+     "geometries": 0,
+     "textures": 0,
+     "programs": 12,
+     "pixelRatio": 1,
+     "frame": 180
+    },
+    "heapMB": 25.438623428344727
+   }
+  },
+  {
+   "simulate_s": 0.394,
+   "investigate_s": 1.874,
+   "decision": "investigate",
+   "decide_s": 0.13,
+   "after": {
+    "info": {
+     "drawCalls": 202,
+     "triangles": 188416,
+     "geometries": 0,
+     "textures": 0,
+     "programs": 12,
+     "pixelRatio": 1,
+     "frame": 179
+    },
+    "heapMB": 26.06873321533203
+   }
+  },
+  {
+   "simulate_s": 0.127,
+   "investigate_s": 2.124,
+   "decision": "investigate",
+   "decide_s": 0.122,
+   "after": {
+    "info": {
+     "drawCalls": 202,
+     "triangles": 188416,
+     "geometries": 0,
+     "textures": 0,
+     "programs": 12,
+     "pixelRatio": 1,
+     "frame": 179
+    },
+    "heapMB": 26.353675842285156
+   }
+  },
+  {
+   "simulate_s": 0.141,
+   "investigate_s": 2.12,
+   "decision": "act_now",
+   "decide_s": 0.283,
+   "after": {
+    "info": {
+     "drawCalls": 202,
+     "triangles": 188416,
+     "geometries": 0,
+     "textures": 0,
+     "programs": 12,
+     "pixelRatio": 1,
+     "frame": 190
+    },
+    "heapMB": 26.816174507141113
+   }
+  },
+  {
+   "simulate_s": 0.399,
+   "investigate_s": 1.889,
+   "decision": "investigate",
+   "decide_s": 0.133,
+   "after": {
+    "info": {
+     "drawCalls": 202,
+     "triangles": 188416,
+     "geometries": 0,
+     "textures": 0,
+     "programs": 12,
+     "pixelRatio": 1,
+     "frame": 181
+    },
+    "heapMB": 26.490424156188965
+   }
+  },
+  {
+   "simulate_s": 0.38,
+   "investigate_s": 1.867,
+   "decision": "investigate",
+   "decide_s": 0.132,
+   "after": {
+    "info": {
+     "drawCalls": 202,
+     "triangles": 188416,
+     "geometries": 1,
+     "textures": 0,
+     "programs": 12,
+     "pixelRatio": 1,
+     "frame": 179
+    },
+    "heapMB": 26.660744667053223
+   }
+  },
+  {
+   "simulate_s": 0.383,
+   "investigate_s": 1.863,
+   "decision": "act_now",
+   "decide_s": 0.273,
+   "after": {
+    "info": {
+     "drawCalls": 202,
+     "triangles": 188416,
+     "geometries": 1,
+     "textures": 0,
+     "programs": 12,
+     "pixelRatio": 1,
+     "frame": 187
+    },
+    "heapMB": 27.070755004882812
+   }
+  }
+ ],
+ "errors": []
+}

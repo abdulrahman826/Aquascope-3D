@@ -14,8 +14,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "corpus": "py -3.12 -I tools/corpus/make_corpus.py && vitest run tests/unit/canonical.test.ts",
-    "live": "node scripts/live-server.mjs",
-    "library": "py -3.12 -I tools/core-export/build_library.py"
+    "test:joint": "playwright test --config playwright.joint.config.ts"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

@@ -5,7 +5,7 @@ import { PKG, REGISTRY, readDir } from "./helpers";
 
 describe("runtime layout from package data", () => {
   it("places every node and link of the imported network, and nothing else", async () => {
-    const r = await verifyOperatorFiles(readDir(`${PKG}/operator`), REGISTRY, "incident-b");
+    const r = await verifyOperatorFiles(readDir(`${PKG}/operator`), REGISTRY, "incident-c");
     if (!r.ok) throw new Error(r.error);
     const net = r.value.incident.network;
     const L = computeLayout(net);
@@ -19,7 +19,7 @@ describe("runtime layout from package data", () => {
     expect(L.links.get("link:9")!.a).toEqual(L.nodes.get("node:9"));
   });
   it("is deterministic and depends only on the network data", async () => {
-    const r = await verifyOperatorFiles(readDir(`${PKG}/operator`), REGISTRY, "incident-b");
+    const r = await verifyOperatorFiles(readDir(`${PKG}/operator`), REGISTRY, "incident-c");
     if (!r.ok) throw new Error(r.error);
     const A = computeLayout(r.value.incident.network),
       B = computeLayout(r.value.incident.network);
@@ -34,7 +34,7 @@ describe("runtime layout from package data", () => {
       expect(ga(x, z)).toBe(gb(x, z));
   });
   it("routes every link from its own `from` node to its own `to` node, without new connections", async () => {
-    const r = await verifyOperatorFiles(readDir(`${PKG}/operator`), REGISTRY, "incident-b");
+    const r = await verifyOperatorFiles(readDir(`${PKG}/operator`), REGISTRY, "incident-c");
     if (!r.ok) throw new Error(r.error);
     const net = r.value.incident.network;
     const L = computeLayout(net);
@@ -69,7 +69,7 @@ describe("runtime layout from package data", () => {
     expect(L.links.get("link:22")!.segs).toHaveLength(1);
   });
   it("puts the ground over the buried junctions everywhere in the network", async () => {
-    const r = await verifyOperatorFiles(readDir(`${PKG}/operator`), REGISTRY, "incident-b");
+    const r = await verifyOperatorFiles(readDir(`${PKG}/operator`), REGISTRY, "incident-c");
     if (!r.ok) throw new Error(r.error);
     const net = r.value.incident.network;
     const L = computeLayout(net);
