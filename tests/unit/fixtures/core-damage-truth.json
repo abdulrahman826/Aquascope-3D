@@ -1,0 +1,298 @@
+{
+  "longitudinal_crack": {
+    "record": {
+      "schema_version": "damage-1.0",
+      "damage_id": "DMG-b0594f70e4-111",
+      "scenario_id": "b0594f70e4",
+      "pipe_id": "111",
+      "damage_type": "longitudinal_crack",
+      "status": "CONFIRMED_SIMULATED",
+      "longitudinal_position": {
+        "value": 0.5,
+        "unit": "fraction",
+        "provenance": "SIMULATION_GROUND_TRUTH",
+        "uncertainty": null,
+        "source": null
+      },
+      "circumferential_position_deg": {
+        "value": 251.0,
+        "unit": "deg",
+        "provenance": "SIMULATION_GROUND_TRUTH",
+        "uncertainty": null,
+        "source": null
+      },
+      "crack_length_mm": {
+        "value": 110.6727,
+        "unit": "mm",
+        "provenance": "SIMULATION_GROUND_TRUTH",
+        "uncertainty": null,
+        "source": null
+      },
+      "crack_width_mm": {
+        "value": 3.6891,
+        "unit": "mm",
+        "provenance": "SIMULATION_GROUND_TRUTH",
+        "uncertainty": null,
+        "source": null
+      },
+      "crack_depth_mm": {
+        "value": null,
+        "unit": "mm",
+        "provenance": "UNKNOWN",
+        "uncertainty": null,
+        "source": null
+      },
+      "effective_opening_area_mm2": {
+        "value": 408.2814,
+        "unit": "mm2",
+        "provenance": "SIMULATION_GROUND_TRUTH",
+        "uncertainty": null,
+        "source": null
+      },
+      "leak_discharge_L_s": {
+        "value": 12.7482,
+        "unit": "L/s",
+        "provenance": "SIMULATION_GROUND_TRUTH",
+        "uncertainty": null,
+        "source": null
+      },
+      "pipe_diameter_mm": 254.0,
+      "pipe_length_m": 1609.344,
+      "evidence_source": "scenario ground truth (aquascope.simulation.run_scenario)",
+      "simulation_timestamp_s": 108000,
+      "note": "Rectangular equivalent of the simulated orifice (L x W = A, L/W = 30); a visual representation, the EPANET emitter remains the hydraulic truth."
+    },
+    "hydraulic_consistency": {
+      "status": "computed",
+      "implied_Cd": 0.747,
+      "plausible_Cd_range": [0.5, 1.0],
+      "consistent": true,
+      "core_leak_flow_L_s": 12.748,
+      "head_m": 89.0,
+      "authoritative": "core_leak_flow_L_s",
+      "note": "Core's EPANET emitter is the hydraulic truth; this only checks that the displayed area is physically compatible with it."
+    }
+  },
+  "transverse_crack": {
+    "record": {
+      "schema_version": "damage-1.0",
+      "damage_id": "DMG-5118966a4e-111",
+      "scenario_id": "5118966a4e",
+      "pipe_id": "111",
+      "damage_type": "transverse_crack",
+      "status": "CONFIRMED_SIMULATED",
+      "longitudinal_position": {
+        "value": 0.5,
+        "unit": "fraction",
+        "provenance": "SIMULATION_GROUND_TRUTH",
+        "uncertainty": null,
+        "source": null
+      },
+      "circumferential_position_deg": {
+        "value": 251.0,
+        "unit": "deg",
+        "provenance": "SIMULATION_GROUND_TRUTH",
+        "uncertainty": null,
+        "source": null
+      },
+      "crack_length_mm": {
+        "value": 110.6727,
+        "unit": "mm",
+        "provenance": "SIMULATION_GROUND_TRUTH",
+        "uncertainty": null,
+        "source": null
+      },
+      "crack_width_mm": {
+        "value": 3.6891,
+        "unit": "mm",
+        "provenance": "SIMULATION_GROUND_TRUTH",
+        "uncertainty": null,
+        "source": null
+      },
+      "crack_depth_mm": {
+        "value": null,
+        "unit": "mm",
+        "provenance": "UNKNOWN",
+        "uncertainty": null,
+        "source": null
+      },
+      "effective_opening_area_mm2": {
+        "value": 408.2814,
+        "unit": "mm2",
+        "provenance": "SIMULATION_GROUND_TRUTH",
+        "uncertainty": null,
+        "source": null
+      },
+      "leak_discharge_L_s": {
+        "value": 12.7482,
+        "unit": "L/s",
+        "provenance": "SIMULATION_GROUND_TRUTH",
+        "uncertainty": null,
+        "source": null
+      },
+      "pipe_diameter_mm": 254.0,
+      "pipe_length_m": 1609.344,
+      "evidence_source": "scenario ground truth (aquascope.simulation.run_scenario)",
+      "simulation_timestamp_s": 108000,
+      "note": "Rectangular equivalent of the simulated orifice (L x W = A, L/W = 30); a visual representation, the EPANET emitter remains the hydraulic truth."
+    },
+    "hydraulic_consistency": {
+      "status": "computed",
+      "implied_Cd": 0.747,
+      "plausible_Cd_range": [0.5, 1.0],
+      "consistent": true,
+      "core_leak_flow_L_s": 12.748,
+      "head_m": 89.0,
+      "authoritative": "core_leak_flow_L_s",
+      "note": "Core's EPANET emitter is the hydraulic truth; this only checks that the displayed area is physically compatible with it."
+    }
+  },
+  "burst": {
+    "record": {
+      "schema_version": "damage-1.0",
+      "damage_id": "DMG-04be89e30b-111",
+      "scenario_id": "04be89e30b",
+      "pipe_id": "111",
+      "damage_type": "burst",
+      "status": "CONFIRMED_SIMULATED",
+      "longitudinal_position": {
+        "value": 0.5,
+        "unit": "fraction",
+        "provenance": "SIMULATION_GROUND_TRUTH",
+        "uncertainty": null,
+        "source": null
+      },
+      "circumferential_position_deg": {
+        "value": 251.0,
+        "unit": "deg",
+        "provenance": "SIMULATION_GROUND_TRUTH",
+        "uncertainty": null,
+        "source": null
+      },
+      "crack_length_mm": {
+        "value": 28.5756,
+        "unit": "mm",
+        "provenance": "SIMULATION_GROUND_TRUTH",
+        "uncertainty": null,
+        "source": null
+      },
+      "crack_width_mm": {
+        "value": 14.2878,
+        "unit": "mm",
+        "provenance": "SIMULATION_GROUND_TRUTH",
+        "uncertainty": null,
+        "source": null
+      },
+      "crack_depth_mm": {
+        "value": null,
+        "unit": "mm",
+        "provenance": "UNKNOWN",
+        "uncertainty": null,
+        "source": null
+      },
+      "effective_opening_area_mm2": {
+        "value": 408.2814,
+        "unit": "mm2",
+        "provenance": "SIMULATION_GROUND_TRUTH",
+        "uncertainty": null,
+        "source": null
+      },
+      "leak_discharge_L_s": {
+        "value": 12.7482,
+        "unit": "L/s",
+        "provenance": "SIMULATION_GROUND_TRUTH",
+        "uncertainty": null,
+        "source": null
+      },
+      "pipe_diameter_mm": 254.0,
+      "pipe_length_m": 1609.344,
+      "evidence_source": "scenario ground truth (aquascope.simulation.run_scenario)",
+      "simulation_timestamp_s": 108000,
+      "note": "Rectangular equivalent of the simulated orifice (L x W = A, L/W = 2); a visual representation, the EPANET emitter remains the hydraulic truth."
+    },
+    "hydraulic_consistency": {
+      "status": "computed",
+      "implied_Cd": 0.747,
+      "plausible_Cd_range": [0.5, 1.0],
+      "consistent": true,
+      "core_leak_flow_L_s": 12.748,
+      "head_m": 89.0,
+      "authoritative": "core_leak_flow_L_s",
+      "note": "Core's EPANET emitter is the hydraulic truth; this only checks that the displayed area is physically compatible with it."
+    }
+  },
+  "unclassified": {
+    "record": {
+      "schema_version": "damage-1.0",
+      "damage_id": "DMG-cebd5c34f4-111",
+      "scenario_id": "cebd5c34f4",
+      "pipe_id": "111",
+      "damage_type": "unclassified",
+      "status": "CONFIRMED_SIMULATED",
+      "longitudinal_position": {
+        "value": 0.5,
+        "unit": "fraction",
+        "provenance": "SIMULATION_GROUND_TRUTH",
+        "uncertainty": null,
+        "source": null
+      },
+      "circumferential_position_deg": {
+        "value": null,
+        "unit": "mm",
+        "provenance": "UNKNOWN",
+        "uncertainty": null,
+        "source": null
+      },
+      "crack_length_mm": {
+        "value": null,
+        "unit": "mm",
+        "provenance": "UNKNOWN",
+        "uncertainty": null,
+        "source": null
+      },
+      "crack_width_mm": {
+        "value": null,
+        "unit": "mm",
+        "provenance": "UNKNOWN",
+        "uncertainty": null,
+        "source": null
+      },
+      "crack_depth_mm": {
+        "value": null,
+        "unit": "mm",
+        "provenance": "UNKNOWN",
+        "uncertainty": null,
+        "source": null
+      },
+      "effective_opening_area_mm2": {
+        "value": 408.2814,
+        "unit": "mm2",
+        "provenance": "SIMULATION_GROUND_TRUTH",
+        "uncertainty": null,
+        "source": null
+      },
+      "leak_discharge_L_s": {
+        "value": 12.7482,
+        "unit": "L/s",
+        "provenance": "SIMULATION_GROUND_TRUTH",
+        "uncertainty": null,
+        "source": null
+      },
+      "pipe_diameter_mm": 254.0,
+      "pipe_length_m": 1609.344,
+      "evidence_source": "scenario ground truth (aquascope.simulation.run_scenario)",
+      "simulation_timestamp_s": 108000,
+      "note": "The simulator defines only an equivalent circular opening; crack length, width, depth and orientation are not established for this scenario."
+    },
+    "hydraulic_consistency": {
+      "status": "computed",
+      "implied_Cd": 0.747,
+      "plausible_Cd_range": [0.5, 1.0],
+      "consistent": true,
+      "core_leak_flow_L_s": 12.748,
+      "head_m": 89.0,
+      "authoritative": "core_leak_flow_L_s",
+      "note": "Core's EPANET emitter is the hydraulic truth; this only checks that the displayed area is physically compatible with it."
+    }
+  }
+}

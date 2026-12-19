@@ -150,7 +150,7 @@ export function StagePanel(p: Props) {
               ))}
             </tbody>
           </table>
-          <KV k="Gauge noise" v={fmt(iv.gaugeNoise_m, "m", 2)} />
+          <KV k="Gauge noise" v={fmt(iv.gaugeNoise_m, p.incident.network.units.pressure, 2)} />
           <KV k="Window" v={iv.measurementWindow} />
           <h4>Limitations (Core)</h4>
           <ul className="foot">

@@ -156,7 +156,9 @@ export function Inspector({
               v={`${fmt(simF, "L/s")} ${Math.abs(simF) < 0.05 ? "(still)" : simF > 0 ? `→ towards ${refLabel(link.to)}` : `→ towards ${refLabel(link.from)}`}`}
             />
           )}
-          {simP !== undefined && <Row vis={sim.state.kind} k="Pressure (simulated)" v={fmt(simP, "m")} />}
+          {simP !== undefined && (
+            <Row vis={sim.state.kind} k="Pressure (simulated)" v={fmt(simP, net.units.pressure)} />
+          )}
           <Prov p={sim.state.prov} />
           <p className="foot">Simulated by Core, not a sensor reading.</p>
         </div>
@@ -164,8 +166,12 @@ export function Inspector({
       {(obsP || obsF) && (
         <div className="block observed" data-visibility="observed">
           <h4>Observed at {clock(t)}</h4>
-          {obsP && <Row vis="observed" k="Pressure (observed)" v={fmt(obsP.v[timeIndex], "m")} />}
-          {nomP && <Row vis="model_output" k="Core nominal model" v={fmt(nomP.v[timeIndex], "m")} />}
+          {obsP && (
+            <Row vis="observed" k="Pressure (observed)" v={fmt(obsP.v[timeIndex], net.units.pressure)} />
+          )}
+          {nomP && (
+            <Row vis="model_output" k="Core nominal model" v={fmt(nomP.v[timeIndex], net.units.pressure)} />
+          )}
           {obsP && nomP && (
             <Row
               vis="model_output"
@@ -173,7 +179,7 @@ export function Inspector({
               v={
                 obsP.v[timeIndex] == null || nomP.v[timeIndex] == null
                   ? "not provided"
-                  : fmt(obsP.v[timeIndex]! - nomP.v[timeIndex]!, "m")
+                  : fmt(obsP.v[timeIndex]! - nomP.v[timeIndex]!, net.units.pressure)
               }
             />
           )}
@@ -211,7 +217,11 @@ export function Inspector({
       {hidden && (
         <div className="block truth" data-visibility="simulator_truth">
           <h4>SIMULATOR VIEW · hidden clean pressure at {clock(t)}</h4>
-          <Row vis="simulator_truth" k="Pressure (simulator truth)" v={fmt(hidden.v[timeIndex], "m")} />
+          <Row
+            vis="simulator_truth"
+            k="Pressure (simulator truth)"
+            v={fmt(hidden.v[timeIndex], net.units.pressure)}
+          />
           <Prov p={hidden.prov} />
         </div>
       )}

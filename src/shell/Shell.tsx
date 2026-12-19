@@ -6,7 +6,7 @@ import { ROUTES, type RouteId } from "./route";
 export function Nav({ route }: { route: RouteId }) {
   return (
     <nav className="nav" aria-label="Experiences">
-      {ROUTES.map((r) => (
+      {ROUTES.filter((r) => r.id !== "pipe").map((r) => (
         <a key={r.id} href={`#/${r.id}`} aria-current={r.id === route ? "page" : undefined}>
           {r.label}
         </a>

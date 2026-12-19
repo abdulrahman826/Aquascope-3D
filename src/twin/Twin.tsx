@@ -12,6 +12,7 @@ import { DisplaySettings, useSettings } from "../settings/Settings";
 import { ROUTES } from "../shell/route";
 import { BUILD, shortCommit } from "../buildInfo";
 import { clock } from "../ui/format";
+import { takeTwinSelection } from "../inspect/pending";
 import { TwinInspector } from "./TwinInspector";
 
 const NO_TINT = new Map<ComponentRef, string>();
@@ -51,7 +52,9 @@ function TwinView({ network }: { network: Network }) {
 
   const time_s = (fault ?? baseline)?.time_s ?? active?.incident.time_s ?? [0];
   const onset = leak ? time_s.findIndex((x) => x >= leak.start_s!) : -1;
-  const [selected, setSelected] = useState<ComponentRef | null>(leak ? leak.location : null);
+  const [selected, setSelected] = useState<ComponentRef | null>(
+    () => takeTwinSelection() ?? (leak ? leak.location : null),
+  );
   const [hovered, setHovered] = useState<ComponentRef | null>(null);
   const [view, setView] = useState<SceneView>("infrastructure");
   const [timeIndex, setTimeIndex] = useState(onset > 0 ? Math.max(0, onset - 4) : 0);

@@ -1,5 +1,6 @@
 /* Raw (already verified) Core section payloads -> domain model. Nothing is invented: missing stays null; units are attached
  * from the section envelopes; every value keeps its section + JSON pointer. */
+import { DamageError, parseDamageTruth } from "../damage/record";
 import {
   CHOICES,
   linkRef,
@@ -13,6 +14,7 @@ import {
   type Revealed,
   type Series,
   type Timeline,
+  type PressureUnit,
 } from "./types";
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- raw payloads are schema-validated before reaching this module */
@@ -102,10 +104,11 @@ export function normaliseOperator(
     dec = s.decisions!.data;
   const meas = s.measurement!.data.measurement;
   const R = new RefResolver(net);
+  const pu: PressureUnit = pressureUnitOf(net.units);
   const network: Network = {
     networkId: net.network_id,
     layout: "schematic_not_to_scale",
-    units: net.units,
+    units: { ...net.units, pressure: pu },
     nodes: net.nodes.map((n: any, i: number) => ({
       ref: nodeRef(n.id),
       id: n.id,
@@ -139,7 +142,7 @@ export function normaliseOperator(
       obs.telemetry.pressure,
       time,
       (id) => R.node(id, "pressure sensor"),
-      "m",
+      pu,
       "observed",
       "scenario_72h",
       tel,
@@ -163,7 +166,7 @@ export function normaliseOperator(
       nom.nominal_model.pressure,
       time,
       (id) => R.node(id, "nominal"),
-      "m",
+      pu,
       "nominal_model",
       "scenario_72h",
       tel,
@@ -374,14 +377,18 @@ export function normaliseOperator(
   };
 }
 
-const OUTCOME_UNITS: Record<string, string | null> = {
+/** the pressure unit a package declares; anything but "psi" is the legacy "m" */
+export const pressureUnitOf = (u: { pressure?: string } | undefined): PressureUnit =>
+  u?.pressure === "psi" ? "psi" : "m";
+
+const outcomeUnits = (pu: PressureUnit): Record<string, string | null> => ({
   actual_leak_flow_L_s: "L/s",
-  actual_min_pressure_m: "m",
+  actual_min_pressure_m: pu,
   actual_delivered_fraction: "fraction",
   actual_benefit: "m3",
   actual_tank_empty_samples: "samples",
   actual_negative_pressure_samples: "samples",
-};
+});
 export const OUTCOME_FIELDS = [
   "resolved",
   "ineffective_or_harmful",
@@ -398,6 +405,8 @@ export const OUTCOME_FIELDS = [
 
 export function normaliseReveal(op: OperatorIncident, s: Record<string, Env>): Revealed {
   const R = new RefResolver({ nodes: op.network.nodes, links: op.network.links });
+  const pu = op.network.units.pressure;
+  const OUTCOME_UNITS = outcomeUnits(pu);
   const tr = s.truth!.data,
     gt = tr.ground_truth,
     ver = s.verification!.data.verification,
@@ -408,7 +417,7 @@ export function normaliseReveal(op: OperatorIncident, s: Record<string, Env>): R
     tr.hidden_state.pressure,
     op.time_s,
     (id) => R.node(id, "hidden_state"),
-    "m",
+    pu,
     "simulator_truth",
     "scenario_72h",
     "aquascope.api._get(id)['hidden_state']",
@@ -430,8 +439,8 @@ export function normaliseReveal(op: OperatorIncident, s: Record<string, Env>): R
       ),
     });
     return [
-      mk("min_pressure_m", "m"),
-      mk("mean_pressure_m", "m"),
+      mk("min_pressure_m", pu),
+      mk("mean_pressure_m", pu),
       mk("leak_flow_L_s", "L/s"),
       mk("tank_volume_m3", "m3"),
     ];
@@ -479,6 +488,7 @@ export function normaliseReveal(op: OperatorIncident, s: Record<string, Env>): R
       prov: prov("truth", "/data/ground_truth", "GET /api/scenarios/{id}/ground_truth"),
     },
     hiddenPressure: hidden,
+    damage: parseDamageSafely(tr.damage),
     verification: {
       applicable: ver.applicable,
       action: R.intervention(ver.action, "verification.action"),
@@ -501,4 +511,14 @@ export function normaliseReveal(op: OperatorIncident, s: Record<string, Env>): R
     },
     outcomes,
   };
+}
+
+function parseDamageSafely(x: unknown) {
+  if (x === undefined || x === null) return null;
+  try {
+    return parseDamageTruth(x);
+  } catch (e) {
+    if (e instanceof DamageError) throw new NormaliseError(e.message);
+    throw e;
+  }
 }

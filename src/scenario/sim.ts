@@ -48,7 +48,10 @@ export function parseSim(
   need(doc?.schema === "aquascope.sim" && /^1\./.test(doc.schema_version), "unsupported schema");
   need(doc.key === expect.key, `file is for ${doc.key}`);
   need(doc.aquascope_commit === expect.commit, "from another Core commit");
-  need(doc.units?.flow === "L/s" && doc.units?.pressure === "m", "unexpected units");
+  need(
+    doc.units?.flow === "L/s" && (doc.units?.pressure === "m" || doc.units?.pressure === "psi"),
+    "unexpected units",
+  );
   need(
     doc.time_s.length === expect.time_s.length &&
       doc.time_s.every((t: number, i: number) => t === expect.time_s[i]),

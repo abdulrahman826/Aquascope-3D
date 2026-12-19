@@ -1,3 +1,4 @@
+import type { DamageTruth } from "../damage/record";
 /** AquaScope 3D domain model (Blueprint v0.3.1 §1). Raw Core IDs are never used as global identifiers. */
 export type ComponentRef = `node:${string}` | `link:${string}`;
 export const nodeRef = (id: string): ComponentRef => `node:${id}`;
@@ -11,10 +12,14 @@ export type Visibility = "reference" | "observed" | "model_output" | "simulator_
 /** The 72 h scenario simulation and the 0–96 h remediation simulation are different timelines; never combined. */
 export type Timeline = "scenario_72h" | "remediation_96h";
 
+/** Core reports node pressure in the unit named by each package's `units.pressure`: Net1 exports are psi (EPANET's native
+ * unit under SI flow units), older exports say "m" for the same numbers. Never assume metres. */
+export type PressureUnit = "m" | "psi";
+
 export type Series = {
   t_s: number[];
   v: (number | null)[];
-  unit: "m" | "L/s" | "sigma" | "m3";
+  unit: PressureUnit | "L/s" | "sigma" | "m3";
   timeline: Timeline;
   kind: "observed" | "nominal_model" | "detector_score" | "simulator_truth" | "remediation_sim";
   prov: Provenance;
@@ -49,7 +54,7 @@ export type Network = {
   layout: "schematic_not_to_scale";
   nodes: NetworkNode[];
   links: NetworkLink[];
-  units: { length: "m"; pressure: "m"; flow: "L/s" };
+  units: { length: "m"; pressure: PressureUnit; flow: "L/s" };
 };
 
 export type ChoiceId = "act_now" | "investigate" | "abstain";
@@ -201,6 +206,8 @@ export type Revealed = {
     prov: Provenance;
   };
   hiddenPressure: Map<ComponentRef, Series>;
+  /** Core's pipe damage record (reveal half only); null when the scenario has no pipe damage or Core sent none */
+  damage: DamageTruth | null;
   verification: {
     applicable: boolean;
     action: Intervention;

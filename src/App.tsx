@@ -6,7 +6,8 @@ import type { Result, VerifiedOperator } from "./contract/verify";
 import { Player } from "./player/Player";
 import { Checks } from "./ui/Checks";
 import { CommandCentre } from "./command/CommandCentre";
-import { useRoute } from "./shell/route";
+import { PipeInspect } from "./inspect/PipeInspect";
+import { usePipeId, useRoute } from "./shell/route";
 import { EvidenceCentre } from "./evidence/EvidenceCentre";
 import { Interventions } from "./interventions/Interventions";
 import { Investigation } from "./investigate/Investigation";
@@ -21,7 +22,8 @@ const PACKAGE_ID = [...EMBEDDED_REGISTRY.keys()][0]!;
 
 export function App() {
   const route = useRoute();
-  const pkgRoute = route === "twin" || route === "command" || route === "exercise"; // need the verified package
+  const pipeId = usePipeId();
+  const pkgRoute = route === "twin" || route === "command" || route === "exercise" || route === "pipe"; // need the verified package
   const [res, setRes] = useState<Result<VerifiedOperator> | null>(null);
   useEffect(() => {
     void loadOperatorPackage(PACKAGE_ID, EMBEDDED_REGISTRY).then(setRes);
@@ -29,7 +31,22 @@ export function App() {
   return (
     <SettingsProvider>
       <ScenarioProvider>
-        {route === "twin" ? (
+        {route === "pipe" ? (
+          res?.ok ? (
+            <PipeInspect
+              key={pipeId ?? ""}
+              network={res.value.incident.network}
+              pipeId={pipeId ?? ""}
+              onClose={() => {
+                location.hash = "twin";
+              }}
+            />
+          ) : (
+            <main className="screen" aria-label="Pipe inspection">
+              <p className="muted">{res ? `Package rejected: ${res.error}` : "Loading the network…"}</p>
+            </main>
+          )
+        ) : route === "twin" ? (
           res?.ok ? (
             <Twin network={res.value.incident.network} />
           ) : (

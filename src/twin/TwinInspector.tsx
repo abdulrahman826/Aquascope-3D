@@ -162,6 +162,18 @@ export function TwinInspector(p: Props) {
         ) : (
           <p className="muted">Readings exist only in a Core scenario. Introduce a leak to generate one.</p>
         )}
+        {link.type === "pipe" && (
+          <button
+            type="button"
+            className="wide"
+            data-testid="inspect-pipe-open"
+            onClick={() => {
+              location.hash = `pipe/${encodeURIComponent(link.id)}`;
+            }}
+          >
+            Inspect pipe {link.id} in 3D
+          </button>
+        )}
         {link.type === "pipe" &&
           (leakOk ? (
             <button

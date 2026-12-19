@@ -170,7 +170,7 @@ export function RemediationView({
         t={s.time_h}
         a={s.pressure.get(focus)!}
         b={none?.series?.pressure.get(focus) ?? null}
-        unit="m"
+        unit={network.units.pressure}
         title={`Pressure at ${refLabel(focus)} (select a junction to change)`}
       />
       <p className="legend-row">

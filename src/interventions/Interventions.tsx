@@ -71,7 +71,7 @@ function Result({ d, none }: { d: Decision; none: RemRun | null }) {
               [
                 ["leak_flow_mean_L_s", "Mean leak flow", "L/s", 3],
                 ["leak_volume_m3", "Leak volume", "m3", 1],
-                ["min_pressure_m", "Lowest junction pressure", "m", 1],
+                ["min_pressure_m", "Lowest junction pressure", s!.incident.network.units.pressure, 1],
                 ["delivered_fraction", "Demand delivered", "", 4],
                 ["demand_deficit_m3", "Demand deficit", "m3", 1],
                 ["tank_min_level_m", "Tank minimum level", "m", 2],
@@ -258,7 +258,9 @@ function InterventionsFor() {
                       <div className="muted">{c?.description}</div>
                     </td>
                     <td className="num">{fmt(r.leak_volume_avoided_m3, "m3", 1)}</td>
-                    <td className="num">{fmt(r.min_pressure_margin_m, "m", 1)}</td>
+                    <td className="num">
+                      {fmt(r.min_pressure_margin_m, s.incident.network.units.pressure, 1)}
+                    </td>
                     <td className="num">{fmt(r.demand_deficit_m3, "m3", 1)}</td>
                     <td>
                       {r.eligible ? "eligible" : "not eligible"}
